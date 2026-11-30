@@ -6,6 +6,23 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## November 2026
+
+### November 30, 2026
+
+#### Forgejo support
+- **Forgejo-only course creation** — Admins can now create a course without a GitHub organization. The GitHub organization field on the **Create Class** form is optional; leaving it blank creates a Forgejo-only course. The template prefix is still required and is used as the Forgejo organization name ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Configurable default repository host** — When Cloud workspaces is enabled, instructors can set a course-level default repository host (Automatic, GitHub, or Forgejo) from **Course Settings → Feature flags**. New code assignments pre-select that host; existing assignments and manual choices on the form are unchanged. See [Feature flags](/staff/feature-flags#default-repository-host-for-new-assignments) ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Forgejo push-mode submissions with autograder off** — On a Forgejo assignment saved with the autograder off and submission mode set to push, each push to the default branch now creates a submission for hand grading, matching the existing GitHub behavior ([#1435](https://github.com/pawtograder/platform/pull/1435))
+
+#### Rubrics
+- **Confirmation workflow for deleting applied rubric checks** — Removing a rubric check that has active grading comments or open regrade requests now opens a confirmation dialog before saving. The dialog lists affected submissions, grader names, comment locations, and released-grade warnings. After confirming, a follow-up report grouped by grader is shown, with options to copy per-grader messages and download a CSV. Checks with only previously-deleted comments are removed cleanly without a dialog. See [Rubrics → Deleting applied rubric checks](/staff/assignments/rubrics#deleting-applied-rubric-checks) ([#1432](https://github.com/pawtograder/platform/pull/1432))
+
+#### Bug fixes
+- **GitHub workspace commits use the no-reply address** — Cloud workspace commits for GitHub assignments now use the student's linked GitHub no-reply address (`<id>+<username>@users.noreply.github.com`). This fixes unattributed commits for students whose school email is not on their GitHub account, and resolves push rejections for students with GitHub's email privacy protection enabled. Falls back to the Pawtograder email when no GitHub account is linked. Forgejo workspaces are unchanged ([#1436](https://github.com/pawtograder/platform/pull/1436))
+- **Stale gradebook recalculations fixed** — Gradebook recalculations no longer overwrite newer grades when a stale job runs after a more recent one has already completed ([#1433](https://github.com/pawtograder/platform/pull/1433))
+- **Office hours queue visible when realtime is unavailable** — The office hours queue now displays even when the realtime connection cannot be established ([#1341](https://github.com/pawtograder/platform/pull/1341))
+
 ## August 2026
 
 ### August 19, 2026
