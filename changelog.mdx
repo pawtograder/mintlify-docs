@@ -6,6 +6,26 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## November 2026
+
+### November 30, 2026
+
+#### Forgejo support
+- **Forgejo-only course creation** — Admins can now create a course without a GitHub organization, producing a Forgejo-only course. The GitHub organization field on the **Create Class** form is now optional ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Configurable default repository host** — Instructors can set a course-wide default repository host (GitHub or Forgejo) for new code assignments from **Course Settings → Feature flags**, inside the Cloud workspaces card. New assignments pre-select the course default until an instructor changes it manually ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Forgejo push-mode submissions** — On a Forgejo assignment saved with the autograder off and push-mode submission, each push to the default branch now creates a submission for hand grading, matching the behavior of GitHub assignments ([#1435](https://github.com/pawtograder/platform/pull/1435))
+
+#### Discussion board
+- **Configurable discussion moderation roles** — Instructors can now control which TA roles can moderate the discussion board. A new `moderate_discussion` capability gates pinning, editing others' posts, marking answers, marking duplicates, moving topics, revealing posters, and changing thread visibility. The default grader role and all existing custom roles receive this capability automatically, so no one loses access on day one. See [Discussion Board → Moderation roles](/staff/discussion#moderation-roles) ([#1429](https://github.com/pawtograder/platform/pull/1429))
+- **Private post privacy** — Private posts are now readable only by staff, the post's author, and (for replies in a private thread) the question's author. Discord messages are deleted when a thread is made private and restored when it is made public again. Unread counts and email digests now reflect only replies the viewer can read ([#1429](https://github.com/pawtograder/platform/pull/1429))
+
+#### Rubrics
+- **Confirmation workflow for deleting applied rubric checks** — Removing a rubric check that has been applied to submissions now shows a confirmation dialog listing affected submissions, graders, comment locations, and released-grade warnings. After confirming, a follow-up report grouped by grader is shown with copyable messages and a CSV export. See [Rubrics → Deleting applied rubric checks](/staff/assignments/rubrics#deleting-applied-rubric-checks) ([#1432](https://github.com/pawtograder/platform/pull/1432))
+
+#### Cloud workspaces (Coder)
+- **Raised Coder admin token lifetime cap** — The Helm chart now sets `CODER_MAX_ADMIN_TOKEN_LIFETIME` to `8760h` (one year) by default, up from Coder's built-in 168-hour default. This prevents the `CODER_API_TOKEN` used by `workspace-open` from expiring after a week ([#1416](https://github.com/pawtograder/platform/pull/1416))
+- **Clear error on expired Coder API token** — When `CODER_API_TOKEN` is expired or revoked, `workspace-open` now returns a 502 that names the token and tells the operator to re-mint it, instead of a generic 500 ([#1416](https://github.com/pawtograder/platform/pull/1416))
+
 ## August 2026
 
 ### August 19, 2026
