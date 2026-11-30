@@ -451,6 +451,53 @@ The example sets each check's `points` to its highest option. [Note on Options v
 - **The points summary shows 0 for the rubric.** The checks have `points: 0`. See
   [Note on Options vs Base Points](#note-on-options-vs-base-points).
 
+## Deleting Applied Rubric Checks
+
+When you remove a rubric check that has already been applied to student submissions, Pawtograder runs a pre-flight check before saving. If the check has active grading comments or open regrade requests, a confirmation dialog opens before anything is changed.
+
+### What the confirmation dialog shows
+
+The dialog lists each check being removed, along with:
+
+- The number of affected submissions and comments
+- Whether any affected submissions have already-released grades (shown with a **Released** badge)
+- The grader who applied each comment, with their name and email
+- The location of each comment (file and line, artifact, or submission-level)
+- Any open regrade requests that reference the check but have no backing comment
+
+You can filter the list by grader, student, file, or check name, and open any submission in a new tab to review it without losing your unsaved rubric edits.
+
+### What happens when you confirm
+
+Confirming the deletion:
+
+1. Soft-deletes all active grading comments on the removed checks, preserving the audit trail.
+2. Detaches the deleted checks from any regrade requests, and auto-resolves open requests with a `rubric_check_deleted` reason.
+3. Recomputes the affected submission scores.
+4. Returns a follow-up report.
+
+<Warning>
+If any affected submissions have already-released grades, student scores change immediately when you confirm. The dialog warns you how many submissions are affected.
+</Warning>
+
+### Follow-up report
+
+After a confirmed deletion, a **Follow-Up Report** dialog opens automatically. It shows:
+
+- A **By Grader** tab (default) with a copyable follow-up message for each grader whose comments were removed.
+- A **By Rubric Check** tab listing the same information organized by check.
+- A **Copy Report (Markdown)** button and a **Download CSV** button for the full report.
+
+A dismissible banner at the top of the rubric editor lets you reopen the report during the same session.
+
+### Checks with only soft-deleted comments
+
+If a check's only comments were already soft-deleted before you saved, the check is removed cleanly without showing the confirmation dialog.
+
+### Stale previews
+
+If grading activity changes while you are reviewing the confirmation dialog (for example, a grader applies the check to a new submission), the dialog refreshes automatically and shows a notice. Use the **Refresh Usage** button to fetch the latest state at any time.
+
 ## Editing Rubrics
 
 When editing rubrics, Pawtograder protects against accidental data loss. If you attempt to leave the rubric editor with unsaved changes, a confirmation dialog appears warning you that your changes will be lost. You can choose to stay and save, or discard the changes and leave.
