@@ -32,11 +32,12 @@ The global search palette lists **Feature flags** for all course staff, so a gra
 | `gradebook` | Gradebook | **Show Gradebook in the course menu** | On |
 | `surveys` | Surveys | **Show Surveys in the course menu** | On |
 | `polls` | Polls | **Show Polls in the course menu** | On |
+| `cloud-workspaces` | Cloud workspaces | **Enable Cloud workspaces for this course** | Off |
 | `gradebook-what-if` | Student gradebook What-If | **Allow What-If grade simulations for students** | Off |
 | `suggested-due-date` | Suggested due dates | **Present the suggested due date as the due date** | Off |
 | `discord-student-join` | Student Discord invitations | **Let students join this course's Discord server** | Off |
 
-A course records only the flags an instructor has touched. Every flag you have never flipped uses the default in the table above, so a brand-new course arrives with the six module flags on and the three opt-in flags off. Turning a flag on and then off again leaves an explicit off setting rather than returning it to "unset", but the two behave identically.
+A course records only the flags an instructor has touched. Every flag you have never flipped uses the default in the table above, so a brand-new course arrives with the six module flags on and the four opt-in flags off. Turning a flag on and then off again leaves an explicit off setting rather than returning it to "unset", but the two behave identically.
 
 ## What each flag hides
 
@@ -50,15 +51,32 @@ The **Default** column above tells you the starting state. This table tells you 
 | `gradebook` | The **Gradebook** nav entry | The **Gradebook** nav entry. This one is instructor-only to begin with, so graders have no gradebook entry either way |
 | `surveys` | The **Surveys** nav entry, the surveys-to-complete banner, and the active surveys section of the student dashboard | The **Surveys** nav entry and the surveys panel on the instructor dashboard |
 | `polls` | The **Polls** nav entry | The **Polls** nav entry |
+| `cloud-workspaces` | Nothing | Nothing (enables Cloud workspace creation for code assignments; see below) |
 | `gradebook-what-if` | The ability to type hypothetical scores into the student gradebook | Nothing |
 | `suggested-due-date` | Suggested dates presented as the assignment's due date | The **Suggested due** field in the assignment header and the **Suggested Due Date** column on **Manage Assignments** |
 | `discord-student-join` | Their invitation to the course's Discord server on the dashboard | Nothing |
 
 Flag state also reaches two places that are easy to forget. The global search palette drops the entries for a disabled module, and the `g` chord shortcuts (press `g`, then a letter) for **Office Hours**, **Gradebook**, **Discussion**, **Flashcards**, **Polls**, and **Surveys** stop working while the matching flag is off.
 
-## The three behavior flags
+## The four behavior flags
 
-Six flags only govern what appears in menus. These three change how a feature behaves.
+Six flags only govern what appears in menus. These four change how a feature behaves.
+
+### Cloud workspaces
+
+When this flag is on, instructors can create code assignments that use Forgejo as the repository host and provision Cloud workspaces for students. The flag also unlocks a **Default repository host for new assignments** selector inside the Cloud workspaces card on this page.
+
+**Default repository host for new assignments** controls which host is pre-selected when an instructor creates a new code assignment:
+
+- **Automatic (GitHub)** or **Automatic (Forgejo)** — Pawtograder picks the host automatically. Courses with a GitHub organization default to GitHub; courses without one default to Forgejo.
+- **GitHub** — new code assignments always pre-select GitHub.
+- **Forgejo** — new code assignments always pre-select Forgejo.
+
+The selector only applies while Cloud workspaces is enabled. While the flag is off, new assignments default to GitHub regardless of this setting. Existing assignments and any manual host choice made on the assignment form are never overridden.
+
+<Note>
+Forgejo-only courses (courses created without a GitHub organization) automatically default to Forgejo when Cloud workspaces is on and no explicit default is set.
+</Note>
 
 ### Student gradebook What-If
 
