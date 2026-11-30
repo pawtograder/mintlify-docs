@@ -6,6 +6,24 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## November 2026
+
+### November 30, 2026
+
+#### Discussion
+- **Configurable discussion moderation roles** — Instructors can now choose which TA roles can moderate the discussion board. Moderation actions — pinning, editing other people's posts, marking answers, marking duplicates, moving topics, revealing a poster's identity, and changing thread visibility — now require the `moderate_discussion` capability. The default instructor and grader roles hold it, so no one loses access on day one. Custom roles start as a copy of the grader role and can have the capability removed. Private posts are now properly protected: they are readable only by staff, the post's author, and (for private threads) the question's author. Discord messages for threads that are made private are deleted automatically ([#1429](https://github.com/pawtograder/platform/pull/1429))
+
+### November 27, 2026
+
+#### Forgejo
+- **Forgejo push-mode assignments create submissions without the autograder** — On a Forgejo push-mode assignment with the autograder off, each push to the default branch now creates a submission for hand grading, matching the behavior of GitHub assignments ([#1435](https://github.com/pawtograder/platform/pull/1435))
+- **Forgejo-only course creation** — Admins can now create a course without a GitHub organization. The GitHub organization field on the **Create Class** form is now optional; leaving it blank creates a Forgejo-only course. The template prefix is still required and is used as the Forgejo organization name ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Configurable default repository host** — When Cloud workspaces is enabled, instructors can set a course-level default repository host (GitHub or Forgejo) for new assignments under **Course Settings → Feature flags**. New assignment forms pre-select the course default until an instructor changes it manually. Courses without a GitHub organization default to Forgejo automatically ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **GitHub no-reply address in workspaces** — Cloud workspaces for GitHub assignments now commit as the student's linked GitHub no-reply address (`<id>+<username>@users.noreply.github.com`). This ensures commits are attributed to the correct GitHub account and avoids push rejections for students with email privacy enabled. Falls back to the Pawtograder email when no GitHub account is linked ([#1436](https://github.com/pawtograder/platform/pull/1436))
+
+#### Rubrics
+- **Confirmation workflow for deleting applied rubric checks** — Removing a rubric check that has been applied to submissions now shows a confirmation dialog listing every affected submission, grader, comment location, and points, with warnings for already-released grades and open regrade requests. Confirming soft-deletes the comments, recomputes scores, and auto-resolves linked regrade requests. A follow-up report grouped by grader opens after the save, with copyable messages and a CSV export. Checks with only previously-deleted comments are removed cleanly without a dialog ([#1432](https://github.com/pawtograder/platform/pull/1432))
+
 ## August 2026
 
 ### August 19, 2026

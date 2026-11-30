@@ -451,6 +451,22 @@ The example sets each check's `points` to its highest option. [Note on Options v
 - **The points summary shows 0 for the rubric.** The checks have `points: 0`. See
   [Note on Options vs Base Points](#note-on-options-vs-base-points).
 
+## Deleting applied rubric checks
+
+When you remove a rubric check that has already been applied to student submissions, Pawtograder shows a confirmation dialog before saving. The dialog lists every affected submission, the grader who applied the check, the comment location and points, and whether the grade has already been released.
+
+**What happens when you confirm:**
+
+- All active grading comments for the deleted check are soft-deleted (their text and audit trail are preserved, but they are removed from the student view).
+- Submission scores are recomputed immediately. If grades have already been released, students see the updated score right away.
+- Open regrade requests linked to the deleted check are automatically resolved with the reason "rubric check deleted". Students can still escalate those requests; instructors can close them without a point adjustment.
+
+**Stale preview protection:** If grading activity changes while you are reviewing the confirmation dialog (for example, a grader applies the check to another submission), Pawtograder detects the change and refreshes the dialog with the updated list before allowing you to confirm. Use the **Refresh Usage** button to manually re-check at any time.
+
+**Checks with only soft-deleted comments** (comments already removed before you save) are deleted cleanly without a confirmation dialog.
+
+After a confirmed deletion, a **Follow-Up Report** dialog opens automatically. It shows the affected submissions grouped by grader, with copyable follow-up messages for each grader and a full Markdown report and CSV export. A banner at the top of the rubric editor lets you reopen the report during the same session.
+
 ## Editing Rubrics
 
 When editing rubrics, Pawtograder protects against accidental data loss. If you attempt to leave the rubric editor with unsaved changes, a confirmation dialog appears warning you that your changes will be lost. You can choose to stay and save, or discard the changes and leave.
@@ -486,6 +502,8 @@ After reviews are released to students, grading comments cannot be edited or del
 ## Regrade Requests
 
 Students can request regrades on rubric items where they believe the grading was incorrect. Regrade requests are automatically prevented on self-review rubric items, since those are completed by the students themselves.
+
+When a rubric check is deleted, any open regrade requests linked to it are automatically resolved with the reason "rubric check deleted". Students can still escalate these requests to an instructor. When an instructor closes a request whose original check or comment was deleted, the close is recorded without a point adjustment — to change the student's score, apply a replacement rubric check or grading comment on the submission first.
 
 ## Split-Rubric Group Grading
 

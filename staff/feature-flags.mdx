@@ -35,6 +35,7 @@ The global search palette lists **Feature flags** for all course staff, so a gra
 | `gradebook-what-if` | Student gradebook What-If | **Allow What-If grade simulations for students** | Off |
 | `suggested-due-date` | Suggested due dates | **Present the suggested due date as the due date** | Off |
 | `discord-student-join` | Student Discord invitations | **Let students join this course's Discord server** | Off |
+| `cloud-workspaces` | Cloud workspaces | **Enable Cloud workspaces for this course** | Off |
 
 A course records only the flags an instructor has touched. Every flag you have never flipped uses the default in the table above, so a brand-new course arrives with the six module flags on and the three opt-in flags off. Turning a flag on and then off again leaves an explicit off setting rather than returning it to "unset", but the two behave identically.
 
@@ -53,6 +54,7 @@ The **Default** column above tells you the starting state. This table tells you 
 | `gradebook-what-if` | The ability to type hypothetical scores into the student gradebook | Nothing |
 | `suggested-due-date` | Suggested dates presented as the assignment's due date | The **Suggested due** field in the assignment header and the **Suggested Due Date** column on **Manage Assignments** |
 | `discord-student-join` | Their invitation to the course's Discord server on the dashboard | Nothing |
+| `cloud-workspaces` | Nothing | Nothing (controls whether the default repository host selector and Forgejo assignment creation are active) |
 
 Flag state also reaches two places that are easy to forget. The global search palette drops the entries for a disabled module, and the `g` chord shortcuts (press `g`, then a letter) for **Office Hours**, **Gradebook**, **Discussion**, **Flashcards**, **Polls**, and **Surveys** stop working while the matching flag is off.
 
@@ -85,6 +87,18 @@ While it is on, students see their invitation to the course's Discord server on 
 <Warning>
 Turning the flag back on does not retroactively create the invitations skipped while it was off. Those students are recorded as not joined with no invite. The Discord membership panel tells you how many are waiting, on **Course Settings → Discord** and on **Course Settings → Enrollments**; only the Discord page carries the retry button. The next scheduled sync also picks them up, but only for courses inside the active-class window.
 </Warning>
+
+### Cloud workspaces and default repository host
+
+When the `cloud-workspaces` flag is on, a **Default repository host for new assignments** selector appears inside the Cloud workspaces card. It controls which repository host is pre-selected when an instructor creates a new code assignment:
+
+- **Automatic (GitHub)** or **Automatic (Forgejo)** — the platform picks based on whether the course has a GitHub organization. A course with a GitHub org defaults to GitHub; a course without one defaults to Forgejo.
+- **GitHub** — always pre-select GitHub for new assignments.
+- **Forgejo** — always pre-select Forgejo for new assignments.
+
+The setting only pre-selects the host on the new-assignment form. Instructors can still change the host manually on any individual assignment, and existing assignments are never affected.
+
+While `cloud-workspaces` is off, new assignments always default to GitHub regardless of this setting.
 
 ## Feature flags control navigation, not access
 
