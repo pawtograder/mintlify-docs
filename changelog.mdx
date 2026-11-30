@@ -6,6 +6,23 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## November 2026
+
+### November 30, 2026
+
+#### Forgejo support
+- **Forgejo-only course creation** — Admins can now create a course without a GitHub organization. Leave the GitHub Organization field blank to create a Forgejo-only course. The template prefix is used as the Forgejo organization name. A GitHub organization can be added to the course later ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Configurable default repository host** — When Cloud workspaces is enabled, instructors can set a course-wide default repository host (Automatic, GitHub, or Forgejo) from **Course Settings → Feature flags**. New code assignments pre-select the course default until an instructor manually picks a different host on the assignment form. Existing assignments and manual choices are never overridden ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Forgejo push-mode submissions with autograder off** — On a Forgejo push-mode assignment saved with the autograder off, each push to the default branch now creates a submission for hand grading, matching the behavior of GitHub assignments ([#1435](https://github.com/pawtograder/platform/pull/1435))
+- **GitHub no-reply address in Cloud workspaces** — Cloud workspaces for GitHub repositories now commit as the student's linked GitHub account's no-reply address (`<github_user_id>+<github_username>@users.noreply.github.com`). This fixes unattributed commits and prevents push rejections from GitHub's email privacy protection. Forgejo workspaces are unchanged ([#1436](https://github.com/pawtograder/platform/pull/1436))
+
+#### Rubrics
+- **Confirmation workflow for deleting applied rubric checks** — Removing a rubric check that has active grading comments or open regrade requests now shows a confirmation dialog before saving. The dialog lists every affected submission, grader, comment location, and points, with links that open submissions in a new tab. After confirming, Pawtograder soft-deletes the comments, recomputes affected scores, auto-resolves linked regrade requests, and opens a follow-up report grouped by grader with copyable messages, a Markdown report, and a CSV export. Checks with only previously-deleted comments are removed cleanly without a prompt. See [Rubrics → Deleting applied rubric checks](/staff/assignments/rubrics#deleting-applied-rubric-checks) ([#1432](https://github.com/pawtograder/platform/pull/1432))
+
+#### Bug fixes
+- **Stale gradebook recalculations fixed** — Gradebook recalculations no longer overwrite newer grades when triggered out of order ([#1433](https://github.com/pawtograder/platform/pull/1433))
+- **Office hours queues shown when realtime is unavailable** — The office hours queue is now displayed even when the realtime connection cannot be established ([#1341](https://github.com/pawtograder/platform/pull/1341))
+
 ## August 2026
 
 ### August 19, 2026
