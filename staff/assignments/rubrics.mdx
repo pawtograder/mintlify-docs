@@ -451,6 +451,23 @@ The example sets each check's `points` to its highest option. [Note on Options v
 - **The points summary shows 0 for the rubric.** The checks have `points: 0`. See
   [Note on Options vs Base Points](#note-on-options-vs-base-points).
 
+## Deleting applied rubric checks
+
+When you remove a rubric check that has already been applied to student submissions, Pawtograder does not silently fail. Instead, it runs a pre-flight check before saving:
+
+- **Checks with only soft-deleted comments** are removed cleanly without any prompt.
+- **Checks with active grading comments or open regrade requests** trigger a confirmation dialog before the save proceeds.
+
+The confirmation dialog shows you every affected submission, the grader who applied the check, the comment location and text, and whether the submission's grades have already been released to students. You can filter the list, open submissions in a new tab (without losing your unsaved rubric edits), and click **Refresh Usage** to update the list if grading activity changed while you were reviewing.
+
+Clicking **Delete Checks & Comments and Save** soft-deletes all listed grading comments, detaches them from the deleted check, recomputes affected submission scores, and auto-resolves any open regrade requests linked to the check. After the save, a follow-up report opens automatically, grouped by grader, with copyable per-grader follow-up messages and a CSV export. A banner at the top of the rubric editor lets you reopen the report during the same session.
+
+<Warning>
+If any affected submissions have already-released grades, student scores change immediately when you confirm. The dialog warns you how many released submissions are affected before you confirm.
+</Warning>
+
+Regrade requests linked to a deleted check are marked **Removed rubric check** in the regrade requests table and count toward the action-needed total. Students who escalate such a request are shown a notice that the original check was removed. Resolving or closing a detached request does not adjust the submission score; apply a replacement rubric check or grading comment on the submission first if a score change is needed.
+
 ## Editing Rubrics
 
 When editing rubrics, Pawtograder protects against accidental data loss. If you attempt to leave the rubric editor with unsaved changes, a confirmation dialog appears warning you that your changes will be lost. You can choose to stay and save, or discard the changes and leave.

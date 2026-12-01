@@ -6,6 +6,36 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 1, 2026
+
+#### Cloud workspaces
+- **Actionable workspace errors and account-linking continuation** — Cloud workspace errors now explain the cause: quota and permission problems name the issue and ask staff to check capacity, missing templates or conflicts give specific guidance, and Coder outages are identified as temporary. When a student needs to link their GitHub account, an **I've linked my account** button lets them continue without reloading. Workspaces on GitHub assignments are shown as unavailable (with no open button) when GitHub support is not configured on the deployment ([#1437](https://github.com/pawtograder/platform/pull/1437))
+
+## November 2026
+
+### November 30, 2026
+
+#### Discussion
+- **Configurable discussion moderation roles** — Instructors can now control which TA roles can moderate the discussion board. Moderation actions — pinning, editing other people's posts, marking an answer, marking a duplicate, moving a post to another topic, revealing a poster's identity, and changing a thread's visibility — now require the `moderate_discussion` capability. The default instructor and grader roles hold it, and every existing custom role receives it on upgrade. Instructors can remove it from a custom role under **Course Settings → Enrollments → Roles** to create a TA role that helps students without moderating the board. Private posts are now protected more strictly: only staff, the post's author, and (for replies in a private thread) the question's author can read them. Discord messages for threads that are made private are deleted automatically ([#1429](https://github.com/pawtograder/platform/pull/1429))
+- **Forgejo-only course creation and configurable default repository host** — Admins can now create a course without a GitHub organization, for courses that use only Forgejo repositories. Instructors can set a **Default repository host for new assignments** from **Course Settings → Feature flags** inside the Cloud workspaces card. The options are Automatic (based on whether the course has a GitHub org), GitHub, or Forgejo. The default applies only while Cloud workspaces is enabled and only to new assignments; existing assignments and manual choices on the form are unchanged ([#1438](https://github.com/pawtograder/platform/pull/1438))
+
+### November 27, 2026
+
+#### Assignments
+- **Forgejo push-mode submissions with autograder off** — On a Forgejo push-mode assignment saved with the autograder off, each push to the default branch now creates a submission for staff to grade by hand, matching the behavior on GitHub assignments. The autograder page now says so ([#1435](https://github.com/pawtograder/platform/pull/1435))
+
+#### Cloud workspaces
+- **Coder admin token lifetime raised and expired-token errors named** — The Helm chart now sets `CODER_MAX_ADMIN_TOKEN_LIFETIME` to `8760h` (one year) by default, up from Coder's own default of 168 hours. When the `CODER_API_TOKEN` expires or is revoked, workspace opens now report a clear 502 error naming the token and telling an operator to re-mint it, instead of a generic 500 ([#1416](https://github.com/pawtograder/platform/pull/1416))
+- **GitHub no-reply address used for workspace commits** — Workspaces for GitHub repositories now commit as the student's GitHub no-reply address, so commits are attributed correctly on GitHub ([#1436](https://github.com/pawtograder/platform/pull/1436))
+
+### November 26, 2026
+
+#### Grading
+- **Confirmation and follow-up workflow for deleting applied rubric checks** — Removing a rubric check that has already been applied to submissions no longer fails silently. A pre-flight check shows which submissions are affected, which grader applied the check, and whether grades have been released. Confirming soft-deletes the grading comments, recomputes scores, and auto-resolves linked regrade requests. A follow-up report grouped by grader opens after the save, with copyable per-grader messages and a CSV export. See [Rubrics → Deleting applied rubric checks](/staff/assignments/rubrics#deleting-applied-rubric-checks) ([#1432](https://github.com/pawtograder/platform/pull/1432))
+- **Stale gradebook recalculations fixed** — An out-of-date gradebook recalculation can no longer overwrite newer grades ([#1433](https://github.com/pawtograder/platform/pull/1433))
+
 ## August 2026
 
 ### August 19, 2026
