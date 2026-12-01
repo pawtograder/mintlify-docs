@@ -589,7 +589,13 @@ A check on one rubric can reference a check on another rubric. During grading, a
 
 ## Individual and Assign-to-Student Grading Modes
 
-For group submissions, rubric parts can be configured with special grading modes to assess individual contributions:
+Each rubric part has a grading mode. In the rubric editor it is the part's **Mode** setting:
+
+- **Standard** (the default): the part is graded once for the whole submission. On a group submission, every member of the group receives the same score for it. Most parts use this mode.
+- **Individual grading** (`is_individual_grading: true`): the part is graded separately for each group member.
+- **Assign to student** (`is_assign_to_student: true`): the grader picks the one group member who earns the part.
+
+The two non-standard modes only differ from Standard when a submission has several students. On an assignment whose group setting is **Individual**, the rubric editor hides the Mode setting and every part is Standard. If a part on such an assignment already uses another mode (set before the editor hid the choice, or written in YAML), the editor shows the Mode setting with a warning so you can switch it back. On a submission without a group, the submitting student receives that part's points, just as with Standard.
 
 ### Individual Grading Mode
 
@@ -624,7 +630,7 @@ When grading, you'll see this part repeated for each group member with a student
 
 ### Assign-to-Student Mode
 
-When a rubric part has `is_assign_to_student: true`, the grader selects which student the part applies to (or skips it if not applicable).
+When a rubric part has `is_assign_to_student: true`, the grader selects which student the part applies to, or chooses **Skip** if it applies to no one.
 
 **Use cases:**
 - Role-specific responsibilities (e.g., "Team Lead" duties)
@@ -650,7 +656,7 @@ parts:
             points: 5
 ```
 
-When grading, you'll see a dropdown to select which student this part applies to, or choose "Skip" if it doesn't apply to anyone.
+When grading, the part shows a dropdown that starts at **Choose a student…**. Pick the group member who earns the part, or **Skip (applies to no one)**. A skipped part awards its points to nobody and its checks are not required. A group submission's review cannot be completed until every assign-to-student part has a student or Skip; the **Complete Review** button stays disabled and names the parts still waiting.
 
 ### Scoring with Individual/Assign-to-Student Parts
 
@@ -665,6 +671,6 @@ The grading interface displays a "Scores by student" breakdown showing shared, i
 ### Important Notes
 
 - A part cannot be both `is_individual_grading` and `is_assign_to_student` (mutually exclusive)
-- Individual grading parts require every rubric-linked comment to name the student it applies to
-- Assign-to-student parts are skipped in completion validation when not assigned to any student
+- Individual grading parts require every rubric-linked comment to name the student it applies to. On a submission without a group, Pawtograder fills in the submitting student.
+- On a group submission, a review cannot be completed while an assign-to-student part has neither a student nor Skip. A skipped part's checks are not required.
 - Students only see their own individual scores, not their teammates' scores
