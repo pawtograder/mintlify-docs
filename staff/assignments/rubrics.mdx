@@ -451,6 +451,42 @@ The example sets each check's `points` to its highest option. [Note on Options v
 - **The points summary shows 0 for the rubric.** The checks have `points: 0`. See
   [Note on Options vs Base Points](#note-on-options-vs-base-points).
 
+## Deleting Applied Rubric Checks
+
+When you remove a rubric check that has already been applied to student submissions, Pawtograder runs a pre-flight check before saving.
+
+- **Checks with only soft-deleted comments** (comments already removed by graders) are deleted cleanly without any prompt.
+- **Checks with active comments or open regrade requests** trigger a confirmation dialog before the save proceeds.
+
+### Confirmation dialog
+
+The confirmation dialog shows:
+
+- Each check being deleted, with the number of affected submissions, graders, and comments
+- Submission links (opening in a new tab so your unsaved rubric edits are preserved)
+- Grader names and emails
+- Comment locations and point values
+- Warnings for submissions with already-released grades
+- Warnings for open regrade requests that will be auto-resolved
+
+You can filter the list by grader, student, file, or check name, and refresh the usage data if grading activity changed while you were reviewing.
+
+Confirming the deletion:
+
+1. Soft-deletes all active grading comments on the removed checks (preserving audit history)
+2. Detaches the comments from the deleted checks
+3. Auto-resolves any open regrade requests linked to the deleted checks with reason `rubric_check_deleted`
+4. Recomputes affected submission review scores
+5. Opens a **Follow-Up Report** dialog
+
+### Follow-up report
+
+After a confirmed deletion, a follow-up report opens automatically. It shows the impact grouped **By Grader** (default) and **By Rubric Check**, with per-grader copyable follow-up messages, a full Markdown report, and a CSV export. A dismissible banner at the top of the rubric editor lets you reopen the report during the same session.
+
+### Regrade requests on deleted checks
+
+Regrade requests whose rubric check was deleted are treated as orphaned. Students see a notice explaining that the original check was removed and are directed to review their updated grade. Instructors can close these requests without a point adjustment; applying a replacement rubric check or grading comment on the submission is the recommended path when a score change is needed.
+
 ## Editing Rubrics
 
 When editing rubrics, Pawtograder protects against accidental data loss. If you attempt to leave the rubric editor with unsaved changes, a confirmation dialog appears warning you that your changes will be lost. You can choose to stay and save, or discard the changes and leave.
