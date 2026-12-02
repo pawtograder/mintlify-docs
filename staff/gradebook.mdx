@@ -96,7 +96,7 @@ For a calculated or imported column, the editor switches to override mode. It sh
 
 **Missing** is a distinct state from a score of 0. A missing grade does not count as a zero: a calculated column that depends on one is marked "not final" rather than silently computing a lower score.
 
-When you have finished grading an item and want the missing entries to count as zeros, open the column menu and choose **Convert Missing to 0**. This sets `score = 0`, clears the missing flag, and stamps the note `Missing value converted to 0` on every affected grade in the column. It cannot be undone, and it is only offered for manually-entered columns and for columns whose score expression starts with `assignments(`.
+When you have finished grading an item and want the missing entries to count as zeros, open the column menu and choose **Convert Missing to 0**. This runs a single server-side operation that converts only cells that are still missing at the moment it writes them — a grade entered by another grader while the dialog is open is kept, not overwritten. For assignment-backed columns the conversion writes a score override (so recalculation preserves the zero); for manual columns it sets the score directly. Every converted row is queued for recalculation so averages and topic standings that read the column pick up the zero. The operation stamps the note `Missing value converted to 0` on every affected cell. It cannot be undone, and it is only offered for manually-entered columns and for columns whose score expression starts with `assignments(`.
 
 ## Gradebook Recalculation
 
