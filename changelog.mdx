@@ -6,6 +6,35 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 2, 2026
+
+#### Bug fixes
+- **Exam async worker pinned to stable Sentry version** — The exam async worker is now pinned to `@sentry/deno@10.10.0` so it starts reliably ([#1447](https://github.com/pawtograder/platform/pull/1447), [#1452](https://github.com/pawtograder/platform/pull/1452))
+
+## November 2026
+
+### November 30, 2026
+
+#### Cloud workspaces
+- **Actionable workspace errors and continue-after-linking** — Cloud workspace failures now return clear, actionable messages instead of generic errors. Quota and capacity errors explain that course capacity is full; missing template or configuration errors name what is wrong; Coder outages are identified as temporary. Students who need to link their GitHub account now see an **I've linked my account** button to continue without reloading. GitHub workspaces on deployments where GitHub support is not configured show an unavailable message instead of an open button ([#1437](https://github.com/pawtograder/platform/pull/1437))
+- **Coder admin token lifetime raised and expired tokens surfaced** — The Helm chart now sets `CODER_MAX_ADMIN_TOKEN_LIFETIME` to `8760h` (one year) by default, up from Coder's own default of 168 hours. An expired `CODER_API_TOKEN` now produces a clear error naming the token and instructing an operator to re-mint it, rather than a generic 500 ([#1416](https://github.com/pawtograder/platform/pull/1416))
+
+#### Discussion board
+- **Instructors can choose which TA roles moderate the discussion board** — A new `moderate_discussion` capability controls who can pin posts, edit others' posts, mark answers and duplicates, move topics, reveal posters, and change thread visibility. Both the default instructor and grader roles hold it, so no one loses access on day one. Instructors can remove it from a custom TA role to create a non-moderating grader. Private posts are now protected more strictly: they are readable only by staff, the post's author, and (in a private thread) the question's author. Discord messages for threads made private are deleted automatically ([#1429](https://github.com/pawtograder/platform/pull/1429))
+
+#### Assignments
+- **Forgejo-only course creation** — Admins can now create a course without a GitHub organization. The GitHub organization field on the **Create Class** form is optional; leaving it blank creates a Forgejo-only course ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Configurable default repository host** — When cloud workspaces is enabled, instructors can set a course-wide default repository host (GitHub or Forgejo) for new code assignments under **Course Settings → Feature flags**. New assignments pre-select the course default until an instructor changes it manually; existing assignments and manual choices on the form are unchanged ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Forgejo push-mode assignments create submissions without the autograder** — On a Forgejo push-mode assignment saved with the autograder off, the autograder page now correctly states that each push to the default branch creates a submission for hand grading ([#1435](https://github.com/pawtograder/platform/pull/1435))
+
+#### Rubrics
+- **Confirmation and follow-up workflow for deleting applied rubric checks** — Removing a rubric check that has been applied to student submissions now shows a confirmation dialog listing affected submissions, graders, comment locations, and released-grade warnings before saving. After confirming, a follow-up report opens with per-grader breakdowns, copyable follow-up messages, a full Markdown report, and a CSV export. Regrade requests linked to deleted checks are auto-resolved and display a clear notice to students ([#1432](https://github.com/pawtograder/platform/pull/1432))
+
+#### Gradebook
+- **Stale gradebook recalculations fixed** — Calculated columns (averages, topic standings) could briefly show stale values when a grade changed while a recalculation was already in progress. The recalculation worker now reads row versions before reading inputs, so a pass that started from older inputs loses its version check and is discarded rather than committing a stale score. The **Convert Missing to 0** operation is now a single server-side statement that skips cells where a grade was entered while the dialog was open ([#1433](https://github.com/pawtograder/platform/pull/1433))
+
 ## August 2026
 
 ### August 19, 2026
