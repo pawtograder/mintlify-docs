@@ -6,6 +6,30 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 2, 2026
+
+#### Assignments
+
+- **Autograder can now be turned off on Forgejo assignments** — Instructors can disable the autograder on Forgejo assignments from the assignment form or the Autograder page. With it off, every push to the default branch creates a submission for hand grading, and no Forgejo Actions run for new student repositories. Existing student repositories keep their own copy of `grade.yml` and continue to run it; Pawtograder ignores those results but students see them in Forgejo Actions. The form warns when existing repositories are affected ([#1444](https://github.com/pawtograder/platform/pull/1444))
+- **Forgejo-only course creation** — Admins can now create a course without selecting a GitHub organization. Forgejo-only courses use Forgejo for all student repositories and do not require a GitHub org ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Configurable default repository host** — When Cloud workspaces is enabled, instructors can set a course-level default repository host (GitHub or Forgejo) under **Course Settings → Feature flags**. New assignment forms pre-select this default until the instructor makes a manual choice. Courses with no GitHub org default to Forgejo automatically ([#1438](https://github.com/pawtograder/platform/pull/1438))
+
+#### Discussion
+
+- **Configurable discussion moderation roles** — A new `moderate_discussion` capability controls who can pin posts, edit others' posts, mark answers and duplicates, move topics, and change thread visibility. Both the default instructor and grader roles hold it, so no one loses access on day one. Instructors can remove it from a custom TA role to create a role that helps students without moderating the board. Private threads now have their Discord messages deleted when made private ([#1429](https://github.com/pawtograder/platform/pull/1429))
+
+#### Grading
+
+- **Confirmation before deleting an applied rubric check** — Deleting an applied rubric check now shows a confirmation dialog. If the check has a comment attached, the dialog asks whether to delete the comment or keep it as a standalone note ([#1432](https://github.com/pawtograder/platform/pull/1432))
+
+#### Bug fixes
+
+- **Cloud workspace errors are actionable** — Error messages when a cloud workspace fails to set up now include specific guidance, and students can continue working after linking their account ([#1437](https://github.com/pawtograder/platform/pull/1437))
+- **Office hours queue shows when realtime can't connect** — The office hours queue now displays even when the realtime connection is unavailable, so students and staff can still see the queue state ([#1065](https://github.com/pawtograder/platform/pull/1065), [#1341](https://github.com/pawtograder/platform/pull/1341))
+- **Gradebook recalculations no longer overwrite newer grades** — Stale gradebook recalculations can no longer overwrite grades that were updated more recently ([#1433](https://github.com/pawtograder/platform/pull/1433))
+
 ## August 2026
 
 ### August 19, 2026
