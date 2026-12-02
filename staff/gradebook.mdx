@@ -102,12 +102,12 @@ When you have finished grading an item and want the missing entries to count as 
 
 When gradebook columns use expressions that reference other columns, Pawtograder automatically recalculates affected grades when dependencies change. This recalculation process runs asynchronously in the background to maintain performance for large courses.
 
-- When a grade changes, the system enqueues a recalculation job for each affected gradebook row and marks that row dirty and recalculating.
-- Each enqueue also bumps a per-row version counter, which invalidates any worker already computing that row.
-- A background worker takes each job, computes the row, and writes the result back only if nothing has changed in the meantime. A result computed from inputs that have since moved is discarded rather than overwriting the fresher value.
+- When a grade changes, the system enqueues a recalculation job for each affected gradebook row, marks that row dirty and recalculating, and bumps a per-row version counter.
+- Bumping the version invalidates any worker pass already in flight for that row. A pass that read its inputs before the grade change loses the version check and is discarded rather than committing a stale calculated score.
+- A background worker takes each job, reads the current row version, then reads the current inputs, computes the row, and writes the result back only if the version still matches. A result computed from inputs that have since moved is discarded rather than overwriting the fresher value.
 - Mismatched rows are re-enqueued with an attempt counter and exponential backoff. Past a retry ceiling the row goes to a dead letter queue instead of cycling forever.
 
-The result is that calculated grades stay current even during heavy activity, such as several graders entering scores at once, without one worker clobbering another's results.
+The result is that calculated grades — averages, topic standings, and other expression-based columns — stay current even during heavy activity, such as several graders entering scores at once, without one worker clobbering another's results.
 
 ## "What If" Grade Calculations
 
