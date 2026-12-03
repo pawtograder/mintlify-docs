@@ -145,6 +145,74 @@ When a group submission has individual grading components, the submission view s
 
 Students see only their own breakdown; instructors and graders see all group members' scores. Tooltips on the assignments table also show individual score breakdowns.
 
+## Deleting applied rubric checks
+
+When you remove a rubric check that has already been applied to student
+submissions, Pawtograder shows a confirmation dialog before saving.
+
+### Pre-flight preview
+
+Before the save completes, Pawtograder checks whether any of the removed
+checks have active grading comments or open regrade requests. Checks that
+have only previously soft-deleted comments are removed silently with no
+dialog.
+
+For checks with active comments, a **Delete Applied Rubric Check?** dialog
+opens showing:
+
+- Each affected check, with its part and criterion path
+- The number of affected submissions and comments
+- A warning if any affected submissions have already-released grades
+- The grader who applied each comment, with their real name and email
+  (resolved even under pseudonymous grading)
+- Links to each affected submission (open in a new tab so your unsaved
+  rubric edits are preserved)
+- Any open regrade requests that will be auto-resolved
+
+You can filter the list by grader, student, file, or check name, and
+click **Refresh Usage** to re-check for any grading activity that arrived
+while you were reviewing.
+
+### Confirming deletion
+
+Clicking **Delete Checks & Comments and Save** soft-deletes all active
+grading comments on the removed checks, detaches them from the deleted
+checks, recomputes affected submission scores, and saves the rubric.
+
+<Warning>
+If any affected submissions have already-released grades, student scores
+change immediately when you confirm. The dialog warns you how many
+submissions are affected.
+</Warning>
+
+If grading activity changes between when you opened the dialog and when
+you confirm (for example, a grader applies the check to a new submission),
+the save is rejected and the dialog refreshes with the updated list.
+
+### Follow-up report
+
+After a confirmed deletion, a **Rubric Saved — Follow-Up Report** dialog
+opens automatically. It shows:
+
+- A **By Grader** tab (default) listing each grader's affected submissions
+  with a **Copy follow-up message** button that generates a ready-to-send
+  email summarizing what changed
+- A **By Rubric Check** tab listing the same information organized by check
+- A **Copy Report (Markdown)** button for the full report
+- A **Download CSV** button for a spreadsheet export
+
+After closing the dialog, a banner at the top of the rubric editor lets
+you reopen the report for the rest of your session.
+
+### Regrade requests on deleted checks
+
+Regrade requests that referenced a deleted check are automatically resolved
+with the reason `rubric_check_deleted`. Students can still escalate these
+requests. When an instructor closes an escalated request on a deleted check,
+no point adjustment is applied — the dialog explains that a replacement
+rubric check or grading comment must be applied to the submission first if
+a score change is needed.
+
 ## Completing a review
 
 Once all required rubric checks are applied, click **Complete Review** to mark the review done. This does **not** release the review to the student; it indicates to the instructor that the review is ready to be released.

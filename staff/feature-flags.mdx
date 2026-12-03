@@ -18,7 +18,7 @@ Each flag is one card with a title, a description, and a single switch. There is
 The global search palette lists **Feature flags** for all course staff, so a grader can reach the URL from search and land on the access-denied message. Only instructors can read or change the switches.
 </Note>
 
-## The nine flags
+## The nine flags and the default repository host
 
 <Frame>
   <img src="/images/staff/feature-flags-1787313949494.png" alt="The Feature flags page with all nine flag cards: Discussion, Flashcards, Office hours, Gradebook, Surveys and Polls switched on, and Student gradebook What-If, Suggested due dates and Student Discord invitations switched off" />
@@ -35,6 +35,8 @@ The global search palette lists **Feature flags** for all course staff, so a gra
 | `gradebook-what-if` | Student gradebook What-If | **Allow What-If grade simulations for students** | Off |
 | `suggested-due-date` | Suggested due dates | **Present the suggested due date as the due date** | Off |
 | `discord-student-join` | Student Discord invitations | **Let students join this course's Discord server** | Off |
+
+The **Cloud workspaces** card also contains a **Default repository host for new assignments** selector, described in [Default repository host](#default-repository-host) below.
 
 A course records only the flags an instructor has touched. Every flag you have never flipped uses the default in the table above, so a brand-new course arrives with the six module flags on and the three opt-in flags off. Turning a flag on and then off again leaves an explicit off setting rather than returning it to "unset", but the two behave identically.
 
@@ -108,6 +110,21 @@ Two specifics worth knowing:
 - **What-If.** Simulations are never saved. Turning `gradebook-what-if` off costs students nothing they had saved, because there was nothing saved.
 
 The one flag whose off state has a lasting consequence is `discord-student-join`, described above: invitations not created while it was off are not created later on their own.
+
+## Default repository host
+
+The **Cloud workspaces** card on the Feature flags page contains a **Default repository host for new assignments** selector. This setting only applies while the Cloud workspaces flag is enabled.
+
+| Option | Behavior |
+| --- | --- |
+| **Automatic (GitHub)** | New code assignments default to GitHub. Shown when the course has a GitHub organization configured. |
+| **Automatic (Forgejo)** | New code assignments default to Forgejo. Shown when the course has no GitHub organization. |
+| **GitHub** | Always pre-select GitHub for new code assignments, regardless of whether a GitHub org is set. |
+| **Forgejo** | Always pre-select Forgejo for new code assignments. |
+
+The selector pre-selects the host on the **Create Assignment** form. Instructors can still change the host manually on any individual assignment, and the setting never affects existing assignments.
+
+When Cloud workspaces is off, new assignments always default to GitHub regardless of this setting.
 
 ## Related pages
 

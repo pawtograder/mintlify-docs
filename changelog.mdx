@@ -6,6 +6,56 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 3, 2026
+
+#### Infrastructure
+- **SMTP relay removed on staging** — GoTrue mail now sends directly to Postmark on staging. The in-cluster SMTP relay, CoreDNS rewrite, and campus LXC tunnel that worked around post-quantum STARTTLS issues are no longer needed ([#1457](https://github.com/pawtograder/platform/pull/1457))
+
+### December 2, 2026
+
+#### Assignments
+- **Instructors can turn the autograder off on Forgejo assignments** — The autograder checkbox is no longer locked on for Forgejo assignments. Disabling it removes the grading workflow from the handout; student repositories created after that start no grading runs. Existing student repositories keep their own copy of `grade.yml` and their pushes still start a run that Pawtograder ignores ([#1444](https://github.com/pawtograder/platform/pull/1444))
+
+#### Exams
+- **Exam finalization and match review fixes** — Finalizing a scanned exam now keeps the owner's submission intact, and match review works correctly at roster scale and after an error ([#1270](https://github.com/pawtograder/platform/pull/1270))
+- **Exam async worker dependency pinned** — Pinned `@sentry/deno` to 10.10.0 to fix a startup failure in the exam async worker ([#1447](https://github.com/pawtograder/platform/pull/1447))
+
+### November 30, 2026
+
+#### Discussion
+- **Configurable discussion moderation roles** — Instructors can now control which TA roles can moderate the discussion board using the new `moderate_discussion` capability. Moderation actions — pinning, editing others' posts, marking answers and duplicates, changing visibility — now require this capability. The default grader role and all existing custom roles receive it automatically, so no access is lost on day one. See [Discussion Board](/staff/discussion) ([#1429](https://github.com/pawtograder/platform/pull/1429))
+
+#### Assignments
+- **Forgejo-only course creation** — Admins can now create a course without a GitHub organization, for deployments that use Forgejo exclusively ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Configurable default repository host** — Instructors can set a course-level default repository host (GitHub or Forgejo) for new code assignments under **Course Settings → Feature flags → Cloud workspaces**. New assignments pre-select the course default until an instructor changes it manually. See [Feature flags](/staff/feature-flags) ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Pushes create submissions on Forgejo assignments with the autograder off** — Clarified that on a Forgejo assignment with no autograder, every push to the default branch creates a submission for hand grading ([#1435](https://github.com/pawtograder/platform/pull/1435))
+
+### November 27, 2026
+
+#### Assignments
+- **Gradebook recalculation fixes** — Fixed stale gradebook recalculations that could overwrite newer grades ([#1433](https://github.com/pawtograder/platform/pull/1433))
+
+#### Grading
+- **Confirmation workflow for deleting applied rubric checks** — Removing a rubric check that has been applied to submissions now shows a confirmation dialog listing affected submissions, graders, and comments before saving. After confirming, a follow-up report opens with per-grader copyable messages, a full Markdown report, and a CSV export. Regrade requests on deleted checks are auto-resolved and clearly labeled. See [Handgrading](/staff/assignments/handgrading) ([#1432](https://github.com/pawtograder/platform/pull/1432))
+
+### November 25, 2026
+
+#### Cloud workspaces
+- **Actionable workspace errors** — Coder API errors (quota exceeded, missing template, conflicts, outages) now show clear, actionable messages instead of raw error text. Kubernetes scheduling failures explain that course capacity is full while retaining the raw log lines ([#1437](https://github.com/pawtograder/platform/pull/1437))
+- **Continue after linking** — The workspace status card now shows an **I've linked my account** button after the GitHub account linking step, so students can continue without a page reload ([#1437](https://github.com/pawtograder/platform/pull/1437))
+- **Coder admin token lifetime raised** — The admin token lifetime cap is raised and the system now fails loudly on an expired `CODER_API_TOKEN` ([#1416](https://github.com/pawtograder/platform/pull/1416))
+
+#### Office hours
+- **Queues visible when realtime disconnects** — The office hours queue list and help requests now remain visible when the realtime connection cannot be established, instead of showing an empty page ([#1065](https://github.com/pawtograder/platform/pull/1065))
+
+#### Forgejo
+- **Forgejo handout commits recorded** — Commits to Forgejo handout repositories are now recorded in the handout commit history ([#1413](https://github.com/pawtograder/platform/pull/1413))
+- **Retry creation and Fix Permissions handle Forgejo repositories** — The Retry creation and Fix Permissions actions now work correctly for Forgejo-hosted repositories ([#1428](https://github.com/pawtograder/platform/pull/1428))
+- **GitHub provider checks skipped for Forgejo assignments** — Commit history, group approval, PR mode, and CLI repo commands no longer make GitHub API calls for Forgejo assignments ([#1426](https://github.com/pawtograder/platform/pull/1426))
+- **GitHub no-reply address used for workspace commits** — Cloud workspace commits to GitHub repositories now use the GitHub no-reply address ([#1436](https://github.com/pawtograder/platform/pull/1436))
+
 ## August 2026
 
 ### August 19, 2026
