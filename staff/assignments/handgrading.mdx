@@ -145,6 +145,42 @@ When a group submission has individual grading components, the submission view s
 
 Students see only their own breakdown; instructors and graders see all group members' scores. Tooltips on the assignments table also show individual score breakdowns.
 
+## Deleting applied rubric checks
+
+When you remove a rubric check from the rubric that has already been applied to student submissions, Pawtograder shows a confirmation dialog before saving.
+
+### Pre-flight preview
+
+Before the save completes, Pawtograder checks whether any of the removed checks have active grading comments or open regrade requests. Checks that have only previously soft-deleted comments are removed silently without a dialog.
+
+When active comments exist, a **Delete Applied Rubric Check?** dialog opens showing:
+
+- Each affected check, with the number of submissions and comments it appears on
+- The grader who applied each comment, with their name and email
+- Links to each affected submission (opening in a new tab so your unsaved rubric edits are preserved)
+- Warnings for submissions with already-released grades (student scores will change immediately on confirmation)
+- Open regrade requests that will be automatically resolved
+
+Use the **Refresh Usage** button to reload the list if grading activity changed while you were reviewing.
+
+### Confirming deletion
+
+Clicking **Delete Checks & Comments and Save** soft-deletes all listed grading comments, detaches them from the deleted checks, recomputes affected submission scores, and saves the rubric. The deletion is atomic: if new comments arrive between the preview and your confirmation, the dialog refreshes rather than proceeding.
+
+<Warning>
+Deleting an applied rubric check removes the associated grading comments from student submissions. If those submissions have already-released grades, student scores change immediately. Coordinate with graders before confirming.
+</Warning>
+
+### Follow-up report
+
+After a confirmed deletion, a **Rubric Saved — Follow-Up Report** dialog opens automatically. It lists every affected grader with a copyable follow-up message, and provides a **By Grader** and **By Rubric Check** view. You can:
+
+- Copy a per-grader follow-up message to paste into email
+- Copy the full report as Markdown
+- Download a CSV of all affected comments and regrade requests
+
+A dismissible banner at the top of the rubric editor lets you reopen the report during the same session.
+
 ## Completing a review
 
 Once all required rubric checks are applied, click **Complete Review** to mark the review done. This does **not** release the review to the student; it indicates to the instructor that the review is ready to be released.
