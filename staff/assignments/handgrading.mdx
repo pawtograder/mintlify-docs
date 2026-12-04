@@ -157,6 +157,27 @@ TAs can edit or delete rubric scores, comments, and annotations after marking a 
 
 Once an instructor **releases** the review to the student, only instructors can make further edits. See [Grading after release](#grading-after-release) below.
 
+### Deleting applied rubric checks
+
+When you remove a rubric check from the rubric editor and that check has already been applied to student submissions, Pawtograder shows a confirmation dialog before saving.
+
+The dialog lists every affected submission, the grader who applied the check, the comment location and text, and whether the submission's grade has already been released to the student. You can filter by grader, student, or check name, and open any submission in a new tab without losing your unsaved rubric edits.
+
+**What happens when you confirm:**
+
+- All active grading comments linked to the deleted check are soft-deleted (their text is preserved in the audit trail but no longer shown to students).
+- The check is detached from any open regrade requests, which are automatically resolved with the reason "rubric check deleted".
+- Affected submission review scores are recomputed immediately.
+- A follow-up report opens showing the impact grouped by grader, with copyable per-grader messages and a CSV export.
+
+**Checks with only previously-deleted comments** (where a grader applied and then removed the check themselves) are deleted cleanly without a confirmation dialog.
+
+<Warning>
+If a submission's grade was already released, the student's score changes immediately when you confirm. The confirmation dialog highlights released submissions in red.
+</Warning>
+
+**Regrade requests on deleted checks.** After a rubric check is deleted, any regrade requests that referenced it are marked "Removed rubric check" and appear in the action-needed count on the regrade requests table. Students can still escalate these requests. When resolving or closing a detached request, no score adjustment is possible — apply a replacement rubric check or grading comment on the submission first if a score change is needed.
+
 ## Bulk operations
 
 ### Finalize grading

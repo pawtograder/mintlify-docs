@@ -67,6 +67,44 @@ Images are automatically uploaded to secure storage and embedded in posts using 
 - Diagrams and visual explanations
 - Terminal messages and assignment-related images
 
+## Moderation controls and the `moderate_discussion` capability
+
+Pinning posts, editing someone else's post or reply, marking an answer, marking a duplicate, moving a post to another topic, revealing or hiding a poster, and changing who can see a thread all require the `moderate_discussion` capability.
+
+By default, the instructor role and the grader role both hold this capability, so existing graders keep full moderation access. Instructors can remove it from a custom TA role under **Course Settings → Enrollments → Roles** to create a TA role that can reply and grade but cannot moderate.
+
+<Note>
+When you add a custom role, it starts as a copy of the default grader role and therefore includes `moderate_discussion`. Remove it explicitly if you want a non-moderating TA role.
+</Note>
+
+Staff tools that are not moderation — **Manage Error Pins** and the **AI Help** button — remain available to all graders and instructors regardless of the `moderate_discussion` capability.
+
+### What moderation covers
+
+| Action | Requires `moderate_discussion` |
+| --- | --- |
+| Pin or unpin a post | Yes |
+| Edit another person's post or reply | Yes |
+| Mark or unmark an answer | Question's author or moderator |
+| Mark a duplicate | Yes |
+| Move a post to another topic | Yes |
+| Reveal or hide a poster's identity | Yes |
+| Change thread visibility (public ↔ private) | Thread's author or moderator |
+| Edit your own post | No |
+| Reply, like, follow | No |
+
+### Private threads and reply visibility
+
+When a thread is made private (`instructors_only`), its public replies are hidden with it and marked `hidden_with_thread`. Making the thread public again shows only those replies — a reply that was already private before the thread was hidden stays private.
+
+The reply count (`children_count`) counts only replies that every reader of the question can see. Staff see private replies on the thread page, but the count shown to students reflects only public replies (or, in a private thread, replies private with it).
+
+The "N new" badge on thread lists counts only replies the viewer has an unread mark for. Unread marks are created only for people who can read a post, so a private reply never shows as new to someone who cannot read it.
+
+### Discord and private threads
+
+When a thread is made private, its Discord message is deleted. When it is made public again, it is posted. Edits to a posted thread update its Discord message in the channel where it was originally posted, even after a topic move.
+
 ## Karma System
 
 Karma counts the likes a user's discussion posts have received. Each like adds a point, removing a like takes one away, and karma never drops below zero. Nothing else moves the number: marking an answer, replying, and posting frequently all leave karma unchanged.

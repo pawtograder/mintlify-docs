@@ -153,6 +153,12 @@ Delete the `push:` block if you would rather students submit deliberately. Pawto
 
 Assignments configured without an autograder have no `grade.yml` at all. There, every push to the default branch is collected as a submission for hand grading, and neither trigger applies. Pushes to other branches are recorded in the commit history but are not submissions. See [Configuration → Autograder](/staff/assignments/configuration#autograder).
 
+**Forgejo assignments.** On Forgejo, disabling the autograder removes `grade.yml` from the handout repository (it is parked as `grade.yml.disabled`). Student repositories created after that start no grading runs. Student repositories that already exist keep their own copy of `grade.yml` because Forgejo cannot sync handout changes into them yet — their pushes still start a grading run, which Pawtograder ignores but students see fail in Forgejo Actions. You can re-enable the autograder at any time from the **Configure Autograder** page; the workflow is restored to the handout on save.
+
+<Warning>
+If another assignment shares the same handout repository and has the opposite autograder setting, the save is refused. Both assignments sharing a handout must agree on whether the autograder is on or off.
+</Warning>
+
 ### Students Must Not Edit `grade.yml`
 
 Pawtograder records a hash of the handout's `grade.yml`. When a submission arrives, it hashes the copy in the student's repository and compares the two. On a mismatch the submission is **rejected**, and the student is told:
