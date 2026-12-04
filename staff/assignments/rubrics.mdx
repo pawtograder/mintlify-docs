@@ -451,6 +451,34 @@ The example sets each check's `points` to its highest option. [Note on Options v
 - **The points summary shows 0 for the rubric.** The checks have `points: 0`. See
   [Note on Options vs Base Points](#note-on-options-vs-base-points).
 
+## Deleting Applied Rubric Checks
+
+When you remove a rubric check that has already been applied to student submissions, Pawtograder runs a pre-flight check before saving.
+
+- **Checks with only soft-deleted comments** (comments already removed by graders) are cleaned up automatically and the rubric saves without any prompt.
+- **Checks with active grading comments or open regrade requests** trigger a confirmation dialog before the save proceeds.
+
+The confirmation dialog shows:
+- Each check being deleted, with the number of affected submissions and comments
+- The grader who applied each comment, with their real name and email (resolved even under pseudonymous grading)
+- Links to each affected submission (opening in a new tab so your unsaved rubric edits are preserved)
+- Warnings for submissions with already-released grades (student scores will change immediately on confirmation)
+- Active regrade requests that will be auto-resolved
+
+A **Refresh Usage** button re-checks the current state in case grading activity changed while you were reviewing the dialog. If new comments arrive after you opened the dialog, the save is rejected and the dialog refreshes automatically.
+
+On confirmation, Pawtograder:
+1. Soft-deletes all active grading comments on the removed checks (preserving audit history)
+2. Auto-resolves any open regrade requests linked to those checks with reason `rubric_check_deleted`
+3. Recomputes affected submission review scores
+4. Returns a **follow-up report** grouped by grader
+
+The follow-up report opens automatically after a confirmed deletion. It shows which submissions each grader needs to revisit, with per-grader copyable follow-up messages, a full Markdown report, and a CSV export. A dismissible banner at the top of the rubric editor lets you reopen the report during the same session.
+
+<Warning>
+Confirming a deletion with released grades changes student scores immediately. Review the "Released" badges in the confirmation dialog before confirming.
+</Warning>
+
 ## Editing Rubrics
 
 When editing rubrics, Pawtograder protects against accidental data loss. If you attempt to leave the rubric editor with unsaved changes, a confirmation dialog appears warning you that your changes will be lost. You can choose to stay and save, or discard the changes and leave.
