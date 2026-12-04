@@ -183,13 +183,13 @@ Notes that will save you a support ticket:
 
 ### Autograder
 
-**Enable autograder (GitHub Actions)** is checked by default, and
-assignments created outside the web form get it too.
+**Enable autograder** is checked by default, and assignments created
+outside the web form get it too.
 
 With it on, the handout and every student repository include
-`.github/workflows/grade.yml`, and GitHub Actions grades pushes. What
-exactly triggers a run is decided by that workflow's own `on:` block, not
-by this checkbox — see
+`.github/workflows/grade.yml`, and Actions grades pushes. What exactly
+triggers a run is decided by that workflow's own `on:` block, not by this
+checkbox — see
 [What Counts as a Submission](/staff/assignments/autograding#what-counts-as-a-submission).
 
 <Warning>
@@ -209,7 +209,16 @@ the default branch becomes a submission for you to grade by hand** — no
 for your reference solution and grading notes. Pushes to other branches
 are recorded in the commit history but are not submissions.
 
-Two ways the checkbox is decided for you:
+**Forgejo assignments** can now also have the autograder turned off.
+Disabling it removes `grade.yml` from the handout repository, so new
+student repositories created after that start no grading runs and each
+push to the default branch creates a submission for hand grading. Student
+repositories that already exist keep their own copy of `grade.yml` because
+Forgejo cannot sync handout changes into them yet — their pushes still
+start a grading run, which Pawtograder ignores but students see fail in
+Forgejo Actions.
+
+Three ways the checkbox is decided for you:
 
 - Pawtograder **forces it off** for pull-request submission mode
   and for the two no-repository modes. The autograder runs as a workflow
@@ -218,6 +227,9 @@ Two ways the checkbox is decided for you:
 - A **fork-from-prior-assignment** assignment shares its source's handout
   repository, so it must have the same autograder setting as its source.
   The form warns inline, and saving is rejected if they disagree.
+- If another assignment shares the same Forgejo handout repository with a
+  **different** autograder setting, saving is rejected. Both assignments
+  sharing a handout must agree on whether the autograder is on or off.
 
 ### Branch protection
 
