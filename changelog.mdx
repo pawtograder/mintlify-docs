@@ -6,6 +6,40 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 4, 2026
+
+#### Monitoring
+- **BYOK monitoring and troubleshooting guide** — Added a Grafana dashboard (`Pawtograder · Course Gemini Key Failures`) that tracks unexpected failures when instructors save or remove a course Gemini API key, two read-only SQL health scripts, and an operations guide covering deployment checks, smoke testing, failure investigation, and remediation. See [Monitoring and Metrics](/developers/monitoring) ([#1458](https://github.com/pawtograder/platform/pull/1458))
+
+#### Cloud workspaces
+- **AI features off by default in code-server** — New Coder workspaces start with Copilot chat and completions disabled, since some courses require work done without AI. Existing workspaces keep their current settings. The settings are applied only when the workspace's settings file does not already exist ([#1462](https://github.com/pawtograder/platform/pull/1462))
+
+### December 2, 2026
+
+#### Assignments
+- **Turn the autograder off on Forgejo assignments** — Instructors can now enable or disable autograding for Forgejo assignments from the **Configure Autograder** page. Disabling parks the grading workflow in the handout repository; each push to the default branch then creates a submission for hand grading. Student repositories that already exist keep their own copy of `grade.yml` and continue to run grading actions that Pawtograder ignores. See [Configuring Autograders](/staff/assignments/autograding#the-gradeyml-workflow) ([#1444](https://github.com/pawtograder/platform/pull/1444))
+
+#### Discussion
+- **`moderate_discussion` capability for TA roles** — Instructors can now choose which TA roles can moderate the discussion board. Moderation actions (pinning, editing others' posts, marking answers and duplicates, moving topics, changing visibility) now require the `moderate_discussion` capability. The default instructor and grader roles hold it, so no one loses access on day one. Instructors can remove it from a custom role to create a TA role that grades but does not moderate. Private posts are now properly scoped: only staff, the post's author, and (for replies private with the thread) the question's author can read them. Reply counts and "N new" badges count only replies the viewer can read. Discord messages are deleted when a thread is made private. See [Discussion Board](/staff/discussion) ([#1429](https://github.com/pawtograder/platform/pull/1429))
+
+### November 30, 2026
+
+#### Assignments
+- **Forgejo-only course creation** — Admins can now create a course without a GitHub organization. The GitHub organization field on the **Create Class** form is now optional; leaving it blank creates a Forgejo-only course. The template prefix is still required and is used as the Forgejo organization name ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Configurable default repository host** — When Cloud workspaces are enabled, instructors can set a default repository host (GitHub or Forgejo) for new assignments under **Course Settings → Feature flags → Cloud workspaces**. New code assignments pre-select the course default until an instructor manually picks a different host. Existing assignments are unaffected. See [Feature flags](/staff/feature-flags) ([#1438](https://github.com/pawtograder/platform/pull/1438))
+
+### November 26, 2026
+
+#### Rubrics
+- **Confirmation workflow for deleting applied rubric checks** — Removing a rubric check that has been applied to student submissions now shows a confirmation dialog listing affected submissions, grader names and emails, comment locations, released-grade warnings, and open regrade requests. Checks with only soft-deleted comments are cleaned up automatically without a prompt. On confirmation, active comments are soft-deleted, regrade requests are auto-resolved, submission scores are recomputed, and a follow-up report grouped by grader is shown with copyable messages and a CSV export. See [Creating and Managing Rubrics](/staff/assignments/rubrics#deleting-applied-rubric-checks) ([#1432](https://github.com/pawtograder/platform/pull/1432))
+
+### December 1, 2026
+
+#### Cloud workspaces
+- **Actionable workspace errors and continue-after-linking** — Cloud workspace error messages now explain quota limits, missing templates, conflicts, and Coder outages in plain language. Students who need to link their GitHub account now see an **I've linked my account** button to continue without reloading. GitHub workspace status correctly reports unavailable when GitHub support is not configured on the deployment ([#1437](https://github.com/pawtograder/platform/pull/1437))
+
 ## August 2026
 
 ### August 19, 2026
