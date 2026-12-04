@@ -169,6 +169,68 @@ A count of 0 does not mean BYOK works; only the smoke test exercises the full wo
 
 Alert rules live in `charts/pawtograder/templates/prometheus-rules.yaml`, grouped as `pawtograder.backup`, `pawtograder.walg`, `pawtograder.replication`, `pawtograder.postgres`, `pawtograder.app`, `pawtograder.edgefunctions`, `pawtograder.secrets`, and `pawtograder.certs`. Routing is in `alertmanager-config.yaml`.
 
+## BYOK: course Gemini API key operations
+
+This section covers what to check after deploying or promoting the course Gemini API key feature, and how to investigate a failed save or remove. "Configured" means stored — nothing here checks a key with Google, and storing a key does not turn on AI grading.
+
+### After a deploy or promotion
+
+1. **Flag state.** Confirm the proposed production flag state with the maintainer. The flag (`gemini-api-key-setup`) is off for every class at promotion, pending maintainer approval.
+2. **Deployment columns.** An operator with database access runs the global health query (see below): expect `migration_applied`, `rpc_grants_ok`, and `owner_vault_privileges_ok` all `t`, and drift counts 0.
+3. **Smoke test.** Someone with an instructor account runs the smoke test in a test course, on production right after promotion and on staging after any deploy that touches the feature.
+4. **Dashboard.** Someone with Grafana access opens the `course-gemini-key` dashboard for the smoke-test window and expects **Recorded failures** to show 0. **No telemetry** means no Postgres logs were observed, so the check is inconclusive.
+
+### Smoke test
+
+The smoke test needs a browser and an instructor account in a test course with no real key. Use made-up values such as `smoke-test-not-a-real-key-1`. Never use a real Gemini key.
+
+1. Open the test course, then **Course Settings → Gemini API Key**. Expect Setup **Disabled** and Key **Not configured**.
+2. Open **Course Settings → Feature flags**, turn on "Gemini API key setup", and go back to the Gemini API Key page. Expect **Enabled** and **Not configured**.
+3. Enter the first made-up key and click **Save key**. Expect "Key saved. It has not been checked with Google…" and **Configured (not validated)**.
+4. Enter the second made-up key and click **Replace key**. Expect "Key replaced…".
+5. Turn the flag off and return to the page. Expect **Disabled**, still **Configured (not validated)**, and the key field and **Replace key** disabled. Turning setup off keeps the key.
+6. Click **Remove key**, then confirm. Expect "Key removed from Pawtograder…" and **Not configured**.
+
+If a step fails, record the step, message, and time. Use **Remove key** in the test course to clean up any stored synthetic key, then leave the flag off.
+
+### Investigating a reported failure
+
+When an instructor reports "The change could not be completed", or a smoke-test step fails:
+
+1. Get the course id and the time of the attempt.
+2. Open the `course-gemini-key` dashboard for that namespace and a range around the time. Look in **Error logs** for a line with the reported course's class id near the time of the attempt. If there is one, go to the diagnosis table below.
+3. Search the same log stream around the time of the attempt for `canceling statement due to statement timeout`. A timeout line names the function, not the course.
+4. Run the per-course query and the global query (see below).
+
+### Diagnosis
+
+| Finding | Likely cause | Remediation |
+| --- | --- | --- |
+| Failure line `sqlstate 23505` | Possible orphan Vault secret with the course's name | Check for `secrets_named_for_course` 1, `mapping_rows` 0; escalate with findings |
+| Failure line `sqlstate P0001` on a replace | Possible read-back failure after `vault.update_secret` | Escalate: Vault may not be decrypting (for example, after a restore onto a different root key) |
+| Failure line with any other SQLSTATE | Unexpected | Escalate with the line |
+| `rpc_grants_ok` `f` | `EXECUTE` revoked from `authenticated` | Intended if the revoke that stops saves shipped; otherwise restore the grants with a forward migration |
+| `owner_vault_privileges_ok` `f` | The functions' owner lost a Vault privilege | Restore the owner's Vault grants |
+| `dangling_mappings`, `orphan_secrets`, or `name_mismatches` > 0 | Mapping and Vault disagree | Escalate |
+
+### Health queries
+
+Two read-only SQL scripts ship in `scripts/`:
+
+**Global query** (`scripts/course-gemini-key-health.sql`): returns one row with `migration_applied`, `rpc_grants_ok`, `owner_vault_privileges_ok`, drift counts (`dangling_mappings`, `orphan_secrets`, `name_mismatches`), and usage context. Run as `supabase_admin`:
+
+```bash
+kubectl -n $NS exec -i <release>-postgres-0 -c postgres -- \
+  env PGOPTIONS='-c default_transaction_read_only=on' \
+  psql -U supabase_admin -d postgres -X -v ON_ERROR_STOP=1 -x -f - < scripts/course-gemini-key-health.sql
+```
+
+**Per-course query** (`scripts/course-gemini-key-course.sql`): set the course id on the line marked `EDIT`, then run the same way. Normally `configured` is true exactly when `mapping_rows` is 1, and `secrets_named_for_course` equals `mapping_rows`.
+
+<Warning>
+Run these queries as `supabase_admin`. The mapping table has RLS with no policies, so any other role sees no rows and every count reads 0. The query fails with "insufficient visibility" rather than silently reporting 0.
+</Warning>
+
 ## Error tracking and product analytics
 
 Errors do not go to Sentry's hosted service. All three Sentry initializations point at `NEXT_PUBLIC_BUGSINK_DSN`, a self-hosted [Bugsink](https://www.bugsink.com/) instance, with `integrations: []` because Bugsink supports no integrations. Server and edge configs are registered from `instrumentation.ts`, which also re-exports `Sentry.captureRequestError` as `onRequestError`. Edge functions initialize separately through `npm:@sentry/deno`.
