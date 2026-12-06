@@ -6,6 +6,61 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 6, 2026
+
+#### Surveys
+- **Survey answers saved on leave and retried offline** — When you navigate away from a survey mid-answer, your last answer is saved before you leave. If you are offline, Pawtograder retries the save automatically when your connection returns ([#977](https://github.com/pawtograder/platform/pull/977))
+
+### December 4, 2026
+
+#### Assignments
+- **Instructors can turn the autograder off on Forgejo assignments** — The autograder enable/disable control is now fully functional for Forgejo assignments. Disabling it removes the grading workflow from the handout repository and collects each push as a submission for hand grading. Student repositories created after the disable start no grading runs; existing ones keep their copy of `grade.yml` and Pawtograder ignores their runs ([#1444](https://github.com/pawtograder/platform/pull/1444))
+
+#### Cloud workspaces
+- **Coder workspaces start with AI features off** — New code-server workspaces now start with Copilot chat and completions disabled by default, since some courses require work done without AI. Existing workspaces keep their current settings. Instructors or students can re-enable these features in VS Code settings ([#1462](https://github.com/pawtograder/platform/pull/1462))
+
+#### Operations
+- **BYOK monitoring and troubleshooting guide** — A Grafana dashboard (`course-gemini-key.json`) and two read-only SQL health scripts are now available for monitoring course Gemini API key failures. An operations guide covers deployment checks, smoke testing, failure investigation, and remediation ([#1458](https://github.com/pawtograder/platform/pull/1458))
+
+#### Bug fixes
+- **Students cannot upload over a paper exam, quiz, or survey** — File upload was incorrectly allowed on assignment types that do not accept uploads ([#1459](https://github.com/pawtograder/platform/pull/1459))
+- **Exam async worker recovers claimed queue messages after worker termination** — Queue messages claimed by a worker that terminated unexpectedly are now recovered and reprocessed ([#1158](https://github.com/pawtograder/platform/pull/1158))
+
+### December 3, 2026
+
+#### Infrastructure
+- **GoTrue mail sent directly to Postmark on staging** — The SMTP relay that routed mail through an in-cluster socat relay and campus tunnel has been removed from staging. STARTTLS to Postmark now succeeds directly from staging pods ([#1457](https://github.com/pawtograder/platform/pull/1457))
+
+### December 2, 2026
+
+#### Assignments
+- **Forgejo-only course creation and configurable default repository host** — Courses can now be created without a GitHub organization for Forgejo-only deployments. When Cloud workspaces is enabled, instructors can set a default repository host (GitHub or Forgejo) for new assignments under **Course Settings → Feature flags** ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Pushes create submissions on Forgejo assignments with the autograder off** — Documented that on a Forgejo assignment with no autograder, every push to the default branch creates a submission for hand grading ([#1435](https://github.com/pawtograder/platform/pull/1435))
+
+#### Discussion
+- **Instructors can choose which TA roles moderate the discussion board** — A new `moderate_discussion` capability controls who can pin posts, edit others' posts, mark answers, mark duplicates, move topics, reveal posters, and change thread visibility. Both the default instructor and grader roles hold it, so existing access is unchanged. Instructors can remove it from a custom TA role to restrict moderation. This update also closes several privacy gaps: private posts are now only readable by staff, the post's author, and (in a private thread) the question's author; Discord messages are deleted when a thread is made private; and reply counts no longer reveal private replies to students who cannot read them ([#1010](https://github.com/pawtograder/platform/pull/1429))
+
+#### Cloud workspaces
+- **Actionable workspace errors and continue-after-linking** — Workspace error messages now explain capacity issues, missing templates, permission problems, and Coder outages in plain language. After linking a GitHub account, a new **I've linked my account** button lets students continue opening their workspace without reloading the page ([#1437](https://github.com/pawtograder/platform/pull/1437))
+- **Coder admin token lifetime raised and expired token detected loudly** — The Coder admin token lifetime cap has been raised, and an expired `CODER_API_TOKEN` now fails loudly with a clear error instead of silently ([#1416](https://github.com/pawtograder/platform/pull/1416))
+
+#### Bug fixes
+- **Scanned exam finalization preserves owner** — Finalizing a scanned exam no longer loses the owner's identity, and match review works correctly at roster scale and after an error ([#1270](https://github.com/pawtograder/platform/pull/1270))
+- **Sentry/Deno pinned to fix exam async worker startup** — `@sentry/deno` pinned to 10.10.0 to resolve a startup failure in the exam async worker ([#1447](https://github.com/pawtograder/platform/pull/1447))
+
+### November 30, 2026
+
+#### Assignments
+- **Commit as the GitHub no-reply address in workspaces for GitHub repositories** — Workspaces for GitHub-backed assignments now commit using the student's GitHub no-reply address, so commits are attributed correctly on GitHub ([#1436](https://github.com/pawtograder/platform/pull/1436))
+
+#### Gradebook
+- **Stale gradebook recalculations fixed** — Gradebook recalculations no longer overwrite newer grades with stale results ([#1433](https://github.com/pawtograder/platform/pull/1433))
+
+#### Grading
+- **Confirmation and follow-up workflow for deleting applied rubric checks** — Deleting a rubric check that has already been applied to submissions now shows a confirmation dialog and offers a follow-up workflow to handle affected submissions ([#1432](https://github.com/pawtograder/platform/pull/1432))
+
 ## August 2026
 
 ### August 19, 2026
