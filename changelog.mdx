@@ -6,6 +6,42 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 7, 2026
+
+#### Bug fixes
+- **Staff receive handout repo access on Forgejo assignments** — When a new handout repository is created for a Forgejo assignment, staff are now given access to it immediately ([#1441](https://github.com/pawtograder/platform/pull/1441))
+- **Workspace open handles students with no Forgejo account** — Opening a cloud workspace no longer errors when the student has not yet created a Forgejo account ([#1469](https://github.com/pawtograder/platform/pull/1469))
+
+### December 6, 2026
+
+#### Surveys
+- **Surveys save the last answer on leave and retry saves when offline** — Pawtograder now saves a student's last answer when they navigate away from a survey, and automatically retries any save that failed while they were offline ([#977](https://github.com/pawtograder/platform/pull/977))
+
+### December 4, 2026
+
+#### Assignments
+- **Students cannot upload over a paper exam, quiz, or survey** — The file upload control is now disabled on assignment types that do not accept student uploads ([#1459](https://github.com/pawtograder/platform/pull/1459))
+- **Exam async worker recovers claimed queue messages after restart** — Queue messages that were claimed by a worker that was terminated are now recovered and reprocessed ([#1158](https://github.com/pawtograder/platform/pull/1158))
+
+#### Cloud workspaces
+- **Code-server AI features are off by default** — The Coder template now ships with code-server's built-in AI features disabled by default ([#1462](https://github.com/pawtograder/platform/pull/1462))
+
+### November 30, 2026
+
+#### Assignments
+- **Instructors can turn the autograder off on Forgejo assignments** — The **Enable autograder** checkbox is no longer locked on for Forgejo assignments. Turning it off removes the grading workflow from the handout repository; each push to the default branch then creates a submission for hand grading. Existing student repositories keep their own copy of the workflow until Forgejo can sync handout changes into them. See [Assignment Configuration](/staff/assignments/configuration#autograder) ([#1444](https://github.com/pawtograder/platform/pull/1444))
+- **Forgejo-only course creation and configurable default repository host** — Courses can now be created with Forgejo as the only repository host, and the default host is configurable per deployment ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Pushes create submissions on Forgejo assignments with the autograder off** — Documented that every push to the default branch of a Forgejo assignment with the autograder disabled creates a submission for hand grading ([#1435](https://github.com/pawtograder/platform/pull/1435))
+
+#### Discussion board
+- **Instructors can decide which TA roles moderate the discussion board** — A new `moderate_discussion` capability controls who can pin threads, edit other people's posts, mark answers and duplicates, move topics, and change thread visibility. Both the default instructor and grader roles hold it; instructors can remove it from a custom TA role. See [Discussion Board](/staff/discussion#post-visibility-and-identity) ([#1010](https://github.com/pawtograder/platform/pull/1429))
+
+#### Cloud workspaces
+- **Workspace errors are actionable and students can continue after linking** — Coder API errors now surface user-friendly messages (capacity, permissions, template not found, conflicts, outages). Students who have just linked their GitHub account see an **I've linked my account** button to continue without reloading the page ([#1437](https://github.com/pawtograder/platform/pull/1437))
+- **Workspaces commit as the GitHub no-reply address for GitHub repositories** — Commits made from a cloud workspace to a GitHub repository now use the student's GitHub no-reply email address ([#1436](https://github.com/pawtograder/platform/pull/1436))
+
 ## August 2026
 
 ### August 19, 2026
