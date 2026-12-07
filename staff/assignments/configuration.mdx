@@ -209,7 +209,23 @@ the default branch becomes a submission for you to grade by hand** — no
 for your reference solution and grading notes. Pushes to other branches
 are recorded in the commit history but are not submissions.
 
-Two ways the checkbox is decided for you:
+**Forgejo assignments.** The autograder checkbox works the same way for
+Forgejo-hosted assignments. With it on, the handout includes
+`.github/workflows/grade.yml` and student pushes run it in Forgejo
+Actions. With it off, the workflow is removed from the handout and each
+push to the default branch creates a submission for you to grade by hand.
+
+<Warning>
+Disabling the autograder on a Forgejo assignment removes the grading
+workflow from the handout repository, but **student repositories that
+already exist keep their own copy of `grade.yml`**. Forgejo cannot sync
+handout changes into existing student repositories, so their pushes still
+start a grading run. Pawtograder ignores those results, but students will
+see the run fail in Forgejo Actions. Only repositories created after the
+disable start no grading runs.
+</Warning>
+
+Three ways the checkbox is decided for you:
 
 - Pawtograder **forces it off** for pull-request submission mode
   and for the two no-repository modes. The autograder runs as a workflow
@@ -218,6 +234,8 @@ Two ways the checkbox is decided for you:
 - A **fork-from-prior-assignment** assignment shares its source's handout
   repository, so it must have the same autograder setting as its source.
   The form warns inline, and saving is rejected if they disagree.
+- Two assignments that share the same Forgejo handout repository must have
+  the same autograder setting. Saving is rejected if they disagree.
 
 ### Branch protection
 
