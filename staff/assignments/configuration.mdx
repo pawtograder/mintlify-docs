@@ -183,13 +183,13 @@ Notes that will save you a support ticket:
 
 ### Autograder
 
-**Enable autograder (GitHub Actions)** is checked by default, and
-assignments created outside the web form get it too.
+**Enable autograder** is checked by default, and assignments created
+outside the web form get it too.
 
-With it on, the handout and every student repository include
-`.github/workflows/grade.yml`, and GitHub Actions grades pushes. What
-exactly triggers a run is decided by that workflow's own `on:` block, not
-by this checkbox — see
+**GitHub assignments:** With it on, the handout and every student
+repository include `.github/workflows/grade.yml`, and GitHub Actions
+grades pushes. What exactly triggers a run is decided by that workflow's
+own `on:` block, not by this checkbox — see
 [What Counts as a Submission](/staff/assignments/autograding#what-counts-as-a-submission).
 
 <Warning>
@@ -202,12 +202,28 @@ template's, or your own if you or a previous instructor edited it — and
 tell students which rule applies to them.
 </Warning>
 
-With it off you get a "repo only" assignment: no `grade.yml` is installed,
-no Actions run, students never see a failing check, and **every push to
-the default branch becomes a submission for you to grade by hand** — no
-`#submit`, and no autograder score. A solution repository is still created
-for your reference solution and grading notes. Pushes to other branches
-are recorded in the commit history but are not submissions.
+**Forgejo assignments:** With it on, the handout and every student
+repository include the grading workflow, and Forgejo Actions grades
+pushes. With it off, the grading workflow is removed from the handout
+repository, and each push to the default branch of a student repository
+creates a submission for you to grade by hand.
+
+<Warning>
+Disabling the autograder on a Forgejo assignment removes the grading
+workflow from the handout repository. Student repositories created after
+that start no grading runs. Student repositories that already exist keep
+their own copy of `grade.yml`, because Forgejo cannot sync handout changes
+into them yet: their pushes still start a grading run, which Pawtograder
+ignores but students see fail in Forgejo Actions.
+</Warning>
+
+With it off on either host you get a "repo only" assignment: no grading
+workflow is installed, no autograder runs, students never see a failing
+check, and **every push to the default branch becomes a submission for you
+to grade by hand** — no `#submit`, and no autograder score. A solution
+repository is still created for your reference solution and grading notes.
+Pushes to other branches are recorded in the commit history but are not
+submissions.
 
 Two ways the checkbox is decided for you:
 
