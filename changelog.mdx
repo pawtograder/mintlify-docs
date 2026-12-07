@@ -6,6 +6,55 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 7, 2026
+
+#### CI
+- **Migration version conflict detection** — A pull request whose database migration version is already claimed by another open PR now fails CI, preventing silent version collisions ([#1464](https://github.com/pawtograder/platform/pull/1464))
+
+#### Bug fixes
+- **Forgejo handout repo given to staff on creation** — When a Forgejo handout repository is created, staff are now correctly given access to it ([#1441](https://github.com/pawtograder/platform/pull/1441))
+- **Workspace open with no Forgejo account** — Opening a workspace from a student account that has no Forgejo account no longer causes an unhandled error ([#1469](https://github.com/pawtograder/platform/pull/1469))
+
+### December 6, 2026
+
+#### Surveys
+- **Save last answer on leave and retry when offline** — When response editing is enabled, the last answer on each page is saved when a student navigates away, even without clicking **Next**. Submissions that fail because the student is offline are retried automatically when connectivity returns ([#977](https://github.com/pawtograder/platform/pull/977))
+
+### December 4, 2026
+
+#### Bug fixes
+- **Students cannot upload over a paper exam, quiz, or survey** — The upload control on a paper exam, quiz, or survey assignment is now blocked after a submission has been recorded, preventing accidental overwrites ([#1459](https://github.com/pawtograder/platform/pull/1459))
+- **Exam async worker recovers claimed queue messages after restart** — The exam async worker now reclaims its own in-progress queue messages after an unexpected termination, preventing stuck jobs ([#1158](https://github.com/pawtograder/platform/pull/1158))
+
+#### Cloud workspaces
+- **Code-server AI features off by default** — The Coder workspace template now ships with code-server's built-in AI features disabled by default ([#1462](https://github.com/pawtograder/platform/pull/1462))
+
+### December 2, 2026
+
+#### Assignments
+- **Instructors can turn the autograder off on Forgejo assignments** — The **Enable autograder** checkbox is no longer locked on for Forgejo assignments. Disabling it parks `grade.yml` in the handout repository; student repositories created after that start no grading runs. Existing student repositories keep their own copy of the workflow until Forgejo supports handout syncing. See [Assignment Configuration](/staff/assignments/configuration#autograder) ([#1444](https://github.com/pawtograder/platform/pull/1444))
+
+#### Discussion
+- **Instructors can choose which TA roles moderate the discussion board** — A new `moderate_discussion` capability gates pinning, editing others' posts, marking answers, marking duplicates, moving topics, revealing posters, and changing thread visibility. Both the default instructor and grader roles hold it, so no one loses access on day one. Instructors can remove it from a custom TA role. See [Discussion Board](/staff/discussion#moderation-controls-and-the-moderate_discussion-capability) ([#1010](https://github.com/pawtograder/platform/pull/1429))
+
+#### Bug fixes
+- **Scanned exam finalization and match review** — Finalizing a scanned exam now preserves the owner's submission correctly, and match review works at roster scale and after an error ([#1270](https://github.com/pawtograder/platform/pull/1270))
+
+### November 30, 2026
+
+#### Assignments
+- **Forgejo-only course creation** — Admins can now create a course without a GitHub organization, for courses that use only Forgejo for repositories. The GitHub organization field on the Create Class form is now optional ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Configurable default repository host** — Instructors can set a course-level default repository host (GitHub or Forgejo) under **Course Settings → Feature flags → Cloud workspaces**. New code assignments pre-select this host until the instructor changes it manually. See [Feature Flags](/staff/feature-flags#cloud-workspaces) ([#1438](https://github.com/pawtograder/platform/pull/1438))
+- **Pushes create submissions on Forgejo assignments with the autograder off** — Documented that on a Forgejo assignment with the autograder disabled, every push to the default branch creates a submission for hand grading ([#1435](https://github.com/pawtograder/platform/pull/1435))
+
+#### Cloud workspaces
+- **Actionable workspace errors** — Coder API errors (quota exceeded, missing template, conflicts, outages) now return clear, actionable messages instead of raw error details. Kubernetes scheduling failures explain that course capacity is full while retaining the raw log lines ([#1437](https://github.com/pawtograder/platform/pull/1437))
+- **Continue after linking** — After linking a GitHub account in Coder, students can now click **I've linked my account** to continue opening their workspace without reloading the page ([#1437](https://github.com/pawtograder/platform/pull/1437))
+- **GitHub workspace unavailable state** — When GitHub cloud workspaces are not configured on the deployment, the workspace card now shows an unavailable message instead of a non-functional open button ([#1437](https://github.com/pawtograder/platform/pull/1437))
+- **Coder admin token lifetime raised** — The Coder admin token lifetime cap has been raised, and an expired `CODER_API_TOKEN` now fails loudly with a clear error instead of silently ([#1416](https://github.com/pawtograder/platform/pull/1416))
+
 ## August 2026
 
 ### August 19, 2026
