@@ -243,6 +243,25 @@ Toggle **Allow Response Editing** to control whether students can modify their s
 
 The button on the student's survey list reads **Start Survey**, **Continue Survey**, or **View Submission** based on their own progress, not on this setting.
 
+### Autosave and offline behavior
+
+Regardless of the **Allow Response Editing** setting, the survey page autosaves the student's answers to the database one second after each keystroke. A status line above the form shows the current save state:
+
+| Status | Meaning |
+| --- | --- |
+| **Saving…** | A save is in progress |
+| **Saved** | All answers are stored |
+| **Not saved yet. Retrying…** | A save failed; the page is retrying with exponential backoff |
+| **You're offline. Keep this page open and your answers will save when you reconnect.** | The browser is offline; the page will save automatically when the network returns |
+| **Your latest answers aren't saved.** | Retries were exhausted; the next edit or **Try again** button will retry |
+| **This survey no longer accepts changes, so your latest answers aren't saved.** | The survey was closed or editing was turned off while the page was open |
+
+When a student reloads or navigates away, the page sends any unsaved answers with a keepalive request that outlives the page, so answers typed in the last second before a reload are not lost.
+
+If a student presses **Complete** and the submission fails (network error, server timeout), the page returns to the form with the answers intact and shows an alert explaining what happened. The student can press **Complete** again. If the submission may have reached the server but the reply was lost, the page checks the stored row once the network is back and shows the survey as submitted if the answers match.
+
+The browser asks for confirmation before closing or reloading the tab while a save or submission is in progress.
+
 ### Linking Surveys to Assignments
 
 You can optionally link a survey to a specific assignment. When linked, students see the survey status banner on their submission page, making it easy to complete assignment-related feedback.
