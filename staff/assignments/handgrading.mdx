@@ -203,13 +203,15 @@ When a student submits a new version of their work, Pawtograder handles the reas
 
 ## Grading after release
 
-Once an instructor **releases** a review to students, grading comments on that review are locked for non-instructor graders. Only instructors can edit or delete comments on a released review.
+Once a review is released to students, grading comments are locked for staff without the `release_grades` capability. By default, only instructors hold `release_grades`. Graders can still complete a released review that is still incomplete, but cannot add, edit, or delete comments or rubric checks on it.
 
 <Note>
-After a review is released to students, grading comments can no longer be edited or deleted by graders. This protects the integrity of feedback that students have already seen. If changes are needed after release, an instructor must unrelease the review, make edits, and re-release it.
+After a review is released to students, grading comments can no longer be edited or deleted by graders. This protects the integrity of feedback that students have already seen. If changes are needed after release, an instructor (or a grader with `release_grades` on a custom role) must either unrelease the review, make edits, and re-release it — or edit the released grade directly.
 </Note>
 
 Note that self-review rubric items do not support regrade requests — students cannot request regrades on items they evaluated themselves during the self-review process.
+
+Resolving regrade requests and commenting on them as staff requires the `handle_regrades` capability. By default, both instructors and graders hold this capability. Instructors can restrict it to specific custom roles. Closing an escalated request and editing a request's points remain instructor-only regardless of role.
 
 ## Rerunning the autograder
 

@@ -7,14 +7,20 @@ icon: "clock-rotate-left"
 # Extensions
 
 Pawtograder provides four mechanisms for letting a student submit past
-the original due date: student-spent **late tokens**, instructor-granted
-**manual extensions** on a single assignment, instructor-granted
+the original due date: student-spent **late tokens**, staff-granted
+**manual extensions** on a single assignment, staff-granted
 **student-wide extensions** that cover a student across the course's
 assignments, and instructor-**gifted tokens**. Manual extensions are
 usually granted from the assignment's **Manage Due Date Exceptions**
-page; student-wide extensions and gifted tokens are granted at the course
-level, from **Course Settings → Due Date Extensions** (instructors
-only).
+page; student-wide extensions are granted at the course level from
+**Course Settings → Due Date Extensions**; gifted tokens are instructor-only.
+
+<Note>
+Granting extensions is available to both instructors and graders by default.
+Instructors can restrict this to specific custom roles by turning off the
+`grant_extensions` capability on a role. Gifting late tokens and editing the
+class-wide late token allocation remain instructor-only regardless of role.
+</Note>
 
 For the per-assignment token cap, see
 [Configuration → Late tokens](/staff/assignments/configuration#late-tokens).
@@ -157,8 +163,7 @@ extends that student's deadlines across the course rather than on one
 assignment.
 
 Go to **Course Settings → Due Date Extensions → Student Extensions**
-(instructors only) and click **Add Extension** on the **Student-Wide
-Extensions** table. The **Add Student-Wide Extension** dialog asks for:
+and click **Add Extension** on the **Student-Wide Extensions** table. The **Add Student-Wide Extension** dialog asks for:
 
 - A **Student**.
 - **Hours** — the length of the extension, prefilled with 24.
@@ -205,7 +210,7 @@ The student-facing description is on
 ## Gifting late tokens
 
 Gifting is not on the assignment page. Go to **Course Settings → Due
-Date Extensions → Assignment Exceptions** (instructors only), then click
+Date Extensions → Assignment Exceptions**, then click
 **Gift Tokens** and fill in the **Gift Late Tokens** dialog: an **Assignment**, a **Student**,
 **Tokens to gift**, and a **Note** prefilled with "Tokens gifted by
 instructor".
@@ -218,8 +223,9 @@ Tokens Per Student** allotment.
 
 <Note>
 Gifting is instructor-only. A grader who tries it is refused with
-"Unauthorized: Only instructors can gift tokens", so graders cannot gift
-even though they can see the Due Date Extensions tables.
+"Unauthorized: Only instructors can gift tokens". Graders can see the
+Due Date Extensions tables and grant extensions, but cannot gift tokens
+or change the class-wide late token allocation.
 </Note>
 
 <Note>
