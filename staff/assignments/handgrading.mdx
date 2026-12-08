@@ -203,10 +203,16 @@ When a student submits a new version of their work, Pawtograder handles the reas
 
 ## Grading after release
 
-Once an instructor **releases** a review to students, grading comments on that review are locked for non-instructor graders. Only instructors can edit or delete comments on a released review.
+Once a review is released to students, who can edit it depends on the role's capabilities.
+
+**Graders with `grade_submissions` only** (the default grader role) cannot add, edit, or delete comments on a released review. The rubric sidebar shows a "Grading is locked" warning, and the annotation menus are hidden. A grader can still mark a released review complete if it was never finished — that write does not change the score.
+
+**Staff with `release_grades`** (instructors by default; a custom role can grant it to a Head TA) can edit any comment, add new comments, and change the score tweak on a released review. They also see the **Unrelease** button and the **Release all** / **Unrelease all** controls on the assignment dashboard.
+
+To give a TA the ability to fix released grades — for example, for a redo or resubmission workflow — an instructor can create a custom role with `release_grades` turned on and assign the TA to it.
 
 <Note>
-After a review is released to students, grading comments can no longer be edited or deleted by graders. This protects the integrity of feedback that students have already seen. If changes are needed after release, an instructor must unrelease the review, make edits, and re-release it.
+After a review is released to students, grading comments can no longer be edited or deleted by graders without `release_grades`. This protects the integrity of feedback that students have already seen. If changes are needed after release, someone with `release_grades` (an instructor or a Head TA with the capability) must either edit the review directly or unrelease it, make edits, and re-release it.
 </Note>
 
 Note that self-review rubric items do not support regrade requests — students cannot request regrades on items they evaluated themselves during the self-review process.
