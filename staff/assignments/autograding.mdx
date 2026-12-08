@@ -885,6 +885,24 @@ Graders can attach rubric checks directly to an artifact by setting
 in the `artifact` field. See the
 [Rubrics documentation](/staff/assignments/rubrics) for details.
 
+## Autograder Setting Warnings
+
+When you save the autograder enabled/disabled toggle, Pawtograder syncs the
+handout repository to match. If the sync fails, you may see one of these
+toasts:
+
+- **"Autograder setting not changed"** — the sync failed and the previous
+  setting was restored. Retry saving.
+- **"Autograder setting not confirmed"** — the sync failed and the previous
+  setting could not be confirmed as restored (for example, because another
+  save changed the assignment at the same time, or the page loaded without
+  a known baseline). The saved setting and the handout's `grade.yml` may
+  disagree. Use the **Retry sync** button in the toast to bring the handout
+  in line with the setting saved now.
+- **"Autograder setting saved, but not fully recorded"** — the handout was
+  updated but its workflow hash or revision could not be saved. Submissions
+  may be rejected for a workflow mismatch until you retry the sync.
+
 ## Rerunning the Autograder
 
 You can rerun the autograder on an existing submission from the assignment

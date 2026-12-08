@@ -6,6 +6,53 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 8, 2026
+
+#### Autograding
+- **Autograder setting warnings improved** — When saving the autograder enabled/disabled toggle fails, the Autograder page now shows a more precise warning. If the previous setting could not be confirmed as restored (for example, because a concurrent save changed the assignment), the page shows "Autograder setting not confirmed" with a **Retry sync** button instead of the generic "Changes not saved" message. The warning also correctly reports when the grader repository and submission limits rollback could not be confirmed ([#1471](https://github.com/pawtograder/platform/pull/1471))
+
+### December 7, 2026
+
+#### Assignments
+- **Disable autograder on Forgejo assignments** — Instructors can now turn the autograder off on Forgejo assignments. Disabling it removes the grading workflow from the handout repository; each push to the default branch of a student repository then creates a submission for hand grading. Student repositories created after the disable start no grading runs. Existing student repositories keep their own copy of `grade.yml` and their pushes still start a grading run, which Pawtograder ignores but students see fail in Forgejo Actions ([#1444](https://github.com/pawtograder/platform/pull/1444))
+- **Staff get the new handout repo on creation** — When a new handout repository is created for a Forgejo assignment, staff are now given access to it immediately ([#1441](https://github.com/pawtograder/platform/pull/1441))
+
+#### Bug fixes
+- **Workspace errors are actionable** — Cloud workspace failures now show specific, actionable messages: capacity/quota errors explain that course capacity is full, missing-resource errors name the template, conflict errors say to wait and retry, and Coder outages are identified as temporary. GitHub clone failures on linked-account workspaces now point to repository access and organization invitation rather than a generic token hint ([#1437](https://github.com/pawtograder/platform/pull/1437))
+- **Continue after linking in workspaces** — After linking a GitHub account in the workspace flow, students now see an **I've linked my account** button to continue opening the workspace without reloading the page ([#1437](https://github.com/pawtograder/platform/pull/1437))
+- **Workspace unavailable status** — When GitHub cloud workspaces are not enabled on a deployment, the workspace card now shows an unavailable message instead of an open button ([#1437](https://github.com/pawtograder/platform/pull/1437))
+- **No Forgejo account workspace error** — Opening a workspace when the student has no Forgejo account now reports the error instead of failing silently ([#1469](https://github.com/pawtograder/platform/pull/1469))
+
+### December 6, 2026
+
+#### Surveys
+- **Save last answer on leave and retry saves when offline** — When response editing is enabled, the last answer on the page is now saved when a student navigates away. If the student is offline when they leave, the save is retried automatically when they come back online ([#977](https://github.com/pawtograder/platform/pull/977))
+
+### December 4, 2026
+
+#### Assignments
+- **Students can't upload over a paper exam, quiz, or survey** — The file upload control on paper exam, quiz, and survey assignments is now disabled after a student has already uploaded, preventing accidental overwrites ([#1459](https://github.com/pawtograder/platform/pull/1459))
+- **Exam queue message recovery** — Claimed queue messages are now recovered after a worker terminates unexpectedly, preventing exam submissions from getting stuck ([#1158](https://github.com/pawtograder/platform/pull/1158))
+
+#### Cloud workspaces
+- **Code-server AI features off by default** — The Coder template now disables code-server's built-in AI features by default ([#1462](https://github.com/pawtograder/platform/pull/1462))
+
+### November 30, 2026
+
+#### Discussion
+- **Configurable discussion moderation roles** — Instructors can now choose which TA roles can moderate the discussion board. Moderation actions — pinning, editing others' posts, marking answers and duplicates, moving topics, revealing posters, and changing thread visibility — now require the `moderate_discussion` capability. The default instructor and grader roles hold it, so existing access is unchanged. Instructors can remove it from a custom TA role to create a role that can help students without moderating the board. Private posts are now protected throughout: they are excluded from Discord, notifications, unread counts, and email digests for users who cannot read them ([#1010](https://github.com/pawtograder/platform/pull/1429))
+
+#### Assignments
+- **Forgejo-only course creation** — Admins can now create a course without a GitHub organization. Forgejo-only courses use Forgejo for all student repositories ([#1388](https://github.com/pawtograder/platform/pull/1438))
+- **Configurable default repository host** — When the Cloud workspaces feature flag is on, instructors can set a default repository host (GitHub or Forgejo) for new assignments under **Course Settings → Feature flags**. New assignments are pre-selected to the course default until the instructor changes it manually ([#1388](https://github.com/pawtograder/platform/pull/1438))
+- **Pushes create submissions on Forgejo assignments with autograder off** — On a Forgejo assignment with the autograder disabled, each push to the default branch now creates a submission for hand grading ([#1435](https://github.com/pawtograder/platform/pull/1435))
+
+#### Cloud workspaces
+- **Coder admin token lifetime raised** — The Coder admin token lifetime cap has been raised, and the system now fails loudly when the `CODER_API_TOKEN` is expired ([#1416](https://github.com/pawtograder/platform/pull/1416))
+- **Actionable workspace errors after linking** — Students can now continue opening a workspace after linking their account without reloading the page ([#1437](https://github.com/pawtograder/platform/pull/1437))
+
 ## August 2026
 
 ### August 19, 2026
