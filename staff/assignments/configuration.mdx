@@ -219,6 +219,8 @@ Two ways the checkbox is decided for you:
   repository, so it must have the same autograder setting as its source.
   The form warns inline, and saving is rejected if they disagree.
 
+**Forgejo assignments** support toggling the autograder on or off. When disabled, Pawtograder removes `grade.yml` from the handout and each push to the default branch creates a submission for hand grading. Student repositories created after the change start no grading runs. Repositories that already exist keep their own copy of `grade.yml` — Forgejo cannot sync handout changes into them yet — so their pushes still start a grading run, which Pawtograder ignores but students see fail in Forgejo Actions. If two assignments share the same handout, they must have the same autograder setting; saving is rejected if they disagree.
+
 ### Branch protection
 
 Applies to the default branch of every student or group repository for the
