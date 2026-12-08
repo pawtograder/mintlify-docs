@@ -159,6 +159,43 @@ Eight Grafana dashboards ship in `charts/pawtograder/dashboards/` and are indivi
 
 Alert rules live in `charts/pawtograder/templates/prometheus-rules.yaml`, grouped as `pawtograder.backup`, `pawtograder.walg`, `pawtograder.replication`, `pawtograder.postgres`, `pawtograder.app`, `pawtograder.edgefunctions`, `pawtograder.secrets`, and `pawtograder.certs`. Routing is in `alertmanager-config.yaml`.
 
+## Coder API token runbook
+
+The Coder admin token is stored as `CODER_API_TOKEN` in the deployment's environment. Pawtograder uses it to create and manage cloud workspaces. If the token expires or is revoked, workspace opens fail loudly with a clear error rather than silently.
+
+### Minting a token
+
+1. Sign in to your Coder instance as an admin.
+2. Go to **Account → API Keys** and click **+ New key**.
+3. Set the lifetime to the maximum your Coder instance allows (the platform raises the cap for admin tokens).
+4. Copy the token immediately — it is not shown again.
+
+### Storing the token
+
+Set `CODER_API_TOKEN` in your deployment's environment (Helm values, Kubernetes secret, or `.env`). The web app reads it at startup; restart the deployment after changing it.
+
+### Checking the token
+
+The platform fails loudly on an expired or invalid token: workspace open requests return a clear error message rather than a generic 500. You can also verify the token directly:
+
+```bash
+curl -s -H "Coder-Session-Token: $CODER_API_TOKEN" \
+  https://your-coder-instance/api/v2/users/me | jq .username
+```
+
+A valid token returns the admin username. An expired or invalid token returns a 401.
+
+### Rotating the token
+
+1. Mint a new token (see above).
+2. Update `CODER_API_TOKEN` in your deployment.
+3. Restart the deployment.
+4. Revoke the old token from **Account → API Keys** in Coder.
+
+<Warning>
+Do not revoke the old token before the new one is in place and the deployment has restarted. Workspace opens fail for any request that arrives between revocation and restart.
+</Warning>
+
 ## Error tracking and product analytics
 
 Errors do not go to Sentry's hosted service. All three Sentry initializations point at `NEXT_PUBLIC_BUGSINK_DSN`, a self-hosted [Bugsink](https://www.bugsink.com/) instance, with `integrations: []` because Bugsink supports no integrations. Server and edge configs are registered from `instrumentation.ts`, which also re-exports `Sentry.captureRequestError` as `onRequestError`. Edge functions initialize separately through `npm:@sentry/deno`.

@@ -6,6 +6,54 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 8, 2026
+
+#### Forgejo assignments
+- **Instructors can now turn the autograder off on Forgejo assignments** — The autograder checkbox is no longer locked on for Forgejo assignments. Disabling it parks the grading workflow in the handout repository; each push to the default branch of a student repository then creates a submission for hand grading. Student repositories created after the disable start no grading runs. Existing student repositories keep their own copy of `grade.yml` and their pushes still start a grading run, which Pawtograder ignores but students see fail in Forgejo Actions ([#1444](https://github.com/pawtograder/platform/pull/1444))
+- **Autograder setting not confirmed warning** — When a Forgejo autograder sync fails after the setting was saved, the Autograder page now shows an "Autograder setting not confirmed" warning with a Retry sync button, rather than a misleading "Changes not saved" message. If a concurrent save changed the assignment at the same time, the page reports which setting was kept ([#1471](https://github.com/pawtograder/platform/pull/1471))
+- **Forgejo job token accepted for handout repository** — The Forgejo webhook now accepts a Forgejo job token for a Forgejo assignment's handout repository ([#1440](https://github.com/pawtograder/platform/pull/1440))
+- **Staff receive new handout repo on creation** — When a Forgejo handout repository is created, staff are now given access to it immediately ([#1441](https://github.com/pawtograder/platform/pull/1441))
+- **Released assignment with no pushes can be deleted** — A released Forgejo assignment that has no student pushes can now be deleted ([#1456](https://github.com/pawtograder/platform/pull/1456))
+
+#### Autograder
+- **Unknown prior flag and unconfirmed rollback reported on Autograder page** — The Autograder page now reports an unknown prior flag and an unconfirmed grader rollback with actionable warnings and a Retry sync button ([#1471](https://github.com/pawtograder/platform/pull/1471))
+
+### December 7, 2026
+
+#### Workspaces
+- **Workspace errors are now actionable** — Coder API errors (quota/402/403, missing resources/404, conflicts/409, outages/5xx) now return clear user-facing messages instead of generic 500 errors. Kubernetes scheduling failures explain that course capacity is full. GitHub workspace status returns "unavailable" when GitHub support is not configured on the deployment ([#1437](https://github.com/pawtograder/platform/pull/1437))
+- **Students can continue after linking their account** — The workspace card now shows an "I've linked my account" button after the account-linking step, so students can continue without a page reload ([#1437](https://github.com/pawtograder/platform/pull/1437))
+- **Workspace open error for student with no Forgejo account** — Opening a workspace as a student with no Forgejo account now reports the error clearly instead of failing silently ([#1469](https://github.com/pawtograder/platform/pull/1469))
+
+#### CI
+- **Migration version conflict check** — A PR whose migration version is already claimed by another open PR now fails CI ([#1464](https://github.com/pawtograder/platform/pull/1464))
+
+### December 6, 2026
+
+#### Surveys
+- **Save last answer on leave and retry saves when offline** — When response editing is enabled, the last answer on each page is saved when the student navigates away. If a save fails because the student is offline, the survey retries automatically when connectivity is restored ([#977](https://github.com/pawtograder/platform/pull/977))
+
+### December 4, 2026
+
+#### Exams and uploads
+- **Students cannot upload over a paper exam, quiz, or survey** — The upload control on paper exam, quiz, and survey assignments no longer allows a student to overwrite an existing submission ([#1459](https://github.com/pawtograder/platform/pull/1459))
+- **Exam async worker recovers claimed queue messages after worker termination** — The exam async worker now recovers claimed queue messages after an unexpected worker termination ([#1158](https://github.com/pawtograder/platform/pull/1158))
+
+#### Operations
+- **Coder API token runbook** — Added documentation for minting, storing, checking, and rotating the Coder admin API token. The platform now raises the admin token lifetime cap and fails loudly on an expired `CODER_API_TOKEN` ([#1416](https://github.com/pawtograder/platform/pull/1416))
+- **BYOK monitoring and troubleshooting guide** — Added a monitoring and troubleshooting guide for Bring Your Own Key deployments ([#1458](https://github.com/pawtograder/platform/pull/1458))
+- **Coder template: code-server AI features off by default** — The Coder workspace template now ships with code-server AI features disabled by default ([#1462](https://github.com/pawtograder/platform/pull/1462))
+
+### November 30, 2026
+
+#### Discussion
+- **Instructors can choose which TA roles moderate the discussion board** — A new `moderate_discussion` capability controls who can pin posts, edit others' posts, mark answers, mark duplicates, move topics, reveal or hide a poster, and change thread visibility. Both the default instructor and grader roles hold it, so no one loses access on day one. Instructors can remove it from a custom TA role. The moderation buttons are hidden for users who do not hold the capability ([#1429](https://github.com/pawtograder/platform/pull/1429))
+- **Private posts stay private** — Private (staff-only) posts are now readable only by staff, the post's own author, and — for replies in a private thread — the question's author. Making a thread private hides its public replies; making it public again shows only those replies. Private posts are never sent to Discord; when a thread is made private its Discord message is deleted ([#1429](https://github.com/pawtograder/platform/pull/1429))
+- **Likes cannot be placed on your own post** — The database now refuses a like on your own post. An existing like on your own post can still be removed ([#1429](https://github.com/pawtograder/platform/pull/1429))
+- **Unread reply counts reflect only readable replies** — The "N new" badge on discussion threads now counts only replies the viewer can read, so private replies never inflate the count for students who cannot see them ([#1429](https://github.com/pawtograder/platform/pull/1429))
+
 ## August 2026
 
 ### August 19, 2026
