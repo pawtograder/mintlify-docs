@@ -6,6 +6,29 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 8, 2026
+
+#### Grading
+- **Capability-based grading and grade release** — Grading and releasing grades are now controlled by two capabilities on each staff role. `grade_submissions` (on the default grader role) allows applying rubric checks, adding comments, marking reviews complete, and using Finalize Grading. `release_grades` (instructors only by default) allows releasing and unreleasing grades and changing a released grade. A Head TA who needs to fix released grades can be given `release_grades` on a custom role. The CLI's `submissions comments import` and `sync` commands also require `grade_submissions`, and refuse submissions with a released review unless the caller holds `release_grades` ([#1408](https://github.com/pawtograder/platform/pull/1408))
+
+#### Assignments
+- **Instructors can turn the autograder off on Forgejo assignments** — The autograder checkbox is no longer locked on for Forgejo assignments. Disabling it removes `grade.yml` from the handout; student repositories created after the change start no grading runs. Existing student repositories keep their own copy of the workflow (Forgejo cannot sync handout changes into them yet), so their pushes still start a run that Pawtograder ignores ([#1444](https://github.com/pawtograder/platform/pull/1444))
+
+#### Bug fixes
+- **Auto-extract runs on the queue, not inside the request** — Paper exam auto-extraction now runs asynchronously on the worker queue rather than blocking the HTTP request, preventing timeouts on large batches ([#1454](https://github.com/pawtograder/platform/pull/1454))
+- **Released Forgejo assignments with no pushes can be deleted** — A Forgejo assignment that has been released but has no student pushes can now be deleted without error ([#1456](https://github.com/pawtograder/platform/pull/1456))
+- **Forgejo handout repo access for staff** — Staff now receive access to a newly created Forgejo handout repository immediately after it is created ([#1470](https://github.com/pawtograder/platform/pull/1470))
+- **Workspace open reports missing Forgejo account** — Opening a workspace for a student who has no Forgejo account now reports the error clearly instead of failing silently ([#1469](https://github.com/pawtograder/platform/pull/1469))
+- **Autograder page reports unknown prior flag and unconfirmed rollback** — The Autograder page now shows a clear warning when a sync failure leaves the autograder flag in an uncertain state ([#1471](https://github.com/pawtograder/platform/pull/1471))
+- **Forgejo job token accepted for handout repository** — The Forgejo webhook now accepts a Forgejo job token for a Forgejo assignment's handout repository ([#1472](https://github.com/pawtograder/platform/pull/1472))
+- **Surveys save the last answer on leave and retry when offline** — Survey responses are now saved when you navigate away from the page, and failed saves are retried automatically when connectivity is restored ([#1186](https://github.com/pawtograder/platform/pull/1186))
+- **Students cannot upload over a paper exam, quiz, or survey** — The upload form is now blocked for these assignment types to prevent accidental overwrites ([#1463](https://github.com/pawtograder/platform/pull/1463))
+
+#### Cloud workspaces
+- **Copilot and AI chat disabled by default in new workspaces** — New Coder workspaces start with `chat.disableAIFeatures` and `github.copilot.enable` turned off in code-server's machine settings, since some courses require work done without AI. Existing workspaces are not affected ([#1462](https://github.com/pawtograder/platform/pull/1462))
+
 ## August 2026
 
 ### August 19, 2026
