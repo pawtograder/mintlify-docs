@@ -89,13 +89,17 @@ buttons; details in
 
 ## Grading Comments and Review Release
 
-Once a review has been released to students, grading comments are locked to maintain grading integrity. Graders cannot edit or delete their comments after the review is released, ensuring that students receive consistent feedback and preventing post-release modifications that could cause confusion. Instructors retain full editing privileges and can modify any comment, even after release.
+Who can edit a released review depends on the role's capabilities.
 
-If you need to make larger changes to feedback after release, unrelease the review first, make your edits, and then re-release it.
+**Graders with `grade_submissions` only** (the default grader role) cannot add, edit, or delete comments on a released review. The rubric sidebar shows a "Grading is locked" warning, and annotation menus are hidden. A grader can still mark a released review complete if it was never finished — that write does not change the score.
+
+**Staff with `release_grades`** (instructors by default; a custom role can grant it to a Head TA) can edit any comment, add new comments, and change the score tweak on a released review. They also see the **Unrelease** button and the **Release all** / **Unrelease all** controls on the assignment dashboard.
+
+To give a TA the ability to fix released grades — for example, for a redo or resubmission workflow — an instructor can create a custom role with `release_grades` turned on and assign the TA to it.
 
 ### TA messaging when feedback is released
 
-When a TA attempts to add or change marks on a submission whose review has already been released, Pawtograder now shows a clear warning instead of a generic permission error:
+When a TA attempts to add or change marks on a submission whose review has already been released, Pawtograder shows a clear warning instead of a generic permission error:
 
 > "This grading feedback has already been released to students, so you cannot add or change marks. Ask your instructor to click **Unrelease** on this submission review if a change is needed; after edits, they can release again."
 
