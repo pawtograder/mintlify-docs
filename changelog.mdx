@@ -6,6 +6,20 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 8, 2026
+
+#### Grading and permissions
+- **Capability-based grading and grade release** — Grading and releasing grades now follow two capabilities instead of a fixed instructor/grader split. `grade_submissions` (on the default grader role) lets staff apply rubric checks, add and edit their own comments, mark reviews complete, and use Finalize Grading. `release_grades` (instructor-only by default) lets staff release and unrelease grades and change a released grade — editing any comment, adding new ones, and adjusting score tweaks. A custom role can grant `release_grades` to a Head TA who needs to fix released grades (for example, for a redo workflow). The grading screens, annotation menus, and CLI comment import all follow the same rules as the database ([#1408](https://github.com/pawtograder/platform/pull/1408))
+- **Capability-based regrade request handling** — A new `handle_regrades` capability decides who can resolve a regrade request and comment on it as staff. It is on the default grader and instructor roles, so nothing changes for most courses. Instructors can turn it off for a custom role to keep certain staff out of the regrade queue while still letting them grade. Closing an escalated request and editing point values remain instructor-only ([#1409](https://github.com/pawtograder/platform/pull/1409))
+
+#### Gradebook
+- **Error shown when a gradebook save is refused** — If a grade save fails — for example, because the **Manage gradebook** capability was removed from a TA's role while they had the gradebook open — the score box stays open with the typed value and a "Grade not saved" toast explains why. Previously, nothing appeared and the TA could not tell whether the grade was saved ([#1479](https://github.com/pawtograder/platform/pull/1479))
+
+#### Cloud workspaces
+- **Copilot and AI chat off by default in new workspaces** — New Coder workspaces start with `chat.disableAIFeatures` and `github.copilot.enable` set to off in code-server's machine settings, since some courses require work done without AI. Existing workspaces are unaffected. Students can re-enable these settings in their own workspace preferences ([#1462](https://github.com/pawtograder/platform/pull/1462))
+
 ## August 2026
 
 ### August 19, 2026
