@@ -6,6 +6,32 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 8, 2026
+
+#### Gradebook
+- **"Grade not saved" error on refused saves** — When a gradebook score save is refused (for example, because an instructor removed the **Manage gradebook** capability from a TA's role while the gradebook was open), the score box now stays open with the typed value and shows a **"Grade not saved"** message explaining the reason. Previously, nothing appeared and the TA could not tell whether the grade was saved ([#1479](https://github.com/pawtograder/platform/pull/1479))
+
+#### Grading and grade release
+- **Capability-based grading and release** — Grading and releasing grades now follow two capabilities instead of a fixed instructor/grader role split. `grade_submissions` (on the default grader role) allows applying rubric checks, adding comments, and marking reviews complete. `release_grades` (instructor-only by default) allows releasing and unreleasing grades and changing a released grade. A Head TA who should fix released grades can be given `release_grades` on a custom role. The grading screens, release buttons, Finalize Grading, and the CLI comment import all follow the same rules ([#1408](https://github.com/pawtograder/platform/pull/1408))
+
+#### Assignments (Forgejo)
+- **Instructors can turn the autograder off on Forgejo assignments** — The **Enable autograder** checkbox is no longer locked on for Forgejo assignments. Disabling it removes `grade.yml` from the handout repository; each push to the default branch then creates a submission for hand grading. Student repositories created after the disable start no grading runs. Existing student repositories keep their own copy of `grade.yml` and their pushes still start a grading run that Pawtograder ignores (but students see fail in Forgejo Actions). The autograder can be re-enabled at any time from the **Configure Autograder** page ([#1444](https://github.com/pawtograder/platform/pull/1444))
+- **Autograder page reports unconfirmed rollbacks** — When a sync fails and the autograder flag rollback cannot be confirmed (for example, because a concurrent save changed the assignment), the Autograder page now shows an **"Autograder setting not confirmed"** warning with a **Retry sync** button instead of a generic "Changes not saved" message ([#1471](https://github.com/pawtograder/platform/pull/1471))
+
+#### Surveys
+- **Answers save on leave and retry when offline** — Survey answers now autosave to the database one second after each keystroke and are sent with a keepalive request when the student reloads or closes the tab, so answers typed in the last second before a reload are not lost. A status line above the form shows whether answers are saved, retrying, or offline. When the browser is offline, the page waits for the network and saves automatically on reconnect. If **Complete** fails, the page returns to the form with the answers intact and the student can try again. If the submission may have reached the server but the reply was lost, the page checks the stored row once the network is back ([#977](https://github.com/pawtograder/platform/pull/977), [#1186](https://github.com/pawtograder/platform/pull/1186))
+
+#### Bug fixes
+- **Autograder page shows correct warning for unknown prior flag** — When the autograder flag's previous value is unknown on the Autograder page, the page now shows the "Autograder setting not confirmed" warning with the correct reason ("the previous setting is not known on this page") instead of a misleading message ([#1471](https://github.com/pawtograder/platform/pull/1471))
+- **Forgejo: released assignments with no pushes can be deleted** — A released Forgejo assignment that has no student pushes can now be deleted without an error ([#1456](https://github.com/pawtograder/platform/pull/1456))
+- **Forgejo: staff receive the new handout repo when it is created** — Staff are now correctly given access to a newly created Forgejo handout repository ([#1441](https://github.com/pawtograder/platform/pull/1441), [#1470](https://github.com/pawtograder/platform/pull/1470))
+- **Workspaces: error reported when a student has no Forgejo account** — Opening a workspace for a student who has no Forgejo account now reports a clear error instead of failing silently ([#1469](https://github.com/pawtograder/platform/pull/1469))
+- **Exams: auto-extract runs on the queue, not inside the request** — The auto-extract step for paper exam templates now runs asynchronously on the worker queue instead of blocking the HTTP request, preventing timeouts on large PDFs ([#1445](https://github.com/pawtograder/platform/pull/1445), [#1454](https://github.com/pawtograder/platform/pull/1454))
+- **Exams: students cannot upload over a paper exam, quiz, or survey** — Students can no longer accidentally overwrite a paper exam, quiz, or survey submission by uploading a file ([#1459](https://github.com/pawtograder/platform/pull/1459), [#1463](https://github.com/pawtograder/platform/pull/1463))
+- **Exams: claimed queue messages recovered after worker termination** — Queue messages claimed by an exam worker that was terminated are now recovered and reprocessed instead of being stuck ([#1158](https://github.com/pawtograder/platform/pull/1158), [#1308](https://github.com/pawtograder/platform/pull/1308))
+
 ## August 2026
 
 ### August 19, 2026
