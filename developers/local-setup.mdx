@@ -493,6 +493,22 @@ docker exec -i supabase_db_pawtograder-platform psql -U postgres -d postgres \
   -c "UPDATE public.github_circuit_breakers SET state='closed', open_until=now() WHERE state='open';"
 ```
 
+## Coder workspace defaults
+
+The Kubernetes Coder template writes a `settings.json` to code-server's machine settings directory on a workspace's first start. As of the current template, that file sets:
+
+```json
+{
+  "git.useIntegratedAskPass": false,
+  "chat.disableAIFeatures": true,
+  "github.copilot.enable": { "*": false }
+}
+```
+
+`chat.disableAIFeatures` hides VS Code's built-in Copilot chat and inline suggestions. `github.copilot.enable` turns off Copilot completion auto-triggering for all languages. Both are off by default because some courses require work done without AI assistance, and the AI features fail out of the box without a linked API key or account.
+
+The file is only written when it does not already exist, so existing workspaces keep their current settings. Students who want to enable AI features can edit `~/.local/share/code-server/Machine/settings.json` in their workspace.
+
 ## Agent and AI-assistant configuration
 
 The repository root carries the guidance that AI coding assistants read:
