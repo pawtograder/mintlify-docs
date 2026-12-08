@@ -209,6 +209,14 @@ the default branch becomes a submission for you to grade by hand** — no
 for your reference solution and grading notes. Pushes to other branches
 are recorded in the commit history but are not submissions.
 
+**Forgejo assignments** follow the same rules, with one difference: student
+repositories that already exist when you disable the autograder keep their
+own copy of `grade.yml`, because Forgejo cannot sync handout changes into
+existing repositories yet. Those students' pushes still start a grading run
+in Forgejo Actions, which Pawtograder ignores — but students will see it
+fail in Forgejo Actions. Only repositories created after the disable start
+no grading runs.
+
 Two ways the checkbox is decided for you:
 
 - Pawtograder **forces it off** for pull-request submission mode
