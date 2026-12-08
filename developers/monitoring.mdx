@@ -159,6 +159,55 @@ Eight Grafana dashboards ship in `charts/pawtograder/dashboards/` and are indivi
 
 Alert rules live in `charts/pawtograder/templates/prometheus-rules.yaml`, grouped as `pawtograder.backup`, `pawtograder.walg`, `pawtograder.replication`, `pawtograder.postgres`, `pawtograder.app`, `pawtograder.edgefunctions`, `pawtograder.secrets`, and `pawtograder.certs`. Routing is in `alertmanager-config.yaml`.
 
+## Cloud workspaces (Coder)
+
+Pawtograder's cloud workspaces are powered by [Coder](https://coder.com). The edge functions call Coder with `CODER_API_TOKEN`, a Coder owner's API token that `workspace-open` uses to create students' Coder users and workspaces.
+
+### Token lifetime cap
+
+Coder caps the lifetime of an admin-minted token at `CODER_MAX_ADMIN_TOKEN_LIFETIME`. The chart sets this from `coder.maxAdminTokenLifetime`, which defaults to `8760h` (one year). Coder's own default is `168h` (one week), so a token minted without the raised cap expires in a week and every "Open in Coder" then fails.
+
+`coderd` reads the cap at startup. A ConfigMap change does not restart it, so run `kubectl -n <namespace> rollout restart deploy/coder` after any upgrade that sets or changes `coder.maxAdminTokenLifetime`, before minting a new token.
+
+### Minting the token
+
+Mint the token as the Coder owner with an explicit lifetime:
+
+```bash
+coder tokens create --lifetime 8760h --name pawtograder-edge-<date>
+```
+
+Use a date suffix in the name (for example `pawtograder-edge-2026-12`) so each rotation uses a unique name — Coder rejects duplicate token names.
+
+### Rotating the token
+
+Rotate the token before it expires:
+
+1. Mint a new token under a new name (see above).
+2. Update the `coder-api` secret in OpenBao with the new token value.
+3. If using External Secrets Operator, wait until the synced Kubernetes Secret holds the new token: `kubectl -n <namespace> get secret pawtograder-coder-api -o jsonpath='{.data.CODER_API_TOKEN}' | base64 -d`
+4. Restart the edge functions and wait for the rollout: `kubectl -n <namespace> rollout restart deploy/pawtograder-functions && kubectl -n <namespace> rollout status deploy/pawtograder-functions`
+5. Restart any channel deployments the same way: `kubectl -n <namespace> rollout restart deploy/pawtograder-functions-<channel>` (Reloader does steps 4–5 automatically when it is running).
+6. Only after all rollouts finish, delete the old token: `coder tokens remove <old-name>`
+
+### Diagnosing an expired token
+
+An expired or revoked `CODER_API_TOKEN` makes Coder answer `401`. `workspace-open` reports this as a **502** that names `CODER_API_TOKEN` in both the student's error message and the function logs. If students report "Open in Coder" failing with a 502, check the function logs for `CODER_API_TOKEN` and rotate the token.
+
+### Code-server AI features
+
+New workspaces start with Copilot chat and completions **disabled** by default, because some courses require work done without AI assistance. The Coder template writes these settings to `~/.local/share/code-server/Machine/settings.json` on the first workspace start:
+
+```json
+{
+  "git.useIntegratedAskPass": false,
+  "chat.disableAIFeatures": true,
+  "github.copilot.enable": { "*": false }
+}
+```
+
+This file is only written when it does not already exist, so existing workspaces keep their current settings. Students can re-enable AI features in their own VS Code settings after the workspace is created.
+
 ## Error tracking and product analytics
 
 Errors do not go to Sentry's hosted service. All three Sentry initializations point at `NEXT_PUBLIC_BUGSINK_DSN`, a self-hosted [Bugsink](https://www.bugsink.com/) instance, with `integrations: []` because Bugsink supports no integrations. Server and edge configs are registered from `instrumentation.ts`, which also re-exports `Sentry.captureRequestError` as `onRequestError`. Edge functions initialize separately through `npm:@sentry/deno`.
