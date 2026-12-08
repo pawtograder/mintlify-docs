@@ -89,17 +89,26 @@ buttons; details in
 
 ## Grading Comments and Review Release
 
-Once a review has been released to students, grading comments are locked to maintain grading integrity. Graders cannot edit or delete their comments after the review is released, ensuring that students receive consistent feedback and preventing post-release modifications that could cause confusion. Instructors retain full editing privileges and can modify any comment, even after release.
+Who can grade and who can release grades is controlled by two capabilities on each staff role:
 
-If you need to make larger changes to feedback after release, unrelease the review first, make your edits, and then re-release it.
+| Capability | What it allows | Default roles |
+|---|---|---|
+| `grade_submissions` | Apply rubric checks, add and edit your own comments, mark reviews complete, and use Finalize Grading — while the review is unreleased. Also allows completing a released review that is still incomplete. | Instructor, grader, and every custom role |
+| `release_grades` | Release and unrelease grades (one review, selected submissions, Release all, Unrelease all), and change a released grade: edit any review, add, edit, or delete any comment or rubric check, and adjust score tweaks. | Instructor only |
+
+By default, graders hold `grade_submissions` and instructors hold both. A Head TA who needs to fix released grades can be given `release_grades` on a custom role — this also grants them Release all and Unrelease all. A custom role with `grade_submissions` turned off cannot grade, except on reviews they are assigned to.
+
+Once a review has been released to students, grading comments are locked for staff without `release_grades`. Only holders of `release_grades` (instructors by default) can edit or delete comments on a released review, add new comments, or adjust score tweaks.
+
+If you need to make changes to feedback after release and you hold `release_grades`, you can edit directly. Otherwise, ask someone with `release_grades` to either make the change or unrelease the review so you can edit it, then re-release it.
 
 ### TA messaging when feedback is released
 
-When a TA attempts to add or change marks on a submission whose review has already been released, Pawtograder now shows a clear warning instead of a generic permission error:
+When a grader without `release_grades` tries to add or change marks on a released review, Pawtograder shows a clear warning:
 
 > "This grading feedback has already been released to students, so you cannot add or change marks. Ask your instructor to click **Unrelease** on this submission review if a change is needed; after edits, they can release again."
 
-This warning appears in the rubric sidebar and as a toast notification when a TA tries to save a comment or annotation on a released review. The rubric criteria panel also shows a warning banner so TAs see the restriction before attempting to save.
+This warning appears in the rubric sidebar and as a toast notification when a grader tries to save a comment or annotation on a released review. The rubric criteria panel also shows a warning banner so graders see the restriction before attempting to save.
 
 ## Group Grading with Split Rubrics
 
