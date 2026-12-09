@@ -6,6 +6,28 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 9, 2026
+
+#### Roles and permissions
+
+- **Office hours actions now follow capabilities** — Staff office hours actions are now gated on two capabilities: `help_students` (taking, assigning, resolving, and moderating help requests; chatting as staff; managing queues; recording karma notes) and `manage_office_hours` (creating and editing help request templates and instructor-only settings). Controls that require a capability you do not hold are hidden. A staff member whose `help_students` capability is removed mid-shift can still end their own active shift. The default grader role holds `help_students`; the instructor role holds both ([#1301](https://github.com/pawtograder/platform/pull/1301))
+- **TAs see only what they can use in Manage Assignments** — The Manage Assignments navigation, search results, and toolbar links now show only the pages and actions a staff member's role allows. Pages a role cannot access show a clear "You do not have access to this page" message with a link back to a relevant page, instead of a silent redirect. The Grading Progress Dashboard is now instructor-only. Graders without `manage_review_assignments` see only their own grading assignments on the Grading Assignments page ([#1481](https://github.com/pawtograder/platform/pull/1481))
+- **Staff & Roles page redesigned** — The Staff Roles page is now called **Staff & Roles**. It combines the staff list and role assignments in one table with role filtering and name search. Creating a role now lets you set its capabilities and add staff members in a single dialog, starting from the default grader role's capabilities. A first-visit guide explains the workflow ([#1481](https://github.com/pawtograder/platform/pull/1481))
+
+#### Gradebook
+
+- **Grade not saved error on refused saves** — When a gradebook score save is refused — for example, because the `manage_gradebook` capability was removed from a TA's role while the gradebook was open — the score box now stays open with the typed value and shows a "Grade not saved" error explaining the reason. Previously, nothing appeared and the TA could not tell the save had failed ([#1479](https://github.com/pawtograder/platform/pull/1479))
+
+#### Discussion
+
+- **Staff-only replies labeled and excluded from Mark as Answer** — In a public question, a reply that only staff can see now shows a **Staff only** badge next to the author's name and does not offer **Mark as Answer**. The database already refused marking a staff-only reply as the answer (students reading the question could not see it), but the button was still shown. Replies in private questions are not affected ([#1480](https://github.com/pawtograder/platform/pull/1480))
+
+#### Autograding
+
+- **Clearer warnings on partial autograder save failures** — The Configure Autograder page now reports two additional failure states more precisely: when the previous autograder-enabled setting was unknown (so a rollback could not be attempted), and when the grader repository or submission limit rollback could not be confirmed as undone ([#1471](https://github.com/pawtograder/platform/pull/1471))
+
 ## August 2026
 
 ### August 19, 2026
