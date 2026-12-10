@@ -31,7 +31,8 @@ Routes are relative to `/course/<course_id>/`.
 | **Discussion Topics** | `manage/discussion-topics` | Manages the topics students use to categorize discussion posts. | Not yet documented; [Discussion Board](/staff/discussion) covers how topics appear on the board |
 | **Discussion Engagement** | `manage/discussion-engagement` | Tracks student participation and karma on the discussion board, with an export. | [Discussion Board](/staff/discussion) |
 | **Grading Conflicts** | `manage/course/grading-conflicts` | Records conflicts of interest so staff are not assigned submissions they should not grade. | [Grading Assignments](/staff/assignments/grading-assignments) |
-| **Due Date Extensions** | `manage/course/due-date-extensions` | Three tabs: **Assignment Exceptions** (the class-wide late token allotment, every due-date exception in the course, and **Gift Tokens**), **Student Extensions** (a student-wide extension across the course's assignments), and **Roster Tokens** (each student's token balance). Extensions for one assignment are usually granted from that assignment's own **Manage Due Date Exceptions** page. | [Extensions](/staff/assignments/extensions) |
+| **Due Date Extensions** | `manage/course/due-date-extensions` | Three tabs: **Assignment Exceptions** (the class-wide late token allotment, every due-date exception in the course, and **Gift Tokens**), **Student Extensions** (a student-wide extension across the course's assignments), and **Roster Tokens** (each student's token balance). Extensions for one assignment are usually granted from that assignment's own **Manage Due Date Exceptions** page. Requires the `grant_extensions` capability; graders hold it by default. | [Extensions](/staff/assignments/extensions) |
+| **Staff & Roles** | `manage/course/roles` | Creates and manages custom staff roles, each with its own set of capabilities. Assign graders to roles from the same page. | [Staff & Roles](#staff--roles) |
 | **Audit Log** | `manage/course/audit` | Records actions taken on assignments, due date exceptions, groups, discussion threads, and other course resources. | [Audit log](/staff/audit-log) |
 | **Emailer** | `manage/course/emails` | Composes email to the whole class or a subset, with a preview step before sending. | [Emailer](/staff/emails) |
 | **Workflow Runs** | `manage/workflow-runs` | Monitors GitHub Actions workflows, execution statistics, and grading errors across student submissions. | [Workflow runs](/staff/workflow-runs) |
@@ -48,15 +49,60 @@ URLs or bookmarking pages. **Lab Sections** opens `manage/course/lab-roster`, an
 
 ### What graders see
 
-A grader's menu is a subset of an instructor's. Graders see five entries:
-**Discord**, **Lab Sections**, **Flashcard Decks**, **Discussion Engagement**,
-and **Grading Conflicts**. The other nine — **Enrollments**, **LMS (LTI) Sync**,
-**Feature flags**, **GitHub Templates**, **Discussion Topics**, **Due Date
-Extensions**, **Audit Log**, **Emailer**, and **Workflow Runs** — are
-instructor-only.
+A grader's menu is a subset of an instructor's. Graders see entries based on their role's capabilities. By default, graders see **Discord**, **Lab Sections**, **Flashcard Decks**, **Discussion Engagement**, **Grading Conflicts**, and **Due Date Extensions** (because the default grader role holds `grant_extensions`). Entries like **Enrollments**, **LMS (LTI) Sync**, **Feature flags**, **GitHub Templates**, **Discussion Topics**, **Audit Log**, **Emailer**, and **Workflow Runs** are instructor-only.
 
-On **Grading Conflicts**, a grader sees only their own conflicts and is told to
-contact an instructor about anyone else's. Instructors see the whole class.
+On **Grading Conflicts**, a grader sees only their own conflicts and is told to contact an instructor about anyone else's. Instructors see the whole class.
+
+On **Due Date Extensions**, graders with `grant_extensions` can add and manage extensions, but cannot gift tokens or change the class-wide late token allocation — those remain instructor-only.
+
+## Staff & Roles
+
+**Course Settings → Staff & Roles** is where instructors create custom roles, define what each role can do, and assign graders to roles.
+
+Every course starts with four built-in roles: **instructor**, **grader**, **student**, and **admin**. The grader role is the default for all TAs. You can create additional roles — for example, a Head TA role with extra capabilities, or a Course Coordinator role with fewer — and assign graders to them.
+
+### Creating a role
+
+1. Open **Course Settings → Staff & Roles**.
+2. Click **Create a role**.
+3. Enter a name (for example, "Head TA").
+4. Adjust the capabilities. New roles start with the same capabilities as the default grader role. Turn capabilities on or off using the switches. Each switch has an **ⓘ** button that explains what the capability allows.
+5. Optionally, select staff members to move to this role immediately.
+6. Click **Create role**.
+
+After creation, the page opens the **Roles & Capabilities** view for the new role so you can review its settings.
+
+### Assigning graders to roles
+
+Open the **Staff & Roles** tab. Use **Filter by role** to narrow the list, or **Search by name** to find a specific grader. Change a grader's role using the dropdown in their row. Changes save immediately.
+
+### Capabilities reference
+
+Each capability controls one area of the product. The default grader role holds these capabilities:
+
+| Capability | What it allows |
+| --- | --- |
+| `grade_submissions` | Apply rubric checks, add and edit comments, mark reviews complete, use Finalize Grading |
+| `release_grades` | Release and unrelease grades, and change a released grade (instructor-only by default) |
+| `handle_regrades` | Resolve regrade requests and comment on them as staff |
+| `grant_extensions` | Grant, edit, and delete due date extensions |
+| `help_students` | Take, assign, resolve, and moderate office hours help requests |
+| `manage_office_hours` | Create and edit help request templates and office hours settings |
+| `moderate_discussion` | Pin, edit, answer, merge, move, and hide discussion posts |
+| `manage_gradebook` | View the staff gradebook, create columns, import and release grades |
+| `manage_assignments` | Create and edit assignments, including autograder settings |
+| `manage_rubrics` | Create and edit grading rubrics |
+| `manage_review_assignments` | Create, edit, delete, and clear grading assignments |
+| `manage_student_repositories` | Retry repository creation and fix permissions |
+| `manage_groups` | Assign group mentors and copy groups |
+| `publish_groups` | Create and edit groups and move students between them |
+| `manage_roster` | Add, remove, and invite students; manage lab sections |
+| `manage_flashcards` | Create, edit, and delete flashcard decks and cards |
+| `manage_surveys` | Create, edit, publish, close, and delete surveys |
+| `run_polls` | Create, edit, open, close, and delete live polls |
+| `send_announcements` | Send emails to the class from the Emailer |
+
+Instructors always hold every capability, regardless of role settings.
 
 ## Course time zone
 

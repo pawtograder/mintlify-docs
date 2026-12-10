@@ -157,7 +157,32 @@ Enabling monitoring also installs a `postgres_exporter` queries ConfigMap that a
 
 Eight Grafana dashboards ship in `charts/pawtograder/dashboards/` and are individually toggleable through `monitoring.dashboards.*`: `stack-overview`, `postgres-deep-dive`, `realtime-fanout`, `edge-functions`, `app-business`, `rate-limiting`, `edge-soak`, and `queues-and-workers`. Each exposes a `datasource` template variable rather than a hardcoded datasource UID, so they import cleanly into any Prometheus-compatible Grafana.
 
-Alert rules live in `charts/pawtograder/templates/prometheus-rules.yaml`, grouped as `pawtograder.backup`, `pawtograder.walg`, `pawtograder.replication`, `pawtograder.postgres`, `pawtograder.app`, `pawtograder.edgefunctions`, `pawtograder.secrets`, and `pawtograder.certs`. Routing is in `alertmanager-config.yaml`.
+Alert rules live in `charts/pawtograder/templates/prometheus-rules.yaml`, grouped as `pawtograder.backup`, `pawtograder.walg`, `pawtograder.replication`, `pawtograder.postgres`, `pawtograder.app`, `pawtograder.edgefunctions`, `pawtograder.secrets`, `pawtograder.certs`, and `pawtograder.coder` (when `coder.enabled` is true). Routing is in `alertmanager-config.yaml`.
+
+### Coder API token alerts
+
+When `coder.enabled` and `monitoring.prometheusRules.enabled` are both true, the chart adds a `pawtograder.coder` rule group. On every scrape, the `metrics` edge function calls Coder to check the `CODER_API_TOKEN` its own pod holds and exports two gauges per pod:
+
+- `pawtograder_coder_api_token_authenticated` — `1` when Coder accepts the token, `0` when it is missing, expired, or deleted. If Coder is unreachable, the gauge is absent rather than `0`, so a Coder outage does not page as a token problem.
+- `pawtograder_coder_api_token_expires_at_seconds{token_name}` — the token's expiry as a Unix timestamp.
+
+| Alert | Severity | Fires when |
+| --- | --- | --- |
+| `PawtograderCoderApiTokenRejected` | critical | Any functions pod's token has been rejected for 2 minutes |
+| `PawtograderCoderApiTokenExpiringSoon` | warning | Any pod's token expires in under 30 days |
+| `PawtograderCoderApiTokenExpiring` | critical | Any pod's token expires in under 7 days |
+| `PawtograderCoderTokenRotationFailed` | warning | The newest rotation Job failed (only with `coderTokenRotation.enabled`) |
+
+To read the gauges directly from a running pod:
+
+```bash
+kubectl -n "$NS" port-forward deploy/pawtograder-functions 18081:9000 >/dev/null & pf=$!
+sleep 3
+curl -fsS http://127.0.0.1:18081/metrics | grep '^pawtograder_coder_api_token'
+kill "$pf"
+```
+
+See the [Coder API token runbook](https://github.com/pawtograder/platform/blob/main/docs/operations/forgejo-coder.md#coder-api-token) for how to rotate the token manually or enable the automatic monthly rotation CronJob (`coderTokenRotation.enabled`).
 
 ## Error tracking and product analytics
 

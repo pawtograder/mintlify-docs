@@ -6,6 +6,35 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 10, 2026
+
+#### Workspaces (Coder)
+- **Coder API token alerts and automatic rotation** — The `metrics` edge function now reports two Prometheus gauges per pod for the `CODER_API_TOKEN`: whether Coder accepts it, and when it expires. With `coder.enabled` and `monitoring.prometheusRules.enabled`, the chart alerts when any pod's token is rejected, when it expires in under 30 days (warning), and when it expires in under 7 days (critical). An optional monthly CronJob (`coderTokenRotation.enabled`) rotates the token automatically: it mints a new token, writes it to the Kubernetes Secret, restarts the functions Deployments, and only then deletes the old token. See [Monitoring](/developers/monitoring#coder-api-token-alerts) ([#1448](https://github.com/pawtograder/platform/pull/1448), [#1489](https://github.com/pawtograder/platform/pull/1489))
+
+#### Forgejo
+- **GitHub grader repo created automatically for Forgejo assignments** — When a course has a GitHub organization, creating a Forgejo assignment now also creates the grader (solution) repository on GitHub automatically, the same as for GitHub assignments. Previously the grader repo had to be entered manually on the Autograder page. Courses without a GitHub org still use the manual picker ([#1442](https://github.com/pawtograder/platform/pull/1442), [#1488](https://github.com/pawtograder/platform/pull/1488))
+
+### December 9, 2026
+
+#### Staff roles and capabilities
+- **Staff & Roles page redesigned** — The **Staff Roles** page is now called **Staff & Roles** and combines the staff list and role management in one view. Instructors can create a role, set its capabilities, and add staff members in a single dialog. The staff list has **Filter by role** and **Search by name** controls. A first-visit guide explains the workflow and can be reopened from **How to use Staff & Roles** ([#1010](https://github.com/pawtograder/platform/pull/1010), [#1481](https://github.com/pawtograder/platform/pull/1481))
+- **TAs see only what their role allows** — Navigation items, search results, and assignment pages now check the same capabilities the database uses. A TA whose role does not include a capability sees a clear **You do not have access to this page** message with a link back to a page they can use, instead of a silent redirect or an empty page ([#1481](https://github.com/pawtograder/platform/pull/1481))
+
+### December 8, 2026
+
+#### Grading
+- **Grading and grade release follow capabilities** — Grading is now controlled by `grade_submissions` and releasing grades by `release_grades`. Default graders hold `grade_submissions` and can apply rubric checks, add comments, and mark reviews complete. Only instructors hold `release_grades` by default, but a custom role (for example, a Head TA role) can be given it to release grades and fix released grades. The rubric sidebar shows a **Grading is locked** warning when a TA without `release_grades` opens a released review. See [Grading Comments and Review Release](/staff/assignments/grading-assignments#grading-comments-and-review-release) ([#1408](https://github.com/pawtograder/platform/pull/1408))
+- **Regrade requests follow `handle_regrades`** — Resolving regrade requests and commenting on them as staff now requires the `handle_regrades` capability. Default graders hold it. A custom role with it turned off can still read requests but cannot resolve them or post staff comments. Closing an escalated request and editing points remain instructor-only ([#1409](https://github.com/pawtograder/platform/pull/1409))
+- **Due date extensions follow `grant_extensions`** — Granting, editing, and deleting due date extensions now requires the `grant_extensions` capability. Default graders hold it. The **Adjust Due Date** button and bulk extension actions are hidden for staff without it. Gifting tokens and editing the class-wide token allocation remain instructor-only ([#1410](https://github.com/pawtograder/platform/pull/1410))
+- **Office hours actions follow `help_students` and `manage_office_hours`** — Taking, assigning, resolving, and moderating help requests requires `help_students`. Creating and editing help request templates and settings requires `manage_office_hours`. Both are on the default grader role ([#1301](https://github.com/pawtograder/platform/pull/1301))
+- **Gradebook score save shows an error when refused** — When a gradebook score save is refused — for example, because `manage_gradebook` was removed from a TA's role while the gradebook was open — the score box now stays open with the typed value and shows a **Grade not saved** message. Previously nothing appeared and the TA could not tell the save had failed ([#1479](https://github.com/pawtograder/platform/pull/1479))
+
+#### Bug fixes
+- **Autograder page reports unknown prior flag and unconfirmed rollback** — When a save on the Configure Autograder page fails and the rollback cannot be confirmed, the page now shows a more specific warning: if the previous autograder flag value was unknown, it says so; if the grader repository or submission limit rollback could not be confirmed as undone, it says those changes could not be confirmed rather than "Other changes on this page were not saved" ([#1471](https://github.com/pawtograder/platform/pull/1471))
+- **Staff-only replies hide the Mark as Answer button** — The **Mark as Answer** button is no longer shown on staff-only discussion replies, where it had no effect ([#1480](https://github.com/pawtograder/platform/pull/1480))
+
 ## August 2026
 
 ### August 19, 2026
