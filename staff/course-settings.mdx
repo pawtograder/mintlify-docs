@@ -55,8 +55,66 @@ and **Grading Conflicts**. The other nine — **Enrollments**, **LMS (LTI) Sync*
 Extensions**, **Audit Log**, **Emailer**, and **Workflow Runs** — are
 instructor-only.
 
+**Due Date Extensions** is also visible to graders whose role holds the `grant_extensions` capability (the default grader role does).
+
 On **Grading Conflicts**, a grader sees only their own conflicts and is told to
 contact an instructor about anyone else's. Instructors see the whole class.
+
+## Staff & Roles
+
+**Course Settings → Staff & Roles** (`manage/course/roles`) is where instructors create and manage custom staff roles. Instructors only.
+
+Each course starts with four built-in roles: **instructor**, **grader**, **student**, and **admin**. Instructors can create additional custom roles — for example, a Head TA role with grade-release access, or a Course Coordinator role without grading access — and assign graders to them.
+
+### Creating a role
+
+Click **Create a role** to open the new-role dialog. You can:
+
+1. **Name the role** — for example, "Head TA" or "Lab TA".
+2. **Set capabilities** — the dialog shows all available capabilities, starting from the default grader role's set. Toggle each one on or off. Each capability has an info button that explains what it allows.
+3. **Add staff members** (optional) — search by name and check the graders you want to move to this role immediately. You can also do this later from the **Staff & Roles** tab.
+
+Capabilities are saved before any staff are moved, so no one gains a capability the instructor turned off.
+
+### Capabilities
+
+A **capability** is one specific action, such as `grade_submissions` or `release_grades`. A role is a bundle of capabilities. The capabilities available include:
+
+| Capability | What it allows |
+|---|---|
+| `manage_assignments` | Create and edit assignments, sync student repositories, open Test Assignment and Test Insights |
+| `configure_rubrics` | Create and edit grading rubrics |
+| `manage_groups` | Assign group mentors and copy groups |
+| `publish_groups` | Create, edit, and move students between groups |
+| `manage_grading_assignments` | Create, edit, delete, and clear grading assignments |
+| `grade_submissions` | Grade student submissions and try the assignment on Test Assignment |
+| `release_grades` | Release and unrelease grades, and change a released grade |
+| `manage_regrade_requests` | Respond to student regrade requests |
+| `manage_due_date_exceptions` | Grant students due date exceptions |
+| `manage_repository_status` | Retry repository creation and fix permissions |
+| `manage_gradebook` | View the staff gradebook, create columns, import and release grades, and override scores |
+| `help_students` | Take, assign, resolve, and moderate help requests in Office Hours |
+| `manage_office_hours` | Create and edit help request templates and other Office Hours settings |
+| `moderate_discussion` | Pin, edit, answer, merge, move, and hide discussion posts |
+| `send_announcements` | Send emails to the class from the Emailer |
+| `manage_surveys` | Create, edit, publish, close, delete, and assign surveys |
+| `run_polls` | Create, edit, open, close, and delete live polls |
+| `manage_enrollments` | Add, remove, and invite students; manage lab sections and rename class sections |
+| `manage_flashcard_decks` | Create, edit, and delete flashcard decks and cards |
+
+The default grader role holds: `grade_submissions`, `handle_regrades`, `grant_extensions`, `help_students`, `manage_flashcards`, `run_polls`, and `moderate_discussion`. Instructors always have full access regardless of capability settings.
+
+### Assigning staff to roles
+
+The **Staff & Roles** tab lists all graders with a role dropdown next to each name. Use **Filter by role** and **Search by name** to find specific staff. Changing the dropdown saves immediately. A success toast confirms the move.
+
+### Roles & Capabilities tab
+
+The **Roles & Capabilities** tab shows the capability switches for a selected role. Changes save automatically. The tab also shows how many staff members are on the role, with a link to see them in the Staff & Roles tab.
+
+### Renaming and deleting roles
+
+Open the **Create / Edit Role** section to rename or delete a custom role. A role with staff members on it cannot be deleted; move them to another role first. The delete dialog links to the Staff & Roles tab when staff are still on the role.
 
 ## Course time zone
 
