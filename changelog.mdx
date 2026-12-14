@@ -6,6 +6,26 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 14, 2026
+
+#### Exports
+- **Code walk status in assignment grade export** — When an assignment has a code-walk rubric, the **Export Grades** popover now shows an **Include Code Walk Status** checkbox (on by default). Each student row gains columns for the code-walk review status, score, release state, who completed it, and which TAs applied rubric comments. Assignments with multiple code-walk rubrics get a separate set of columns per rubric. See [Assignment grades](/staff/exports#assignment-grades) ([#1461](https://github.com/pawtograder/platform/pull/1461))
+- **Class sections in first gradebook CSV download** — The gradebook CSV export now includes class section data on the first download, not only on subsequent ones ([#1465](https://github.com/pawtograder/platform/pull/1465))
+
+#### Staff & Roles
+- **Simplified Staff & Roles page** — The Staff & Roles page (formerly "Staff Roles") now combines staff and role management in one view, with a **Filter by role** dropdown and a **Search by name** field. Creating a role now lets you set its name, capabilities, and initial staff members in a single dialog. See [Staff & Roles](/staff/course-settings#staff--roles) ([#1481](https://github.com/pawtograder/platform/pull/1481))
+- **Capability-based navigation** — Staff now see only the navigation items and pages their role's capabilities allow. A grader without `manage_assignments` does not see the Manage Assignments tab; a grader without `handle_regrades` does not see the Manage Regrade Requests link. Pages a role cannot use show a clear "You do not have access to this page" message instead of a silent redirect ([#1481](https://github.com/pawtograder/platform/pull/1481))
+
+#### Grading
+- **Grading and release controlled by capabilities** — Two new capabilities split grading from publishing it. `grade_submissions` (on the default Grader role) lets staff apply rubric checks, add comments, and mark reviews complete. `release_grades` (instructor-only by default) lets staff release and unrelease grades and change a released grade. A Head TA who needs to fix released grades can be given `release_grades` on a custom role. See [Grading Comments and Review Release](/staff/assignments/grading-assignments#grading-comments-and-review-release) ([#1408](https://github.com/pawtograder/platform/pull/1408))
+- **Regrade requests controlled by capabilities** — Resolving a regrade request and commenting on one as staff now require the `handle_regrades` capability (on the default Grader role). Closing an escalated request and editing points remain instructor-only ([#1409](https://github.com/pawtograder/platform/pull/1409))
+- **Due date extensions controlled by capabilities** — Granting, editing, and deleting due date extensions now requires the `grant_extensions` capability (on the default Grader role). Graders with this capability can access the course-wide Due Date Extensions page. Gifting tokens and changing the class-wide token allocation remain instructor-only ([#1410](https://github.com/pawtograder/platform/pull/1410))
+
+#### Office Hours
+- **Office hours actions controlled by capabilities** — Taking, assigning, and resolving help requests, posting staff-only chat, joining queues, and recording karma notes now require the `help_students` capability (on the default Grader role). Creating and editing templates and other instructor-only settings require `manage_office_hours`. A grader whose `help_students` capability is removed can still end their own active shift ([#1301](https://github.com/pawtograder/platform/pull/1301))
+
 ## August 2026
 
 ### August 19, 2026

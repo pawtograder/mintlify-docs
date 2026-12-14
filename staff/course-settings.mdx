@@ -55,6 +55,9 @@ and **Grading Conflicts**. The other nine — **Enrollments**, **LMS (LTI) Sync*
 Extensions**, **Audit Log**, **Emailer**, and **Workflow Runs** — are
 instructor-only.
 
+Graders with the `grant_extensions` capability also see **Due Date Extensions**
+in the menu. See [Staff & Roles](#staff--roles) below for how capabilities work.
+
 On **Grading Conflicts**, a grader sees only their own conflicts and is told to
 contact an instructor about anyone else's. Instructors see the whole class.
 
@@ -112,3 +115,74 @@ instructors can review and enter conflicts for everyone in the class.
 
 See [Grading Assignments](/staff/assignments/grading-assignments) for how
 conflicts affect grader assignment.
+
+## Staff & Roles
+
+**Course Settings → Enrollments → Staff & Roles** (instructors only). This page
+lets you create custom roles for your course staff and control exactly what each
+role can do.
+
+### How roles and capabilities work
+
+Every grader in your course is on a **role**. A role is a named bundle of
+**capabilities** — individual permissions like "grade submissions" or "manage
+office hours". Pawtograder ships with a default **Grader** role that holds the
+capabilities a typical TA needs. You can create additional roles (for example,
+"Head TA" or "Course Coordinator") with a different set of capabilities.
+
+Instructors always have full access regardless of their role.
+
+### Creating a role
+
+1. Open **Staff & Roles** and click **Create a role**.
+2. Enter a **Role name** (for example, "Head TA").
+3. Adjust the **Capabilities** — the role starts with the same capabilities as
+   the default Grader role. Toggle any capability on or off. Click the **ⓘ**
+   button next to each capability to see what it allows.
+4. Optionally select **Staff members** to move onto the new role immediately.
+5. Click **Create role**. The page opens the new role's capabilities view.
+
+### Assigning staff to roles
+
+Open the **Staff & Roles** tab. Use **Filter by role** and **Search by name** to
+find staff, then change the dropdown in the **Role** column for each person.
+Changes save automatically.
+
+### Available capabilities
+
+| Capability | What it allows | Default grader role |
+|---|---|---|
+| `manage_assignments` | Create and edit assignments, autograder settings, Test Assignment, Test Insights | No |
+| `configure_rubrics` | Create and edit grading rubrics | No |
+| `manage_groups` | Assign group mentors, copy groups | No |
+| `publish_groups` | Create and edit groups, move students between them | No |
+| `manage_grading_assignments` | Create, edit, delete and clear grading assignments | Yes |
+| `grade_submissions` | Grade submissions, apply rubric checks, mark reviews complete | Yes |
+| `release_grades` | Release and unrelease grades, change a released grade | No (instructor only) |
+| `manage_regrade_requests` | Respond to student regrade requests | Yes |
+| `manage_due_date_exceptions` | Grant, edit and delete due date extensions | Yes |
+| `manage_repository_status` | Retry repository creation, fix permissions | No |
+| `manage_gradebook` | View and edit the staff gradebook | No |
+| `help_students` | Take, assign, resolve and moderate help requests; join queues; record karma notes | Yes |
+| `manage_office_hours` | Create and edit help request templates and office hours settings | No (instructor only) |
+| `moderate_discussion` | Pin, edit, answer, merge, move and hide discussion posts | Yes |
+| `send_announcements` | Send emails to the class from the Emailer | No |
+| `manage_surveys` | Create, edit, publish, close and delete surveys | No |
+| `run_polls` | Create, edit, open, close and delete live polls | Yes |
+| `manage_enrollments` | Add, remove and invite students; manage lab sections | No |
+| `manage_flashcard_decks` | Create, edit and delete flashcard decks and cards | Yes |
+
+<Note>
+Changes to a role's capabilities take effect the next time that staff member
+loads a page. Instructors always have full access and are not affected by
+capability changes.
+</Note>
+
+### What staff see
+
+Staff only see the navigation items and page controls their role allows. A grader
+without `manage_assignments` does not see the **Manage Assignments** tab at all.
+A grader without `manage_regrade_requests` does not see the **Manage Regrade
+Requests** link or the **Resolve** button on a regrade request. If a staff member
+navigates directly to a page their role cannot use, they see a "You do not have
+access to this page" message with a link back to a page they can use.
