@@ -92,6 +92,8 @@ The cell editor also carries three per-grade flags:
 
 For a calculated or imported column, the editor switches to override mode. It shows the current calculated value, an override field, and a **Note** field where you can record why you overrode it. Overrides persist through recalculation and re-import. For calculated columns, both other staff **and the student** see that the score was overridden from the calculated value; for imported columns, staff see the override but students do not. A **Reset** button next to **Override** clears the override and restores the calculated value.
 
+If a save is refused by the database — for example, because you do not have the `manage_gradebook` capability — the cell shows an error message explaining why the change was not saved.
+
 ### Missing Grades
 
 **Missing** is a distinct state from a score of 0. A missing grade does not count as a zero: a calculated column that depends on one is marked "not final" rather than silently computing a lower score.
@@ -470,5 +472,9 @@ The rendered export produces text, not numbers. Pick it when you want a human-re
 The first row is a header: `Name`, `Email`, `SID`, `Course Section`, [`Lab Section`](/staff/lab-sections), `Tags`, then one column per gradebook column, in the gradebook's display order.
 
 One row follows per enrolled student. Students who have dropped the course are skipped.
+
+<Note>
+`Course Section` and `Lab Section` are included from the first CSV download. If you downloaded a gradebook CSV before December 2026 and those columns were missing, download a fresh copy.
+</Note>
 
 The file is written with a UTF-8 byte-order mark so Excel opens it as UTF-8 instead of mangling non-ASCII characters. Every cell is quoted with internal quotes doubled, and any cell starting with `=`, `+`, `@`, or `-` is prefixed with an apostrophe to prevent spreadsheet formula injection.

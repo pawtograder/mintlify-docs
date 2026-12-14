@@ -6,6 +6,38 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 14, 2026
+
+#### Exports
+- **Code-walk status in assignment grade export** — When an assignment has a code-walk rubric, the **Export Grades** popover shows an **Include Code Walk Status** checkbox (on by default). Each student row gains columns for the code-walk review status, score, release state, who completed it, and which TAs applied rubric comments. Assignments with multiple code-walk rubrics get a separate set of columns per rubric. JSON exports get a `code_walks` array ([#1461](https://github.com/pawtograder/platform/pull/1461))
+
+#### Gradebook
+- **Class sections included from the first CSV download** — The gradebook CSV now includes `Course Section` and `Lab Section` columns on the very first download, not only after a second one ([#1465](https://github.com/pawtograder/platform/pull/1465))
+- **Error shown when a score save is refused** — When a gradebook cell save is refused by the database (for example, because the grader lacks the `manage_gradebook` capability), the cell now shows a clear error message instead of failing silently ([#1479](https://github.com/pawtograder/platform/pull/1479))
+
+### December 9, 2026
+
+#### Staff & Roles
+- **TAs see only what their role allows** — Navigation entries, buttons, and search results in Manage Assignments now respect staff capabilities. Pages a role cannot use show "You do not have access to this page" with a link back to a relevant page, instead of a silent redirect. The Grading Assignments page opens on a tab the TA can use; the Grading Progress Dashboard is instructor-only. Sync Staff Team is instructor-only ([#1481](https://github.com/pawtograder/platform/pull/1481))
+- **Simpler Staff & Roles page** — The Staff & Roles page (formerly "Staff Roles") now shows staff and their roles in one combined list with search by name and filter by role. Creating a role, choosing its capabilities, and adding staff members can all be done in one dialog. A first-visit guide explains the workflow and can be reopened from "How to use Staff & Roles" ([#1481](https://github.com/pawtograder/platform/pull/1481))
+- **`release_grades` capability** — A new capability controls who can release and unrelease grades, and who can change a grade after it is released. The default Grader role does not include it; instructors hold it automatically ([#1408](https://github.com/pawtograder/platform/pull/1408))
+
+#### Office hours
+- **Office hours actions gated on capabilities** — Staff help-request actions (Start Working, Resolve, Karma, Moderation, queue create/edit/delete) now follow the `help_students` capability. Template create/edit/delete follows `manage_office_hours`. A TA whose role loses `help_students` can still end their own active shift. Queue health display requires `help_students` ([#1301](https://github.com/pawtograder/platform/pull/1301))
+
+### December 8, 2026
+
+#### Regrade requests
+- **`handle_regrades` capability** — A new capability controls who can resolve regrade requests and comment on them as staff. The default Grader role includes it. Closing an escalated request and editing points remain instructor-only. Staff of another class can no longer read this class's regrade requests ([#1409](https://github.com/pawtograder/platform/pull/1409))
+
+#### Extensions
+- **`grant_extensions` capability** — A new capability controls who can add, edit, and delete due-date extensions. The default Grader role includes it. Gifting late tokens and changing the class-wide late token allocation remain instructor-only. Graders with `grant_extensions` now see the **Due Date Extensions** entry in Course Settings ([#1410](https://github.com/pawtograder/platform/pull/1410))
+
+#### Discussion
+- **Staff-only replies labeled and excluded from Mark as Answer** — In a public question, a reply that only staff can see now shows a **Staff only** badge next to the author and does not offer **Mark as Answer**. The database already refused to set a staff-only reply as the answer; the UI now matches. Replies in private questions are unaffected ([#1480](https://github.com/pawtograder/platform/pull/1480))
+
 ## August 2026
 
 ### August 19, 2026
