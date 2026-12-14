@@ -171,7 +171,7 @@ The button above the **Students** table writes `students_export_<date>.csv` with
 ## Assignment grades
 
 **Manage Assignments → an assignment → Export Grades.** Instructor only. The
-popover offers **CSV** and **JSON** of the same data, with five include
+popover offers **CSV** and **JSON** of the same data, with up to six include
 checkboxes:
 
 - **Include Score Breakdown** — adds the autograder score and the score tweak
@@ -179,10 +179,25 @@ checkboxes:
 - **Include Autograder Test Results** — adds one column per test, or nested test objects in JSON
 - **Include Repo Metadata** — GitHub username, commit link, and SHA
 - **Include Submission Metadata** — submission ID, submission date, grader, and checker
+- **Include Code Walk Status** — shown only when the assignment has a code-walk rubric; on by default. Adds columns for each code-walk rubric's review status, score, release state, completion details, and comment authors (see below)
 
 With everything unchecked you get `student_name`, `canvas_user_id`,
 `student_email`, `group_name`, and `total_score` (the graded total with the tweak
 already applied). One row per student's active submission.
+
+### Code-walk status columns
+
+When **Include Code Walk Status** is checked and the assignment has a code-walk rubric, each student row gets these columns for their active submission:
+
+| Column | Meaning |
+|---|---|
+| `code_walk_status` | One of `no_submission`, `no_code_walk_review`, `not_started`, `in_progress`, `completed_not_released`, `released`, or `released_not_completed` |
+| `code_walk_score` | The code-walk review's total score plus any tweak |
+| `code_walk_released` | Whether the code-walk review has been released to the student |
+| `code_walk_completed_by` / `code_walk_completed_at` | Who completed the review, and when |
+| `code_walk_comment_authors` | Semicolon-separated names of graders who applied rubric comments; names the TA on in-progress reviews |
+
+`in_progress` means the review has at least one rubric comment but is not yet completed. When an assignment has more than one code-walk rubric, each rubric gets its own set of columns named `code_walk (<rubric name> #<rubric id>)_status`, and so on. The JSON export gets a `code_walks` array instead.
 
 <Warning>
 The `group_name` column comes through empty in both the CSV and the JSON. Use the
