@@ -6,6 +6,46 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 14, 2026
+
+#### Exports
+- **Code-walk status in assignment grade export** — When an assignment has a code-walk rubric, the **Export Grades** popover now shows an **Include Code Walk Status** checkbox (on by default). Each student row gets columns for the code-walk review status, score, release state, who completed it, when, and which TAs applied rubric comments. With multiple code-walk rubrics, each rubric gets its own set of columns. JSON exports get a `code_walks` array. See [Exporting Course Data](/staff/exports#assignment-grades) ([#1461](https://github.com/pawtograder/platform/pull/1461))
+
+#### Gradebook
+- **Class sections included on first CSV download** — The `Course Section` and `Lab Section` columns are now populated on the very first gradebook CSV export, without needing to wait for a second download ([#1465](https://github.com/pawtograder/platform/pull/1465))
+- **Error shown when a score save is refused** — If a gradebook cell save is rejected by the database, the cell now shows an error message explaining why, instead of silently reverting ([#1479](https://github.com/pawtograder/platform/pull/1479))
+
+#### Staff roles and navigation
+- **TAs see only what their role allows** — Assignment management pages, navigation items, and search results now respect staff capabilities. Pages a role cannot use show "You do not have access to this page" with a link back to a relevant page, instead of silently redirecting. The Grading Progress Dashboard is now instructor-only; graders open on the All Assignments tab instead ([#1481](https://github.com/pawtograder/platform/pull/1481))
+- **Simpler Staff & Roles page** — The **Staff Roles** page is now called **Staff & Roles** and combines staff and role management in one view. Instructors can create a role, set its capabilities, and add staff members in a single dialog. The page has a first-visit guide, role filtering, and name search. See [Course Settings → Staff & Roles](/staff/course-settings#staff--roles) ([#1481](https://github.com/pawtograder/platform/pull/1481))
+
+#### GitHub
+- **Members who leave the org themselves are not re-invited** — When a student or staff member removes themselves from the GitHub organization, Pawtograder no longer automatically re-invites them or sends an alert. Only members removed by an admin action trigger the re-invite flow ([#1466](https://github.com/pawtograder/platform/pull/1466))
+
+### December 9–10, 2026
+
+#### Grading and release
+- **`grade_submissions` and `release_grades` capabilities** — Grading is now controlled by the `grade_submissions` capability (on by default for graders) and releasing grades by `release_grades` (instructor-only by default). A grader with `grade_submissions` can apply rubric checks, add comments, and mark reviews complete on unreleased reviews. Once a review is released, their marks are locked. A staff member with `release_grades` can release grades and fix released grades. See [Grading Assignments](/staff/assignments/grading-assignments#grading-and-release-capabilities) ([#1408](https://github.com/pawtograder/platform/pull/1408))
+
+#### Regrade requests
+- **`handle_regrades` capability** — Resolving regrade requests and commenting on them as staff now requires the `handle_regrades` capability, which is on by default for graders. Closing an escalated request and editing points remain instructor-only ([#1409](https://github.com/pawtograder/platform/pull/1409))
+
+#### Extensions
+- **`grant_extensions` capability** — Granting, editing, and deleting due date extensions now requires the `grant_extensions` capability, which is on by default for graders. Gifting tokens and changing the class-wide late token allocation remain instructor-only. Graders with `grant_extensions` can now access **Course Settings → Due Date Extensions** ([#1410](https://github.com/pawtograder/platform/pull/1410))
+- **Review assignment due dates move when a grader grants an extension** — When a grader grants a student a due date extension, the student's review assignment due dates now shift by the same interval, matching the behavior that previously only worked for instructor-granted extensions ([#1410](https://github.com/pawtograder/platform/pull/1410))
+
+#### Office hours
+- **`help_students` and `manage_office_hours` capabilities** — Office hours staff actions now follow two capabilities. `help_students` controls taking, assigning, resolving, and moderating help requests, chatting as staff, joining queues, and recording karma notes. `manage_office_hours` controls creating and editing templates and other instructor-level settings. Both are on by default for graders and instructors respectively. A grader whose `help_students` capability is removed can still end their own active shift ([#1301](https://github.com/pawtograder/platform/pull/1301))
+- **Queue health computed from realtime data** — The queue health cards on the staff office hours dashboard now update in real time from the same data as the queue lists, instead of polling the database every 30 seconds. A hidden tab catches up every 30 seconds so the red-queue alert still fires from a background tab ([#1301](https://github.com/pawtograder/platform/pull/1301))
+
+#### Coder integration
+- **Alert on Coder API token expiry and auto-rotate** — The platform now alerts when a Coder API token is about to expire and can rotate it automatically ([#1448](https://github.com/pawtograder/platform/pull/1448))
+
+#### Discussion
+- **Mark as Answer hidden on staff-only replies** — The **Mark as Answer** button no longer appears on replies that are visible only to staff, since students cannot see those replies ([#1480](https://github.com/pawtograder/platform/pull/1480))
+
 ## August 2026
 
 ### August 19, 2026
