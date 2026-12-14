@@ -35,6 +35,7 @@ Routes are relative to `/course/<course_id>/`.
 | **Audit Log** | `manage/course/audit` | Records actions taken on assignments, due date exceptions, groups, discussion threads, and other course resources. | [Audit log](/staff/audit-log) |
 | **Emailer** | `manage/course/emails` | Composes email to the whole class or a subset, with a preview step before sending. | [Emailer](/staff/emails) |
 | **Workflow Runs** | `manage/workflow-runs` | Monitors GitHub Actions workflows, execution statistics, and grading errors across student submissions. | [Workflow runs](/staff/workflow-runs) |
+| **Staff & Roles** | `manage/course/roles` | Creates and manages custom staff roles with fine-grained capability switches. Assign graders to roles and control what each role can see and do. | See [Staff & Roles](#staff--roles) below |
 
 <Note>
 Two entries do not match the route they open, which matters if you are reading
@@ -48,15 +49,45 @@ URLs or bookmarking pages. **Lab Sections** opens `manage/course/lab-roster`, an
 
 ### What graders see
 
-A grader's menu is a subset of an instructor's. Graders see five entries:
-**Discord**, **Lab Sections**, **Flashcard Decks**, **Discussion Engagement**,
-and **Grading Conflicts**. The other nine — **Enrollments**, **LMS (LTI) Sync**,
-**Feature flags**, **GitHub Templates**, **Discussion Topics**, **Due Date
-Extensions**, **Audit Log**, **Emailer**, and **Workflow Runs** — are
-instructor-only.
+A grader's Course Settings menu shows only the entries their role's capabilities allow. By default, graders see **Discord**, **Lab Sections**, **Flashcard Decks**, **Discussion Engagement**, and **Grading Conflicts**. Entries like **Enrollments**, **LMS (LTI) Sync**, **Feature flags**, **GitHub Templates**, **Discussion Topics**, **Audit Log**, **Emailer**, and **Workflow Runs** are instructor-only.
 
-On **Grading Conflicts**, a grader sees only their own conflicts and is told to
-contact an instructor about anyone else's. Instructors see the whole class.
+**Due Date Extensions** is visible to graders whose role has the `grant_extensions` capability (on by default for graders). Graders with that capability can grant and delete extensions but cannot gift tokens or change the class-wide late token allocation — those remain instructor-only.
+
+On **Grading Conflicts**, a grader sees only their own conflicts and is told to contact an instructor about anyone else's. Instructors see the whole class.
+
+## Staff & Roles
+
+**Course Settings → Staff & Roles** is where instructors create custom roles and assign graders to them. Each role is a named bundle of capabilities that controls what its members can see and do.
+
+### Creating a role
+
+Click **Create a role** to open the new-role dialog. Give the role a name (for example, "Head TA" or "Lab TA"), then adjust its capabilities using the toggle switches. New roles start with the same capabilities as the default Grader role. You can also add staff members to the role in the same dialog — or do it later from the **Staff & Roles** table.
+
+### Capabilities
+
+Each capability switch controls one area of the product. Select the **ⓘ** button next to a capability to read what it allows. Changes save automatically and take effect the next time the staff member loads a page.
+
+Key capabilities include:
+
+| Capability | What it allows |
+|---|---|
+| `manage_assignments` | Create and edit assignments, autograder settings, and test insights |
+| `grade_submissions` | Apply rubric checks, add comments, and mark reviews complete |
+| `release_grades` | Release and unrelease grades, and change a released grade |
+| `handle_regrades` | Resolve regrade requests and comment on any regrade request |
+| `grant_extensions` | Grant, edit, and delete due date extensions |
+| `manage_review_assignments` | Create, edit, delete, and clear grading assignments |
+| `help_students` | Take, assign, resolve, and moderate help requests in Office Hours |
+| `manage_office_hours` | Create and edit help request templates and Office Hours settings |
+| `manage_gradebook` | View the staff Gradebook, create columns, import and release grades |
+
+### Assigning staff to roles
+
+The **Staff & Roles** table lists every grader with a role dropdown. Change a grader's role by selecting a new one from the dropdown — the change saves immediately. Use **Filter by role** and **Search by name** to find specific staff members.
+
+### First-visit guide
+
+The first time you open **Staff & Roles**, a guide walks you through the four steps: create a role, define its capabilities, add staff, and understand what staff see. Dismiss it with **Got it** or reopen it anytime with **How to use Staff & Roles**.
 
 ## Course time zone
 
