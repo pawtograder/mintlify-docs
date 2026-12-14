@@ -24,6 +24,15 @@ Once you are on duty, **Working** stops listing queues and lists the requests yo
 Starting work always records a concurrent-student limit of `1`. There is no control for changing it, and it does not limit how many requests can be routed to you at once. Assignment Management displays the value. This is a known issue with an open report against Pawtograder, and a fix is on the way.
 </Note>
 
+### Capability requirements
+
+Office hours actions follow two capabilities that instructors can configure per role:
+
+- **`help_students`** — required to start a shift, take and assign requests, resolve and end tickets, post staff-only chat messages, record karma notes, create and edit queues, and join queue assignments. The default grader role holds this capability. A grader whose role loses `help_students` can still end their own open shift (so they are not stranded on duty), but cannot start a new one.
+- **`manage_office_hours`** — required to create, edit, and delete help request templates, delete work sessions, and update moderation records. Instructors hold this by default; graders do not. A grader with only `manage_office_hours` (and not `help_students`) can still see and use the Moderation button in a request chat.
+
+Controls that require a capability you do not hold are hidden. If your role changes while you have the page open, the controls update on the next page load.
+
 ## Staffing times and the schedule
 
 Each queue card lists the staff currently on duty, the end time of the shift in progress with the time remaining, and the start of the next scheduled shift. Those times come from the course's office hours calendar, not from the assignment rows: an event counts toward a queue when it is explicitly linked to the queue, or when the event's queue name matches the queue's name, ignoring case. With nobody on duty the card reads "No staff currently on duty".
