@@ -184,6 +184,21 @@ With everything unchecked you get `student_name`, `canvas_user_id`,
 `student_email`, `group_name`, and `total_score` (the graded total with the tweak
 already applied). One row per student's active submission.
 
+When the assignment has a code-walk rubric, a sixth checkbox appears: **Include Code Walk Status** (on by default). Each student row then gets these columns for their active submission's code-walk review:
+
+| Column | Meaning |
+|---|---|
+| `code_walk_status` | `no_submission`, `no_code_walk_review`, `not_started`, `in_progress`, `completed_not_released`, `released`, or `released_not_completed` |
+| `code_walk_score` | The review's total score plus any tweak |
+| `code_walk_released` | Whether the review has been released to the student |
+| `code_walk_completed_by` | Name of the staff member who completed the review |
+| `code_walk_completed_at` | When the review was completed |
+| `code_walk_comment_authors` | Semicolon-separated names of staff who applied rubric comments; names the TA on in-progress reviews |
+
+`in_progress` means the review has at least one rubric comment but is not yet completed. `not_started` means the review row exists but has no rubric comments yet.
+
+When an assignment has more than one code-walk rubric, each rubric gets its own set of columns named `code_walk (<rubric name> #<rubric id>)_status`, and so on. The JSON export gets a `code_walks` array instead.
+
 <Warning>
 The `group_name` column comes through empty in both the CSV and the JSON. Use the
 **Manage Groups** export if you need group membership. This is a known issue with an open report against Pawtograder, and a fix is on the way.
