@@ -40,12 +40,28 @@ assume the relevant module is enabled.
 Graders get a smaller navigation set than instructors. A grader has **no
 Gradebook entry at all** — neither the staff gradebook nor the student one — and
 does not see these **Course Settings** entries: **Enrollments**, **LMS (LTI)
-Sync**, **Feature flags**, **GitHub Templates**, **Discussion Topics**, **Due
-Date Extensions**, **Audit Log**, **Emailer**, **Workflow Runs**.
+Sync**, **Feature flags**, **GitHub Templates**, **Discussion Topics**, **Audit Log**, **Emailer**, **Workflow Runs**.
 
 A grader does see **Manage Assignments**, **Discussion**, **Office Hours**,
 **Surveys**, **Polls**, and **Course Settings → Discord**, **Lab Sections**,
-**Flashcard Decks**, **Discussion Engagement**, and **Grading Conflicts**.
+**Flashcard Decks**, **Discussion Engagement**, **Grading Conflicts**, and **Due Date Extensions** (when their role holds `grant_extensions`).
+
+### Capability-based access
+
+Beyond the instructor/grader split, Pawtograder uses **capabilities** to give instructors fine-grained control over what each custom role can do. Capabilities are turned on or off per role from **Course Settings → Staff & Roles**. The default grader role holds a standard set; a custom role starts as a copy of the grader role and can be adjusted.
+
+Key capabilities and their defaults:
+
+| Capability | Default roles | Controls |
+|---|---|---|
+| `grade_submissions` | Instructor, grader | Apply rubric checks, add comments, mark reviews complete |
+| `release_grades` | Instructor | Release/unrelease grades, edit released feedback |
+| `handle_regrades` | Instructor, grader | Resolve regrade requests, post staff comments on requests |
+| `grant_extensions` | Instructor, grader | Grant, edit, and delete due date extensions |
+| `help_students` | Instructor, grader | Take, assign, and resolve help requests; join queues; record karma |
+| `manage_office_hours` | Instructor | Create/edit help request templates and office hours settings |
+
+Pages and controls that require a capability are hidden when the viewer's role does not hold it. Instructors always have full access regardless of capability settings.
 
 ## Key features
 

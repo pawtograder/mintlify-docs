@@ -6,6 +6,43 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 15, 2026
+
+#### Submissions
+- **Submission switcher replaces Submission History popover** — The submission page header now centers on a **Submission #N** switcher that lists every submission with status chips (Active, Graded X/Y, Not graded yet, Not for grading, Feedback) and its autograder score. Clicking a row navigates to that submission. The old Submission History popover is removed ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Grade tab opens automatically when feedback is released** — When a submission has a released grading review, the page now opens on the **Grade** tab instead of Autograder Detail or Files ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Notices for previous and not-for-grading submissions** — A strip under the header row explains when you are viewing a previous or not-for-grading submission, with a direct link to the active submission. Other notices (feedback on other submissions, staff "can still submit" warning) appear as chips in the header row ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Released hand grades shown immediately** — Hand-grading totals now appear as soon as a review is released, even when the review has not been marked complete. Previously, the grade showed only after `completed_at` was set ([#1497](https://github.com/pawtograder/platform/pull/1497))
+- **Reopening a submission unreleases its grading review** — When a student resubmits and the previous submission's grading review is moved to the new active submission, the review is automatically unreleased so students do not see a stale grade while regrading is in progress ([#1497](https://github.com/pawtograder/platform/pull/1497))
+
+#### Gradebook and feedback discoverability
+- **Find feedback after resubmitting** — When a student resubmits after grading, the gradebook card now shows a **Feedback available** badge and a link to the earlier graded submission. The submission page shows a banner listing all submissions with released feedback ([#1483](https://github.com/pawtograder/platform/pull/1483))
+
+### December 14, 2026
+
+#### Exports
+- **Code-walk status in assignment grade export** — When an assignment has a code-walk rubric, **Export Grades** now shows an **Include Code Walk Status** checkbox (on by default). Each student row gains columns for the code-walk review status, score, release state, completion details, and comment authors. See [Exporting Course Data](/staff/exports#code-walk-status-columns) ([#1461](https://github.com/pawtograder/platform/pull/1461))
+
+#### Bug fixes
+- **Gradebook CSV export includes class sections on first download** — The gradebook CSV now always includes the class section column, even on the first export after opening the page ([#1468](https://github.com/pawtograder/platform/pull/1468))
+- **Per-student grading totals corrected** — Grading totals for individual students on group assignments are now computed correctly ([#1451](https://github.com/pawtograder/platform/pull/1451))
+
+### December 9, 2026
+
+#### Staff roles and capabilities
+- **Staff & Roles page redesigned** — The **Staff & Roles** page (formerly Staff Roles) now shows staff and their roles in one combined table with search and role filter. Creating a role is a single dialog that sets the name, capabilities, and optional staff members in one step. Capability switches show what each one allows via an info button ([#1481](https://github.com/pawtograder/platform/pull/1481))
+- **TAs see only what their role allows** — Navigation items, toolbar buttons, and search results are now hidden when the viewer's role does not hold the required capability. Pages that require a capability show a clear "You do not have access to this page" message with a link back to a relevant page, instead of silently redirecting ([#1481](https://github.com/pawtograder/platform/pull/1481))
+
+### December 8, 2026
+
+#### Capabilities
+- **Office hours actions follow capabilities** — Staff help-request actions (taking, assigning, resolving requests; joining queues; recording karma) now require the `help_students` capability. Instructor-only office hours configuration (templates, moderation management, work-session deletion) requires `manage_office_hours`. Both capabilities are on the default grader role. A TA whose role loses `help_students` can still end their own active shift ([#1301](https://github.com/pawtograder/platform/pull/1301))
+- **Grading and grade release follow capabilities** — Applying rubric checks and marking reviews complete requires `grade_submissions`. Releasing grades and editing released feedback requires `release_grades`. Both are on the default instructor role; `grade_submissions` is also on the default grader role. A custom role with `release_grades` (for example, a Head TA) can fix released grades without instructor involvement ([#1408](https://github.com/pawtograder/platform/pull/1408))
+- **Regrade requests follow capabilities** — Resolving regrade requests and posting staff comments on them requires `handle_regrades`. The default grader role holds it ([#1409](https://github.com/pawtograder/platform/pull/1409))
+- **Extensions follow capabilities** — Granting, editing, and deleting due date extensions requires `grant_extensions`. The default grader role holds it. Gifting late tokens and changing the class-wide token allocation remain instructor-only ([#1410](https://github.com/pawtograder/platform/pull/1410))
+
 ## August 2026
 
 ### August 19, 2026
