@@ -87,9 +87,20 @@ review assignment in the Grading Assignments table, or in bulk via the
 buttons; details in
 [Bulk Actions → Bulk Review Due Date Updates](/staff/assignments/bulk-actions#bulk-review-due-date-updates).
 
+## Grading and Release Capabilities
+
+Two capabilities control who can grade and who can publish grades:
+
+| Capability | Lets the holder | Default roles |
+|---|---|---|
+| `grade_submissions` | Apply rubric checks, add and edit their own comments, mark reviews complete while the review is unreleased | Instructor, grader, every custom role |
+| `release_grades` | Release and unrelease grades, and change a released grade: edit any review, add/edit/delete any comment or rubric check | Instructor only |
+
+A custom role with `release_grades` turned on (for example, a Head TA) can release grades and fix released feedback the same way an instructor can. A custom role with `grade_submissions` turned off cannot grade, except on reviews they are assigned to.
+
 ## Grading Comments and Review Release
 
-Once a review has been released to students, grading comments are locked to maintain grading integrity. Graders cannot edit or delete their comments after the review is released, ensuring that students receive consistent feedback and preventing post-release modifications that could cause confusion. Instructors retain full editing privileges and can modify any comment, even after release.
+Once a review has been released to students, grading comments are locked for staff without `release_grades`. Only holders of `release_grades` (instructors by default, or a custom role with it turned on) can edit or delete comments on a released review.
 
 If you need to make larger changes to feedback after release, unrelease the review first, make your edits, and then re-release it.
 
