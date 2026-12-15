@@ -6,6 +6,45 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 15, 2026
+
+#### Submissions
+- **Submission switcher** — The submission page header is redesigned around a **Submission #N ▾** switcher. Opening it lists every submission with status chips (Active, Graded X/Y, Not graded yet, Feedback, Not for grading) and its autograder score. Students can change their active submission from the switcher until the due date; staff can do so at any time. The old Submission History popover is replaced by this switcher, and staff on repo-backed assignments keep a separate **Commit History** dialog ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Feedback discoverability after resubmission** — When a student resubmits after grading, the submission page now shows a notice pointing to the graded submission, and the gradebook card shows a **Feedback available** badge and a **View feedback on earlier submission #N** link. The submission page opens on the **Grade** tab automatically when grading has been released ([#1483](https://github.com/pawtograder/platform/pull/1483))
+
+### December 14, 2026
+
+#### Grading
+- **Per-student grading totals fixed** — Per-student grading totals and score recomputation gaps are corrected ([#1451](https://github.com/pawtograder/platform/pull/1451))
+
+#### Gradebook
+- **Grade save error shown** — When a gradebook score save is refused (for example, because the `manage_gradebook` capability was removed from a TA's role mid-session), the score box now stays open and shows a **Grade not saved** message with the reason. Before, nothing appeared ([#1479](https://github.com/pawtograder/platform/pull/1479))
+- **Column header tooltips fixed** — Gradebook column header tooltips (column name, status icons, clear-filter) now render above neighboring headers instead of being clipped by them ([#1485](https://github.com/pawtograder/platform/pull/1485))
+- **Class sections in CSV export** — The gradebook CSV export now includes class sections on the first download ([#1465](https://github.com/pawtograder/platform/pull/1465))
+
+#### Exports
+- **Code-walk status in assignment grade export** — When an assignment has a code-walk rubric, the **Export Grades** popover shows an **Include Code Walk Status** checkbox (on by default). Each student row gets columns for the code-walk review status, score, release state, completion details, and comment authors. See [Exporting Course Data](/staff/exports#assignment-grades) ([#1461](https://github.com/pawtograder/platform/pull/1461))
+
+### December 9, 2026
+
+#### Staff & Roles
+- **TAs see only what their role allows** — Assignment management pages, toolbar buttons, and search results now respect staff capabilities. A grader without `manage_assignments` does not see the Manage Assignments tab. Pages a role cannot use show "You do not have access to this page" with a link back to a relevant page ([#1481](https://github.com/pawtograder/platform/pull/1481))
+- **Simpler Staff & Roles page** — The Staff Roles page is renamed **Staff & Roles** and redesigned. Staff and their roles appear in one table with **Filter by role** and **Search by name**. Creating a role now sets its name, capabilities (starting from the Grader role's defaults), and optional staff members in one dialog. A first-visit guide explains the workflow and can be reopened from **How to use Staff & Roles** ([#1481](https://github.com/pawtograder/platform/pull/1481))
+
+#### Office Hours
+- **Capability-gated office hours actions** — Office hours staff actions now follow two capabilities: `help_students` (taking requests, posting staff chat, managing queues, recording karma) and `manage_office_hours` (templates, moderation management, work session deletion). A grader whose role loses `help_students` can still end their own active shift. See [Office Hours Overview](/staff/office-hours/intro) ([#1301](https://github.com/pawtograder/platform/pull/1301))
+
+#### Regrade requests
+- **Capability decides who handles regrade requests** — Resolving a regrade request and posting staff comments now require the `handle_regrades` capability. The default grader role holds it. Closing an escalated request and editing points remain instructor-only ([#1409](https://github.com/pawtograder/platform/pull/1409))
+
+#### Extensions
+- **Capability decides who grants due date extensions** — Granting, editing, and deleting due date extensions now require the `grant_extensions` capability. The default grader role holds it. The **Due Date Extensions** page under Course Settings is now accessible to graders with the capability. Gifting late tokens and changing the class-wide allotment remain instructor-only. Review assignment due dates now move when any staff member with the capability grants an extension ([#1410](https://github.com/pawtograder/platform/pull/1410))
+
+#### GitHub
+- **No re-invite on self-removal** — Members who leave the GitHub organization themselves are no longer re-invited or alerted ([#1466](https://github.com/pawtograder/platform/pull/1466))
+
 ## August 2026
 
 ### August 19, 2026
