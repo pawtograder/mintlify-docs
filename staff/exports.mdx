@@ -184,6 +184,28 @@ With everything unchecked you get `student_name`, `canvas_user_id`,
 `student_email`, `group_name`, and `total_score` (the graded total with the tweak
 already applied). One row per student's active submission.
 
+When the assignment has a code-walk rubric, a sixth checkbox appears:
+
+- **Include Code Walk Status** — on by default. Adds columns for each code-walk rubric's review status, score, release state, completion details, and comment authors.
+
+For a single code-walk rubric the columns are named `code_walk_status`, `code_walk_score`, `code_walk_released`, `code_walk_completed_by`, `code_walk_completed_at`, and `code_walk_comment_authors`. When the assignment has more than one code-walk rubric, each rubric gets its own set of columns named `code_walk (<rubric name> #<rubric id>)_status`, and so on.
+
+The `code_walk_status` column uses these values:
+
+| Value | Meaning |
+|---|---|
+| `no_submission` | The student has no active submission. |
+| `no_code_walk_review` | The student has a submission but no code-walk review row yet. |
+| `not_started` | A review row exists but no rubric comments have been applied. |
+| `in_progress` | At least one rubric comment has been applied but the review is not complete. |
+| `completed_not_released` | The review is complete but not yet released to the student. |
+| `released` | The review is complete and released. |
+| `released_not_completed` | The review was released before it was marked complete. |
+
+The `code_walk_comment_authors` column lists the names of graders who applied rubric comments, semicolon-separated and deduplicated. This names the TA on in-progress reviews.
+
+In JSON exports, code-walk data appears as a `code_walks` array on each student record.
+
 <Warning>
 The `group_name` column comes through empty in both the CSV and the JSON. Use the
 **Manage Groups** export if you need group membership. This is a known issue with an open report against Pawtograder, and a fix is on the way.
