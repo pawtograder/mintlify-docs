@@ -35,6 +35,7 @@ Routes are relative to `/course/<course_id>/`.
 | **Audit Log** | `manage/course/audit` | Records actions taken on assignments, due date exceptions, groups, discussion threads, and other course resources. | [Audit log](/staff/audit-log) |
 | **Emailer** | `manage/course/emails` | Composes email to the whole class or a subset, with a preview step before sending. | [Emailer](/staff/emails) |
 | **Workflow Runs** | `manage/workflow-runs` | Monitors GitHub Actions workflows, execution statistics, and grading errors across student submissions. | [Workflow runs](/staff/workflow-runs) |
+| **Staff & Roles** | `manage/course/roles` | Defines what each staff role is allowed to do, and assigns graders to roles. Instructors only. | See below |
 
 <Note>
 Two entries do not match the route they open, which matters if you are reading
@@ -57,6 +58,62 @@ instructor-only.
 
 On **Grading Conflicts**, a grader sees only their own conflicts and is told to
 contact an instructor about anyone else's. Instructors see the whole class.
+
+## Staff & Roles
+
+**Course Settings → Staff & Roles** (instructor only) is where you define what each staff role is allowed to do and assign graders to roles.
+
+### Roles and capabilities
+
+Each grader has exactly one role. A role is a named set of capabilities — permissions that control which pages and actions that role can use. Instructors always have full access regardless of their role.
+
+When you create a new role, it starts with the same capabilities as the default **Grader** role. You can then turn individual capabilities on or off using the switches on the **Roles & Capabilities** tab. Each switch has an information button that explains what the capability allows.
+
+Capability changes save automatically and take effect the next time a staff member loads a page.
+
+### Creating a role
+
+Click **Create a role** to open the creation dialog. You can:
+
+1. Give the role a name (for example, "Head TA").
+2. Adjust its capabilities — the dialog shows all capabilities starting from the Grader defaults.
+3. Optionally select staff members to move onto the new role immediately.
+
+Staff members are moved only after the capabilities are saved, so no one receives a capability that was turned off during creation.
+
+### Assigning staff to roles
+
+The **Staff & Roles** tab lists all graders with their current role. Use the **Filter by role** dropdown and the **Search by name** field to find specific staff members, then change their role using the dropdown in their row. Changes save immediately and a confirmation toast appears.
+
+### Capability reference
+
+The capabilities are grouped by area. Common ones include:
+
+| Capability | What it allows |
+|---|---|
+| **Manage assignments** | Create and edit assignments, sync student repositories, open Test Assignment and Test Insights |
+| **Configure rubrics** | Create and edit grading rubrics |
+| **Grade submissions** | Grade student submissions with the assignment's rubric; try the assignment on Test Assignment |
+| **Release grades** | Release and unrelease grades; change a grade after release |
+| **Manage grading assignments** | Create, edit, delete, and clear grading assignments on the Grading Assignments page |
+| **Manage regrade requests** | Respond to student regrade requests |
+| **Manage due date exceptions** | Grant students due date exceptions |
+| **Manage repository status** | Retry repository creation and fix permissions; clean up individual repositories |
+| **Manage gradebook** | View the staff Gradebook, create columns, import and release grades, override scores |
+| **Help students** | Take, assign, resolve, and moderate help requests in Office Hours |
+| **Manage office hours** | Create and edit help request templates and instructor settings |
+| **Moderate discussion** | Pin, edit, answer, merge, move, and hide discussion posts |
+| **Send announcements** | Send emails to the class from the Emailer page |
+| **Manage surveys** | Create, edit, publish, close, delete, and assign surveys |
+| **Run polls** | Create, edit, open, close, and delete live polls |
+| **Manage enrollments** | Add, remove, and invite students; manage lab sections and class sections |
+| **Manage flashcard decks** | Create, edit, and delete flashcard decks and cards |
+
+### Capability-gated navigation
+
+Graders see only the navigation entries and pages their role allows. A grader without **Manage assignments** does not see the **Manage Assignments** tab at all. A grader who navigates directly to a page their role cannot use sees a "You do not have access to this page" message with a link back to a page they can use.
+
+The **Grading Assignments** page is readable by all graders, but a grader without **Manage grading assignments** sees only their own assigned reviews (read-only). The **Grading Progress Dashboard** tab on that page is instructor-only.
 
 ## Course time zone
 

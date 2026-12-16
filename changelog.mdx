@@ -6,6 +6,62 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 16, 2026
+
+#### Accessibility and reliability
+- **NVDA no longer auto-answers surveys** — A screen reader sweep of the submission page was triggering survey answer buttons. The sweep no longer activates interactive controls ([#913](https://github.com/pawtograder/platform/pull/913))
+- **Cross-tab sign-out** — Signing out in one browser tab now signs you out of all open Pawtograder tabs ([#911](https://github.com/pawtograder/platform/pull/911))
+
+#### Security
+- **Stricter help request and survey RLS** — Row-level security on `help_request_students` and `live_poll_responses` is tightened. Published surveys can no longer be downgraded back to draft ([#1504](https://github.com/pawtograder/platform/pull/1504))
+
+#### Autograding
+- **Mid-assignment autograder toggle and bulk rerun counts** — Toggling the autograder on or off mid-assignment now works correctly for Forgejo-backed assignments. Bulk rerun skipped counts are also reported accurately ([#1502](https://github.com/pawtograder/platform/pull/1502))
+
+#### Gradebook
+- **No unreleased score leak on staff-only release** — Releasing grades to staff only no longer leaks scores to students. Zero-value overrides are now shown correctly in the gradebook ([#1500](https://github.com/pawtograder/platform/pull/1500))
+
+### December 15, 2026
+
+#### Grading
+- **Released hand grades visible to students; reopened reviews unrelease on reactivation** — Students can now see released hand grades on their submissions. When a submission is reactivated (made active again), any open reviews on it are unreleased so graders can update them before re-releasing ([#1494](https://github.com/pawtograder/platform/pull/1494))
+
+#### Submissions
+- **Redesigned submission page header with submission switcher** — The submission page header is rebuilt around a **Submission #N ▾** switcher that replaces the old Submission History popover. The switcher lists every submission with status chips (Active, Graded X/Y, Not graded yet, Not released, Feedback, Not for grading) and its autograder score. Students can change their active submission from the switcher until the due date. The page now opens on the **Grade** tab when grading feedback is released, and on **Files** when only comments on another review (such as a code walk) are released. A notice strip appears when viewing a previous or not-for-grading submission, and a **Feedback on #N** chip points to any other submission with released feedback ([#1486](https://github.com/pawtograder/platform/pull/1486))
+
+### December 14, 2026
+
+#### Grading
+- **Per-student grading totals fixed; score recompute gaps closed** — Per-student grading totals are now computed correctly, and gaps in score recomputation that could leave stale totals are closed ([#1451](https://github.com/pawtograder/platform/pull/1451))
+
+#### GitHub
+- **No re-invite or alert for members who leave the org themselves** — Students who voluntarily leave the GitHub organization are no longer re-invited or shown an alert ([#1466](https://github.com/pawtograder/platform/pull/1466))
+
+#### Exports
+- **Code-walk status in assignment grade export** — When an assignment has a code-walk rubric, the **Export Grades** popover shows an **Include Code Walk Status** checkbox (on by default). Each student row gets columns for the code-walk review status, score, release state, completion details, and comment authors. See [Exporting Course Data → Code-walk status columns](/staff/exports#code-walk-status-columns) ([#1461](https://github.com/pawtograder/platform/pull/1461))
+
+#### Gradebook
+- **Class sections exported on first CSV download** — The gradebook CSV now includes class sections on the first download, not only after a reload ([#1465](https://github.com/pawtograder/platform/pull/1465))
+- **Column header tooltips above other headers** — Gradebook column header tooltips no longer appear behind adjacent headers ([#1485](https://github.com/pawtograder/platform/pull/1485))
+
+### December 10, 2026
+
+#### Infrastructure
+- **Coder API token expiry alert and auto-rotation** — The platform now alerts when a Coder API token is about to expire and rotates it automatically ([#1448](https://github.com/pawtograder/platform/pull/1448))
+
+#### Autograding
+- **GitHub grader repo created for Forgejo assignments** — Forgejo-backed assignments now correctly create the GitHub grader repository ([#1442](https://github.com/pawtograder/platform/pull/1442))
+
+### December 9, 2026
+
+#### Submissions
+- **Help students find feedback after resubmitting** — When a student resubmits and their graded submission is no longer the active one, the submission page now shows a notice pointing them to the submission with released feedback ([#1483](https://github.com/pawtograder/platform/pull/1483))
+
+#### Staff roles and navigation
+- **Staff & Roles page redesigned; TAs see only what their role allows** — The **Staff Roles** page is renamed **Staff & Roles** and redesigned. Instructors can now create a role, set its capabilities, and add staff members in a single dialog. The page combines the staff list and role list into one table with **Filter by role** and **Search by name** controls. Navigation entries, assignment pages, and the global search now respect each grader's capabilities — a grader without **Manage assignments** does not see the Manage Assignments tab, and pages their role cannot use show a clear "You do not have access" message instead of a silent redirect. The **Grading Assignments** page is readable by all graders, but those without **Manage grading assignments** see only their own assigned reviews. See [Staff & Roles](/staff/course-settings#staff--roles) ([#1481](https://github.com/pawtograder/platform/pull/1481), [#1301](https://github.com/pawtograder/platform/pull/1301))
+
 ## August 2026
 
 ### August 19, 2026
