@@ -926,6 +926,16 @@ group you can:
 The regrade flow accepts the same grader-version options as the
 single-submission rerun, including Auto-promote.
 
+### Skipped submissions in bulk regrading
+
+When you bulk-regrade, some submissions may be skipped rather than queued. The toast after the operation tells you how many were queued and how many were skipped, and why:
+
+- **No grading check run** — The submission was not created from a GitHub Actions grading run (for example, it was a push-direct Forgejo submission, a manual upload, or a pull-request submission). These submissions have no workflow run to re-dispatch, so they cannot be regraded via bulk rerun.
+- **No linked repository** — The submission has no repository attached and cannot be regraded via workflow dispatch.
+- **Pending rerun** — A rerun for this repository is already queued.
+
+If every selected submission was skipped, the toast is a warning rather than a success. If some were queued and some skipped, the toast names both counts and explains the skips.
+
 ## Running the Grader Locally
 
 You can run the grader against a local solution and a local submission
