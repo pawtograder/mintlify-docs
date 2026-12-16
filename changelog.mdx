@@ -6,6 +6,48 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 16, 2026
+
+#### Submissions
+- **Submission switcher** — The submission page header now shows a **Submission #N ▾** button that opens a list of all your submissions with status chips (Active, Graded, Not graded yet, Not released, Feedback) and autograder scores. Students can change their active submission from the list until the due date. Staff see the same switcher alongside the grading picker ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Feedback notices in the submission header** — When you are viewing a previous or not-for-grading submission, a notice strip explains the situation and links to the active one. When another submission has released feedback, a chip in the header row links to it. These replace the previous red banner and the separate graded-submissions banner ([#1486](https://github.com/pawtograder/platform/pull/1486), [#1483](https://github.com/pawtograder/platform/pull/1483))
+- **Grade tab opens automatically when feedback is released** — Navigating to a submission whose grading review is released now lands on the **Grade** tab instead of **Autograder Detail** or **Files** ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Released hand grades now visible** — Hand-graded scores that were released are now shown correctly on the submission page ([#1497](https://github.com/pawtograder/platform/pull/1497))
+
+#### Gradebook
+- **Score override of 0 is now visible** — A score override of exactly `0` (such as one written by **Convert Missing to 0**) now shows the red `*` override indicator and the override tooltip in the gradebook cell, instead of being treated as absent ([#1500](https://github.com/pawtograder/platform/pull/1500))
+- **Staff-only calculated column release no longer leaks scores** — Releasing a staff-only calculated column no longer briefly exposes the staff-computed score to students before recalculation completes. The release now scrubs student rows first and queues recalculation atomically ([#1500](https://github.com/pawtograder/platform/pull/1500))
+- **Gradebook export includes class sections on first download** — The gradebook CSV now includes the **Course Section** column on the very first download, not only after a page reload ([#1468](https://github.com/pawtograder/platform/pull/1468))
+- **Per-student grading totals corrected** — Per-student grading totals on group assignments are now computed correctly ([#1451](https://github.com/pawtograder/platform/pull/1451))
+
+#### Exports
+- **Code-walk status in assignment grade export** — When an assignment has a code-walk rubric, the **Export Grades** popover shows an **Include Code Walk Status** checkbox (on by default). Each student row gets columns for the code-walk review status (`no_submission`, `no_code_walk_review`, `not_started`, `in_progress`, `completed_not_released`, `released`, `released_not_completed`), score, release state, completion details, and comment authors. JSON exports get a `code_walks` array. See [Exporting Course Data](/staff/exports#assignment-grades) ([#1461](https://github.com/pawtograder/platform/pull/1461))
+
+#### Autograding
+- **Forgejo autograder toggle handles existing repositories** — Toggling the autograder on or off now correctly handles student repositories created before the toggle. Repositories provisioned without `grade.yml` fall back to push-direct submissions; repositories where `grade.yml` was later deleted record a workflow error instead of silently dropping work. The warning toast when toggling now accurately describes what happens to existing repositories ([#1502](https://github.com/pawtograder/platform/pull/1502))
+- **Bulk rerun shows skipped submissions** — The **Rerun Autograder** dialog now shows a warning when some submissions were skipped (for example, push-direct or manual submissions that have no grading check run), instead of always showing a green success toast ([#1502](https://github.com/pawtograder/platform/pull/1502))
+
+#### Surveys
+- **Published surveys cannot be accidentally downgraded to draft** — A save failure on a published survey no longer silently changes its status to Draft. If the save fails, the survey stays published and an error is shown ([#1504](https://github.com/pawtograder/platform/pull/1504))
+
+#### Cloud workspaces
+- **Clearer GitHub prerequisite messages** — Students who have not yet linked their GitHub account see a distinct "GitHub account required" notice instead of a generic failure. Students who have linked GitHub but have not accepted the course organization invitation see a separate "GitHub organization invitation pending" notice. Neither is shown as a build failure ([#1501](https://github.com/pawtograder/platform/pull/1501))
+- **Open workspace link on clone failures** — When a workspace clone fails but the Coder agent is still connected, an **Open workspace** button appears alongside **Retry** so students can open the terminal and move a conflicting directory aside before retrying ([#1501](https://github.com/pawtograder/platform/pull/1501))
+- **Dropped students cannot push from workspaces** — Forgejo workspace tokens for dropped students are now revoked immediately, and pushes from dropped students are rejected before creating a submission ([#1501](https://github.com/pawtograder/platform/pull/1501))
+
+#### Staff & Roles
+- **Simplified Staff & Roles page** — The **Staff Roles** page is now called **Staff & Roles** and combines the staff list and role assignment into one table with **Filter by role** and **Search by name** controls ([#1481](https://github.com/pawtograder/platform/pull/1481))
+- **Create role in one step** — A new **Create a role** dialog lets you name the role, adjust its capabilities (starting from the Grader defaults), and optionally move staff members onto it, all before saving ([#1481](https://github.com/pawtograder/platform/pull/1481))
+- **TAs see only what their role allows** — Navigation items, search results, and assignment sub-pages are now hidden when the viewer's role does not include the required capability. Pages that require a capability show a clear "You do not have access to this page" message with a link back to a page the role can use ([#1481](https://github.com/pawtograder/platform/pull/1481))
+- **Grading Assignments opens on the right tab** — Staff without `manage_review_assignments` now land on the **All Assignments** tab (their own assignments) instead of the **Grading Progress Dashboard** tab, which is instructor-only ([#1481](https://github.com/pawtograder/platform/pull/1481))
+
+#### Bug fixes
+- **Cross-tab sign-out** — Signing out in one browser tab now signs you out in all open tabs ([#917](https://github.com/pawtograder/platform/pull/917))
+- **Screen reader no longer submits surveys it reads** — NVDA no longer accidentally submits a survey while reading through it ([#913](https://github.com/pawtograder/platform/pull/913))
+- **GitHub org members who leave voluntarily are not re-invited** — Students who remove themselves from the course's GitHub organization are no longer automatically re-invited or alerted ([#1466](https://github.com/pawtograder/platform/pull/1466))
+
 ## August 2026
 
 ### August 19, 2026
