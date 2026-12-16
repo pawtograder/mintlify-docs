@@ -6,6 +6,55 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 16, 2026
+
+#### Gradebook
+- **Staff-only calculated columns no longer leak scores on release** — Releasing a staff-only calculated column now atomically clears the staff-only flag and triggers a fresh student-side recalculation from the released inputs, instead of briefly copying the staff-computed score (which may depend on unreleased dependencies) to student rows ([#1500](https://github.com/pawtograder/platform/pull/1500))
+- **Score override of 0 is now visible** — A score override of `0` (such as one written by **Convert Missing to 0**) now correctly shows the red `*` indicator and the override tooltip in the gradebook cell, instead of being treated as absent ([#1500](https://github.com/pawtograder/platform/pull/1500))
+
+#### Autograding
+- **Forgejo autograder toggle handles existing repositories correctly** — Toggling the autograder on a Forgejo assignment now correctly handles repositories created before the toggle. Repositories provisioned without `grade.yml` fall back to push-direct submissions; repositories where `grade.yml` was deleted record a workflow error instead of silently dropping work. A warning toast reports how many existing repositories still have the previous setup ([#1502](https://github.com/pawtograder/platform/pull/1502))
+- **Bulk rerun reports skipped submissions** — When bulk-regrading, the result toast now reports how many submissions were skipped and why (no grading check run, no linked repository, or a rerun already pending), instead of always showing a green success toast ([#1502](https://github.com/pawtograder/platform/pull/1502))
+
+### December 15, 2026
+
+#### Submissions
+- **Redesigned submission page header** — The submission page header is now built around a **Submission #N** switcher that lists all submissions with status chips and autograder scores. The old Submission History popover is replaced by this switcher. Status chips (Active, Graded, Not graded yet, Feedback, Not for grading) appear in the header row. Notices for previous submissions, not-for-grading submissions, and feedback on other submissions appear as strips or chips rather than separate banners ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Submissions with released feedback open on the Grade tab** — When a submission has a released grading review, opening it now lands directly on the **Grade** tab. If the only feedback is comments on a code walk or another review, the page opens on **Files** instead ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Feedback on other submissions is surfaced** — After resubmitting, a chip in the header points to any submission that has released feedback, so students can find their graded submission without navigating away ([#1483](https://github.com/pawtograder/platform/pull/1483), [#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Released hand grades shown to students** — Students now see released hand grades on their submission page. Reopened reviews are unreleased on reactivation ([#1494](https://github.com/pawtograder/platform/pull/1494), [#1497](https://github.com/pawtograder/platform/pull/1497))
+
+### December 14, 2026
+
+#### Exports
+- **Code-walk status in assignment grade export** — When an assignment has a code-walk rubric, the **Export Grades** popover shows an **Include Code Walk Status** checkbox (on by default). Each student row gets columns for the code-walk review status, score, release state, completion details, and comment authors. See [Exporting Course Data → Assignment grades](/staff/exports#assignment-grades) ([#1461](https://github.com/pawtograder/platform/pull/1461))
+
+#### Gradebook
+- **Gradebook CSV export includes class sections on first download** — The first CSV download of the gradebook now correctly includes the class section column ([#1465](https://github.com/pawtograder/platform/pull/1465), [#1468](https://github.com/pawtograder/platform/pull/1468))
+- **Gradebook column header tooltips no longer overlap** — Column header tooltips now appear above other headers instead of being obscured by them ([#1485](https://github.com/pawtograder/platform/pull/1485))
+
+#### Grading
+- **Per-student grading totals fixed** — Per-student grading totals on group assignments are now computed correctly, and score recompute gaps are closed ([#1451](https://github.com/pawtograder/platform/pull/1451))
+
+### December 9, 2026
+
+#### Staff & Roles
+- **Simplified Staff & Roles page** — The Staff Roles page is now called **Staff & Roles** and combines staff and their roles in one table with **Filter by role** and **Search by name** controls. The **Create role** dialog now lets you set the role's name, capabilities (starting from the default grader role's), and optionally add staff members in one step. Capabilities are saved before anyone is moved, so no grader receives a capability that was turned off. A first-visit guide explains the workflow and can be reopened from **How to use Staff & Roles** ([#1481](https://github.com/pawtograder/platform/pull/1481))
+- **TAs see only what their role allows** — Assignment management pages, buttons, and search results now respect staff capabilities. A grader whose role lacks a capability sees an access-denied page with a link back to a page they can use, rather than a silent redirect or an empty page. The Grading Assignments page opens on a tab the grader can use; the Grading Progress Dashboard is instructor-only ([#1481](https://github.com/pawtograder/platform/pull/1481))
+
+#### Office Hours
+- **Office hours actions follow capabilities** — Staff help-request actions (taking, assigning, resolving, and ending requests; posting staff-only chat; joining queues; recording karma notes) now require the `help_students` capability. Office hours configuration (templates, moderation management, work session deletion, health thresholds) requires `manage_office_hours`. Both capabilities are on the default grader and instructor roles respectively, so day-one access is unchanged. A grader can always end their own active shift even if `help_students` is removed from their role ([#1301](https://github.com/pawtograder/platform/pull/1301))
+
+### December 8, 2026
+
+#### Extensions
+- **`grant_extensions` capability controls who can grant extensions** — Adding, editing, and deleting due date extensions now requires the `grant_extensions` capability. The default grader role holds it, so graders can grant extensions by default. Instructors can turn it off for a custom role. Gifting tokens and changing the class-wide late token allocation remain instructor-only. The **Due Date Extensions** Course Settings entry is now visible to graders who hold `grant_extensions` ([#1410](https://github.com/pawtograder/platform/pull/1410))
+
+#### Discussion
+- **Staff-only replies cannot be marked as the answer** — A reply that is staff-only in a public question now shows a **Staff only** badge next to the author's name and does not offer **Mark as Answer**, since students cannot see it. Replies in private questions are unaffected ([#1480](https://github.com/pawtograder/platform/pull/1480))
+
 ## August 2026
 
 ### August 19, 2026

@@ -8,7 +8,7 @@ icon: "gear"
 
 **Course Settings** is a menu, not a page. Its trigger is a button with no link:
 clicking it opens the menu and the address in your browser does not change. Every
-course-wide setting lives on one of the menu's 14 entries, so this page is an
+course-wide setting lives on one of the menu's entries, so this page is an
 index — find the entry you want below, then follow the link for the details.
 
 <Frame>
@@ -34,6 +34,7 @@ Routes are relative to `/course/<course_id>/`.
 | **Due Date Extensions** | `manage/course/due-date-extensions` | Three tabs: **Assignment Exceptions** (the class-wide late token allotment, every due-date exception in the course, and **Gift Tokens**), **Student Extensions** (a student-wide extension across the course's assignments), and **Roster Tokens** (each student's token balance). Extensions for one assignment are usually granted from that assignment's own **Manage Due Date Exceptions** page. | [Extensions](/staff/assignments/extensions) |
 | **Audit Log** | `manage/course/audit` | Records actions taken on assignments, due date exceptions, groups, discussion threads, and other course resources. | [Audit log](/staff/audit-log) |
 | **Emailer** | `manage/course/emails` | Composes email to the whole class or a subset, with a preview step before sending. | [Emailer](/staff/emails) |
+| **Staff & Roles** | `manage/course/roles` | Creates and manages custom staff roles, each with its own set of capabilities. Assign graders to roles and control which pages and actions each role can access. | Not yet documented |
 | **Workflow Runs** | `manage/workflow-runs` | Monitors GitHub Actions workflows, execution statistics, and grading errors across student submissions. | [Workflow runs](/staff/workflow-runs) |
 
 <Note>
@@ -48,12 +49,9 @@ URLs or bookmarking pages. **Lab Sections** opens `manage/course/lab-roster`, an
 
 ### What graders see
 
-A grader's menu is a subset of an instructor's. Graders see five entries:
-**Discord**, **Lab Sections**, **Flashcard Decks**, **Discussion Engagement**,
-and **Grading Conflicts**. The other nine — **Enrollments**, **LMS (LTI) Sync**,
-**Feature flags**, **GitHub Templates**, **Discussion Topics**, **Due Date
-Extensions**, **Audit Log**, **Emailer**, and **Workflow Runs** — are
-instructor-only.
+A grader's menu is a subset of an instructor's. Which entries a grader sees depends on their role's capabilities. By default, graders see **Discord**, **Lab Sections**, **Flashcard Decks**, **Discussion Engagement**, **Grading Conflicts**, and **Due Date Extensions**. The other entries — **Enrollments**, **LMS (LTI) Sync**, **Feature flags**, **GitHub Templates**, **Discussion Topics**, **Audit Log**, **Emailer**, and **Workflow Runs** — are instructor-only.
+
+**Due Date Extensions** is visible to graders who hold the `grant_extensions` capability (on by default for the default grader role). Graders who reach the page can add and delete extensions but cannot gift tokens or change the class-wide late token allocation, which remain instructor-only.
 
 On **Grading Conflicts**, a grader sees only their own conflicts and is told to
 contact an instructor about anyone else's. Instructors see the whole class.
@@ -102,6 +100,44 @@ See [Extensions](/staff/assignments/extensions) for the rest of the late token
 and extension settings, including gifted tokens, and
 [Late Tokens and Extensions](/students/assignments/late-tokens-and-extensions)
 for how students spend them.
+
+## Staff & Roles
+
+**Course Settings → Staff & Roles** is where instructors create and manage custom staff roles. Each role is a named bundle of capabilities that decides which pages and actions a grader can use.
+
+### Capabilities
+
+A capability is one action or area, such as `grade_submissions` or `help_students`. The default grader role starts with a set of capabilities that matches what graders could do before custom roles existed. Instructors can turn individual capabilities on or off per role.
+
+Each capability has an info button that explains what it allows. The main capability areas are:
+
+- **Manage Assignments** — creating and editing assignments, configuring rubrics, managing groups, grading submissions, releasing grades, handling regrade requests, managing due date exceptions, managing repository status, and accessing test insights.
+- **Gradebook** — viewing the staff gradebook, creating and arranging columns, importing and releasing grades, and overriding scores.
+- **Office Hours** — helping students in the queue (`help_students`) and managing office hours configuration such as templates (`manage_office_hours`).
+- **Discussion** — moderating discussion posts.
+- **Course Settings** — sending announcements, managing surveys, running polls, managing enrollments, and managing flashcard decks.
+
+### Creating a role
+
+Click **Create a role** on the **Create / Edit Role** tab. The dialog asks for:
+
+- A **Role name** — for example, "Head TA".
+- **Capabilities** — starting from the default grader role's capabilities. Toggle individual capabilities on or off.
+- **Staff members** (optional) — select graders to move onto the new role immediately. Capabilities are saved before anyone is moved, so no grader receives a capability that was turned off.
+
+After creation, the page opens the new role's capabilities view so you can review it.
+
+### Assigning graders to roles
+
+The **Staff & Roles** tab lists every grader with their current role. Use the **Filter by role** dropdown and the **Search by name** box to find specific graders, then change their role with the dropdown in their row. Changes take effect the next time that grader loads a page.
+
+### Roles & Capabilities
+
+The **Roles & Capabilities** tab shows the capabilities for a selected role, with a count of staff members on it and a link to see them in the Staff & Roles tab. Use it to audit what a role can do before assigning graders to it.
+
+<Note>
+Only instructors can manage staff roles. Graders see a message directing them to contact their instructor if their access needs to change.
+</Note>
 
 ## Grading conflicts
 

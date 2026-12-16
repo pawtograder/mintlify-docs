@@ -219,6 +219,15 @@ Two ways the checkbox is decided for you:
   repository, so it must have the same autograder setting as its source.
   The form warns inline, and saving is rejected if they disagree.
 
+#### Toggling the autograder on Forgejo assignments
+
+On Forgejo-hosted assignments, toggling the autograder updates `grade.yml` in the handout repository for **newly created** student repositories. Because Forgejo cannot yet sync handout changes into repositories that already exist, the toggle does not immediately affect existing student repositories:
+
+- **Turning the autograder off** — Existing repositories that already have `grade.yml` keep it. Pushes to those repositories still create submissions directly (Forgejo Actions runs will fail until `grade.yml` is removed from those repositories).
+- **Turning the autograder on** — Existing repositories created without `grade.yml` still lack it. Pushes to those repositories create submissions for manual grading instead of running the autograder.
+
+After toggling, a warning toast tells you how many existing student repositories still have the previous setup. Only repositories created after the toggle pick up the new configuration automatically.
+
 ### Branch protection
 
 Applies to the default branch of every student or group repository for the
