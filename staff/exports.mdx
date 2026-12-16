@@ -171,7 +171,7 @@ The button above the **Students** table writes `students_export_<date>.csv` with
 ## Assignment grades
 
 **Manage Assignments → an assignment → Export Grades.** Instructor only. The
-popover offers **CSV** and **JSON** of the same data, with five include
+popover offers **CSV** and **JSON** of the same data, with up to six include
 checkboxes:
 
 - **Include Score Breakdown** — adds the autograder score and the score tweak
@@ -179,10 +179,28 @@ checkboxes:
 - **Include Autograder Test Results** — adds one column per test, or nested test objects in JSON
 - **Include Repo Metadata** — GitHub username, commit link, and SHA
 - **Include Submission Metadata** — submission ID, submission date, grader, and checker
+- **Include Code Walk Status** — adds code-walk review columns for each active submission (only shown when the assignment has a code-walk rubric; on by default)
 
 With everything unchecked you get `student_name`, `canvas_user_id`,
 `student_email`, `group_name`, and `total_score` (the graded total with the tweak
 already applied). One row per student's active submission.
+
+### Code-walk status columns
+
+When **Include Code Walk Status** is checked and the assignment has a code-walk rubric, each student row gets these columns (prefixed `code_walk_` for a single rubric, or `code_walk (<name> #<id>)_` when there are multiple):
+
+| Column | Values / notes |
+|---|---|
+| `_status` | `no_submission`, `no_code_walk_review`, `not_started`, `in_progress`, `completed_not_released`, `released`, `released_not_completed` |
+| `_score` | Total score plus tweak for the code-walk review, or blank if no review exists |
+| `_released` | `true` / `false`, or blank if no review exists |
+| `_completed_by` | Name of the grader who completed the review, or blank |
+| `_completed_at` | ISO timestamp of completion, or blank |
+| `_comment_authors` | Semicolon-separated names of graders who applied rubric comments; identifies who is working on an in-progress review |
+
+`in_progress` means at least one rubric comment has been applied but the review is not yet completed. `not_started` means the review row exists but has no rubric comments yet. Only rubric comments count — annotation-only comments do not move a review out of `not_started`.
+
+In JSON exports, code-walk data appears as a `code_walks` array on each student record, with one object per rubric containing `rubric_name` and the same fields listed above.
 
 <Warning>
 The `group_name` column comes through empty in both the CSV and the JSON. Use the
