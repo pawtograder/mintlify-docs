@@ -153,6 +153,15 @@ Delete the `push:` block if you would rather students submit deliberately. Pawto
 
 Assignments configured without an autograder have no `grade.yml` at all. There, every push to the default branch is collected as a submission for hand grading, and neither trigger applies. Pushes to other branches are recorded in the commit history but are not submissions. See [Configuration → Autograder](/staff/assignments/configuration#autograder).
 
+<Note>
+**Toggling the autograder mid-assignment on Forgejo.** Because Forgejo cannot yet sync handout changes into existing student repositories, toggling the autograder on or off only affects repositories created after the toggle. Repositories created before the toggle keep their previous setup:
+
+- **Turning the autograder on**: Newly created repositories receive `grade.yml`. Existing repositories that were created without it continue to create push-direct submissions for manual grading.
+- **Turning the autograder off**: Newly created repositories have no `grade.yml`. Existing repositories that already have `grade.yml` keep it; their pushes still create submissions directly, though Forgejo Actions runs will fail until `grade.yml` is removed.
+
+A warning toast appears after toggling to tell you how many existing repositories are unaffected.
+</Note>
+
 ### Students Must Not Edit `grade.yml`
 
 Pawtograder records a hash of the handout's `grade.yml`. When a submission arrives, it hashes the copy in the student's repository and compares the two. On a mismatch the submission is **rejected**, and the student is told:
@@ -925,6 +934,8 @@ group you can:
 
 The regrade flow accepts the same grader-version options as the
 single-submission rerun, including Auto-promote.
+
+After a bulk rerun, the result toast tells you how many submissions were queued, and warns you if any were skipped. Submissions without a grading check run — such as push-direct Forgejo submissions, manual submissions, or upload submissions — cannot be regraded via workflow dispatch and are counted separately in the skipped total.
 
 ## Running the Grader Locally
 
