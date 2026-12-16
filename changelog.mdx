@@ -6,6 +6,26 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 16, 2026
+
+#### Autograding
+- **Bulk rerun now reports skipped submissions** — When regrading multiple submissions at once, the result toast now accurately reports how many were queued and why any were skipped (no check run, no repository, or already pending). Push-direct and manual submissions that cannot be regraded via workflow dispatch are counted and explained rather than silently ignored ([#1502](https://github.com/pawtograder/platform/pull/1502))
+- **Forgejo autograder toggle behavior clarified** — Toggling the autograder on or off updates `grade.yml` in the handout repository for newly created student repositories. Because Forgejo cannot yet sync handout changes into existing repositories, a warning toast now accurately describes which existing repositories are affected and what behavior to expect from them ([#1502](https://github.com/pawtograder/platform/pull/1502))
+
+#### Gradebook
+- **Staff-only calculated column release no longer leaks scores** — Releasing a staff-only calculated column now atomically scrubs any stale staff-computed values from student rows before making the column visible, preventing a brief window where students could see scores computed from unreleased inputs ([#1500](https://github.com/pawtograder/platform/pull/1500))
+- **Score override of 0 now visible** — A `0` score override (such as one written by "Convert Missing to 0") now correctly shows the red `*` override indicator and tooltip in the gradebook cell ([#1500](https://github.com/pawtograder/platform/pull/1500))
+
+### December 15, 2026
+
+#### Submissions
+- **New submission switcher** — The submission page header is redesigned around a **Submission #N ▾** switcher that lists all submissions with status chips (Active, Graded X/Y, Not graded yet, Feedback, Not for grading) and autograder scores. Students can change their active submission directly from the switcher before the due date. A **New** badge appears when a new submission arrives while you are viewing an older one ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Feedback discoverability after resubmitting** — When a student resubmits after grading, the submission page now shows a notice pointing to the submission with released feedback. The gradebook card also shows a **Feedback available** badge and a **View feedback on earlier submission #N** link with a tooltip showing that submission's score ([#1483](https://github.com/pawtograder/platform/pull/1483))
+- **Released hand grades shown immediately** — Hand-grading totals now appear in submission lists as soon as the review is released, even if the grader has not yet marked it complete ([#1497](https://github.com/pawtograder/platform/pull/1497))
+- **Reopened reviews unrelease on reactivation** — When a student's active submission changes (for example, after a rejected push is cleaned up), the grading review on the newly active submission is automatically unreleased so students do not see a stale total while regrading is in progress ([#1497](https://github.com/pawtograder/platform/pull/1497))
+
 ## August 2026
 
 ### August 19, 2026
