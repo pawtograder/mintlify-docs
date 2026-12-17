@@ -6,6 +6,82 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 17, 2026
+
+#### Errors and monitoring
+- **Sentry noise suppressed for expected permission errors** — The 42501 (insufficient privilege) Postgres error is no longer forwarded to Sentry when it is expected, reducing noise in the error dashboard. The staging environment now reports to its own Sentry environment ([#1510](https://github.com/pawtograder/platform/pull/1510))
+
+#### Regrade requests
+- **Deleted-check regrades surfaced** — Regrade requests that reference a rubric check that was subsequently deleted are now shown to staff rather than silently disappearing, so they can be resolved ([#1510](https://github.com/pawtograder/platform/pull/1510))
+
+#### Accessibility
+- **Student UUID aria-label fixed** — The aria-label on student identity elements no longer exposes an internal UUID; it now uses the student's display name ([#1510](https://github.com/pawtograder/platform/pull/1510))
+
+#### Office hours
+- **Unified queue position** — Students see a consistent queue position across all views; the position no longer differs between the queue card and the request detail page ([#1511](https://github.com/pawtograder/platform/pull/1511))
+- **Course-wide alerts mounted on all queue pages** — Alerts configured at the course level now appear on every office-hours page, not only the main queue list ([#1511](https://github.com/pawtograder/platform/pull/1511))
+- **Softer check-in race condition** — A race between a student checking in and a TA claiming the request no longer produces an error; the later action is gracefully handled ([#1511](https://github.com/pawtograder/platform/pull/1511))
+- **Staffed queues aggregated** — The working view now aggregates requests across all queues a TA is staffing, rather than showing only the most recently joined queue ([#1511](https://github.com/pawtograder/platform/pull/1511))
+
+### December 16, 2026
+
+#### Discussion
+- **Edited-at timestamp timezone fixed** — The "edited at" time on discussion posts was shifted by the server timezone offset; it now displays in the correct local time ([#1509](https://github.com/pawtograder/platform/pull/1509))
+
+#### Workspaces (Forgejo / Coder)
+- **Stale Forgejo copy corrected** — The Forgejo integration no longer uses a stale cached copy of repository data after a push; it fetches fresh data ([#1509](https://github.com/pawtograder/platform/pull/1509))
+- **Coder sign-in card fixed** — The Coder workspace sign-in card now renders correctly and no longer shows a blank panel ([#1509](https://github.com/pawtograder/platform/pull/1509))
+- **Git commit author name** — Commits made through the Pawtograder workspace now use the student's display name as the git author name rather than their internal ID ([#1509](https://github.com/pawtograder/platform/pull/1509))
+- **Dropped-student Forgejo tokens revoked immediately** — When a student is dropped from a course, their Forgejo access tokens are revoked right away rather than waiting for the next scheduled sync ([#1501](https://github.com/pawtograder/platform/pull/1501))
+- **GitHub prerequisite and clone UX improved** — The GitHub prerequisite check and repository clone flow now give clearer feedback and recover more gracefully from transient errors ([#1501](https://github.com/pawtograder/platform/pull/1501))
+
+#### Exams
+- **Review batches rejected in exam processing** — The `enqueue_exam_process_batch` function now rejects review-mode batches that should not be processed as new scans, preventing double-processing ([#1503](https://github.com/pawtograder/platform/pull/1503))
+- **Stale scan UI refreshed** — The exam scans list now refreshes automatically when a batch finishes processing, so staff no longer need to reload the page to see updated scan status ([#1503](https://github.com/pawtograder/platform/pull/1503))
+
+#### Security and surveys
+- **Help request students RLS locked down** — Row-level security on `help_request_students` now prevents students from reading other students' help request associations ([#1504](https://github.com/pawtograder/platform/pull/1504))
+- **Live poll responses RLS locked down** — Row-level security on `live_poll_responses` now prevents students from reading other students' poll responses ([#1504](https://github.com/pawtograder/platform/pull/1504))
+- **Published survey cannot be downgraded to draft** — Once a survey is published, attempting to save it back to draft status is now rejected, preventing accidental loss of response data ([#1504](https://github.com/pawtograder/platform/pull/1504))
+
+#### Autograding
+- **Mid-assignment autograder toggle handled** — Enabling or disabling the autograder on an assignment that already has submissions no longer leaves those submissions in an inconsistent state ([#1502](https://github.com/pawtograder/platform/pull/1502))
+- **Bulk rerun skipped counts fixed** — The bulk rerun dialog now correctly counts and displays submissions that were skipped rather than showing zero ([#1502](https://github.com/pawtograder/platform/pull/1502))
+
+#### Gradebook
+- **Unreleased score leak prevented** — A staff-only gradebook column that has not been released can no longer be read by students through a secondary query path ([#1500](https://github.com/pawtograder/platform/pull/1500))
+- **Zero overrides shown** — A manual override of exactly `0` is now displayed in the gradebook cell rather than being treated as absent ([#1500](https://github.com/pawtograder/platform/pull/1500))
+
+#### Accessibility
+- **NVDA no longer auto-submits surveys it reads** — Screen reader focus traversal no longer triggers survey submission; the submit action now requires an explicit activation ([#917](https://github.com/pawtograder/platform/pull/917))
+- **Cross-tab sign-out** — Signing out in one browser tab now signs out all other open Pawtograder tabs ([#917](https://github.com/pawtograder/platform/pull/917))
+
+### December 15, 2026
+
+#### Grading
+- **Released hand grades shown to students** — Students can now see hand-grading feedback that has been released, even when the submission was re-activated after the initial release ([#1497](https://github.com/pawtograder/platform/pull/1497))
+- **Reopened reviews unreleased on reactivation** — When a submission is reactivated (e.g. after an extension), any previously released reviews are automatically unreleased so the grader can update them before re-releasing ([#1497](https://github.com/pawtograder/platform/pull/1497))
+
+#### Submissions
+- **Redesigned submission page header with submission switcher** — The submission page header has been redesigned around a submission switcher, making it easier to navigate between a student's submissions without returning to the assignment list ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Students directed to feedback after resubmitting** — After a student resubmits, the UI now guides them to their previous feedback rather than leaving them on the new (ungraded) submission ([#1483](https://github.com/pawtograder/platform/pull/1483))
+
+### December 14, 2026
+
+#### Gradebook
+- **Per-student grading totals fixed** — Per-student totals in the gradebook now correctly reflect each student's individual scores rather than using an assignment-wide aggregate ([#1451](https://github.com/pawtograder/platform/pull/1451))
+- **Score recompute gaps closed** — Several edge cases where a score change did not trigger a gradebook recalculation have been fixed ([#1451](https://github.com/pawtograder/platform/pull/1451))
+- **Class sections exported on first CSV download** — The gradebook CSV export now includes the class section column on the very first download, rather than requiring a second download ([#1468](https://github.com/pawtograder/platform/pull/1468))
+- **Column header tooltips shown above other headers** — Gradebook column header tooltips no longer appear behind adjacent column headers ([#1485](https://github.com/pawtograder/platform/pull/1485))
+
+#### GitHub
+- **No re-invite or alert for self-removed members** — Students and staff who leave the GitHub organization themselves are no longer re-invited or flagged as a problem; only involuntary removals trigger the re-invite flow ([#1466](https://github.com/pawtograder/platform/pull/1466))
+
+#### Exports
+- **Code-walk status included in assignment grade export** — The assignment grades CSV and JSON export now includes a column for each student's code-walk status ([#1461](https://github.com/pawtograder/platform/pull/1461))
+
 ## August 2026
 
 ### August 19, 2026
