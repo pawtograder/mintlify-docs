@@ -209,6 +209,15 @@ the default branch becomes a submission for you to grade by hand** — no
 for your reference solution and grading notes. Pushes to other branches
 are recorded in the commit history but are not submissions.
 
+<Note>
+**Toggling the autograder mid-assignment on Forgejo deployments.** Forgejo cannot yet sync handout changes into student repositories that already exist. Toggling the autograder on or off updates `grade.yml` in the handout for newly created repositories, but existing repositories keep whatever they had:
+
+- **Turning the autograder on:** Repositories created before the toggle still lack `grade.yml`. Pushes to them fall back to push-direct submissions for manual grading instead of running the autograder. A warning toast tells you how many existing repositories are unaffected.
+- **Turning the autograder off:** Repositories that already have `grade.yml` keep it. Pushes to them create submissions directly, though Forgejo Actions will still run and fail until `grade.yml` is removed.
+
+If a student's repository had `grade.yml` and it was later deleted, pushes record a workflow error rather than silently dropping the work.
+</Note>
+
 Two ways the checkbox is decided for you:
 
 - Pawtograder **forces it off** for pull-request submission mode
