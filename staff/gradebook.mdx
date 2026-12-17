@@ -38,6 +38,8 @@ When you release a staff-only column, Pawtograder does two things in a single tr
 
 <Warning>
 Releasing a staff-only column cannot be undone. Pawtograder asks you to confirm first. Because the release clears the staff-only flag, a calculated column loses its **Release Column** and **Unrelease Column** menu items afterwards: those items only appear for manually-entered columns and for staff-only columns.
+
+The release is performed in a single transaction that copies private scores to the students' public rows and clears the staff-only flag. This ensures that no unreleased scores are visible to students at any point during the release.
 </Warning>
 
 Release is blocked while any cell in the column is still recalculating. If you try, you get a "Column is recalculating" error and nothing changes; wait and retry.
