@@ -6,6 +6,58 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 17, 2026
+
+#### Office hours
+
+- **Consistent queue position and "Being helped" status** — The queue position shown on your request page, in the floating widget, and in the help drawer now all count only the requests still *waiting* (not the ones already being helped). When you reach position 1 a **Next in line** badge appears. Once a staff member picks up your request the position field reads **Being helped** instead of a number. A note below the position reminds you that private requests ahead of yours are not shown ([#1511](https://github.com/pawtograder/platform/pull/1511))
+- **Course-wide turn and check-in alerts on any page** — Turn alerts ("A TA picked up your request" and "You're next in line") and check-in prompts now fire even when you are browsing another course page, not only when you are on the request detail page. If you have the request open in another tab, the background tab suppresses duplicate notifications ([#1511](https://github.com/pawtograder/platform/pull/1511))
+- **Friendlier check-in race messages** — When two students on a group request answer the check-in at the same time, or when the check-in window expires before you answer, the dialog now dismisses itself and shows a calm informational message instead of a reportable error ([#1511](https://github.com/pawtograder/platform/pull/1511))
+- **Office hours status reflects all queues** — The **Get Help** button and the course home page status card now show "Staff ready now!" or "Queue is short" based on staff presence across *all* available active queues, not just the first one ([#1511](https://github.com/pawtograder/platform/pull/1511))
+
+#### Submissions
+
+- **Submission switcher** — The submission page header now centers on a **Submission #N** button that opens a list of every submission with its status and autograder score. From the list you can navigate to any submission and, before the due date, change which one is active. Status chips beside the switcher show whether the submission is active, graded, not yet graded, or not for grading. When your instructor releases feedback, the page opens directly on the **Grade** tab. A chip in the header row points you to feedback on other submissions ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Feedback found after resubmitting** — When you resubmit and your earlier submission has released feedback, a chip in the header row links directly to it so you do not have to hunt for it ([#1483](https://github.com/pawtograder/platform/pull/1483))
+
+#### Gradebook
+
+- **Staff-only column scores not leaked before release** — Releasing a staff-only gradebook column now copies scores to students in a single transaction, so students never see a partial or premature result ([#1500](https://github.com/pawtograder/platform/pull/1500))
+- **Zero overrides displayed correctly** — A manual override of `0` on a calculated or imported column is now shown as an override rather than being treated as "no override" ([#1500](https://github.com/pawtograder/platform/pull/1500))
+
+#### Exports
+
+- **Code-walk status in assignment grade export** — The assignment grades CSV and JSON now include a `code_walk_status` column when **Include Score Breakdown** is checked ([#1461](https://github.com/pawtograder/platform/pull/1461))
+- **Class sections on first CSV download** — The gradebook CSV now includes the **Course Section** column on the very first download, not only after a page refresh ([#1465](https://github.com/pawtograder/platform/pull/1465))
+
+#### Bug fixes
+
+- **Discussion post edit timestamps** — Edited discussion posts now show the correct edited-at time in the course's configured time zone ([#1509](https://github.com/pawtograder/platform/pull/1509))
+- **Gradebook column header tooltips** — Column header tooltips in the gradebook now appear above the other headers instead of being clipped behind them ([#1485](https://github.com/pawtograder/platform/pull/1485))
+- **Autograder toggle mid-assignment** — Toggling the autograder on or off after students have already submitted no longer leaves submissions in an inconsistent state ([#1502](https://github.com/pawtograder/platform/pull/1502))
+- **Bulk rerun skipped counts** — The bulk rerun dialog now correctly counts submissions that were skipped rather than reporting them as re-graded ([#1502](https://github.com/pawtograder/platform/pull/1502))
+- **Cross-tab sign-out** — Signing out in one browser tab now signs you out in all open tabs for the same course ([#911](https://github.com/pawtograder/platform/pull/911))
+- **Screen reader survey fix** — Screen readers using NVDA no longer inadvertently submit survey answers while reading through the page ([#913](https://github.com/pawtograder/platform/pull/913))
+
+### December 15, 2026
+
+#### Grading
+
+- **Released hand grades visible to students** — Students can now see hand-graded scores that have been released, even when the submission is not the active one ([#1494](https://github.com/pawtograder/platform/pull/1494))
+- **Reopened reviews unrelease on reactivation** — When a student's submission is reactivated after grading, any previously released reviews are automatically unreleased so students do not see stale feedback ([#1494](https://github.com/pawtograder/platform/pull/1494))
+
+### December 14, 2026
+
+#### Grading
+
+- **Per-student grading totals fixed** — Per-student grading totals on group assignments are now computed correctly and no longer drift when scores are recomputed ([#1451](https://github.com/pawtograder/platform/pull/1451))
+
+#### GitHub
+
+- **No re-invite for voluntary departures** — Students who leave the GitHub organization themselves are no longer re-invited or shown an alert ([#1466](https://github.com/pawtograder/platform/pull/1466))
+
 ## August 2026
 
 ### August 19, 2026
