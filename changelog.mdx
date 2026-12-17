@@ -6,6 +6,55 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 17, 2026
+
+#### Exams
+- **Concurrent scan processing is now safe** — The exam scan processing page now prevents a stale browser tab from re-spending OCR/matching calls or overwriting unconfirmed student matches on a batch that is already in review. The page also refreshes automatically when another staff member acts on a batch, so the Process and Retry buttons clear immediately instead of staying stale ([#1503](https://github.com/pawtograder/platform/pull/1503))
+
+### December 16, 2026
+
+#### Submissions
+- **Submission switcher replaces the history popover** — The submission page header now shows a **Submission #N ▾** switcher that lists every submission with status chips (Active, Graded, Not graded yet, Not released, Feedback, Not for grading) and autograder scores. Students can change their active submission from the switcher until the due date. Staff see a **Commit History** dialog for repo-backed submissions. The page also opens on the **Grade** tab when the grading review is released, and on **Files** when the only feedback is comments on a non-grading review ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Released hand grades shown in submission lists** — Submission lists now show a released hand-grading total even when the review has not been marked complete. Previously, a released-but-incomplete review showed "Pending" or the autograder score instead ([#1497](https://github.com/pawtograder/platform/pull/1497))
+- **Reactivating a submission unreleases its reopened review** — When a submission is reactivated (by staff or by a force-push revert), the grading review that moves onto it is now unreleased so students do not see a total that is being regraded. The unrelease applies only when the replacement is actually active at commit; an inferred fallback keeps its release state ([#1497](https://github.com/pawtograder/platform/pull/1497))
+- **Feedback on other submissions pointed out from the active submission** — When a student views their active submission and feedback has been released on a different submission, a chip in the header row links directly to it ([#1486](https://github.com/pawtograder/platform/pull/1486))
+
+#### Gradebook
+- **Staff-only calculated columns no longer leak scores on release** — Releasing a staff-only (instructor-only) calculated gradebook column no longer briefly exposes the staff-computed score to students via Realtime. The release now scrubs any stale calculated values from student rows and carries over only explicit overrides and flags before making the column visible ([#1500](https://github.com/pawtograder/platform/pull/1500))
+- **Zero score overrides now visible** — A `0` score override (such as one written by "Convert Missing to 0") is now shown correctly in the gradebook cell with the red `*` indicator and override tooltip. Previously, a zero was treated as absent and the override was invisible ([#1500](https://github.com/pawtograder/platform/pull/1500))
+- **Class sections included in first gradebook CSV download** — The gradebook CSV now includes the student's class section on the first download, not only after a second attempt ([#1468](https://github.com/pawtograder/platform/pull/1468))
+
+#### Autograding (Forgejo)
+- **Mid-assignment autograder toggle handled correctly** — Toggling the autograder on or off for a Forgejo assignment now handles repositories created before the toggle. Repositories provisioned without `grade.yml` fall back to push-direct submissions; repositories where `grade.yml` was later deleted record a workflow error instead of silently dropping the push. The toggle warning message now accurately describes what happens to existing repositories ([#1502](https://github.com/pawtograder/platform/pull/1502))
+- **Bulk Rerun Autograder reports skipped submissions** — Bulk rerun now shows a warning when submissions are skipped (for example, push-direct or manual submissions that have no grading check run and cannot be regraded via workflow dispatch), instead of always showing a green "Regrading started" toast ([#1502](https://github.com/pawtograder/platform/pull/1502))
+
+#### Cloud workspaces
+- **Dropped students' Forgejo tokens revoked immediately** — When a student is dropped from a course, their Forgejo workspace tokens are now revoked immediately rather than waiting up to 10 minutes for the hourly reconciler. Pushes from dropped students are also rejected before creating a submission ([#1501](https://github.com/pawtograder/platform/pull/1501))
+- **GitHub workspace prerequisites shown clearly** — Students who have not yet linked their GitHub account, or who have not accepted the course's GitHub organization invitation, now see an informational callout with a **Check again** button instead of a red build-failure error ([#1501](https://github.com/pawtograder/platform/pull/1501))
+- **Open workspace link on clone failure** — When a workspace clone fails but the Coder agent is still connected, an **Open workspace** link appears alongside **Retry** so students can open the terminal to move a conflicting directory aside before retrying ([#1501](https://github.com/pawtograder/platform/pull/1501))
+
+#### Security and privacy
+- **Office-hours ticket owners no longer visible to classmates** — A privacy leak that let any classmate query `help_request_students` to discover who owned private office-hours tickets has been fixed. Students now see only their own rows and rows for tickets they are a co-member of ([#1504](https://github.com/pawtograder/platform/pull/1504))
+- **Stopped polls no longer accept responses** — Submitting a response to a stopped poll is now refused. No-login polls also no longer allow a forged `public_profile_id` ([#1504](https://github.com/pawtograder/platform/pull/1504))
+- **Published surveys cannot be downgraded to draft on save failure** — A failed save of a published survey no longer unpublishes it to draft. Save errors are now surfaced as a toast without changing the survey's status ([#1504](https://github.com/pawtograder/platform/pull/1504))
+
+### December 14, 2026
+
+#### Exports
+- **Code-walk status in assignment grade export** — The assignment grade export now includes a column for each code-walk review's status, so you can see at a glance which students have completed their code walk ([#1461](https://github.com/pawtograder/platform/pull/1461))
+
+#### Grading
+- **Per-student grading totals fixed** — Per-student grading totals on group assignments are now computed correctly, and score recomputation gaps that could leave a cell stale after a grade change have been closed ([#1451](https://github.com/pawtograder/platform/pull/1451))
+
+#### GitHub
+- **No re-invite for members who leave voluntarily** — Students and staff who leave the course's GitHub organization themselves are no longer re-invited or alerted, since the departure was intentional ([#1466](https://github.com/pawtograder/platform/pull/1466))
+- **GitHub grader repo created for Forgejo assignments** — The GitHub grader repository is now created correctly when setting up a Forgejo-backed assignment ([#1488](https://github.com/pawtograder/platform/pull/1488))
+
+#### Cloud workspaces
+- **Coder API token expiry alerts and automatic rotation** — The platform now alerts when a Coder API token is about to expire and rotates it automatically, preventing workspace outages from expired tokens ([#1489](https://github.com/pawtograder/platform/pull/1489))
+
 ## August 2026
 
 ### August 19, 2026
