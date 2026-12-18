@@ -6,6 +6,51 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 17–18, 2026
+
+#### Command line
+- **Gradebook operations in the CLI** — `pawtograder gradebook` exposes the full gradebook over the CLI: inspect settings and column counts (`gradebook info`), stream-export grades to CSV/JSON/NDJSON (`gradebook export`), bulk-import scores from CSV/JSON/NDJSON (`gradebook import`), manage columns with CRUD, ordering, release, and expression validation (`gradebook columns`), manage column groups (`gradebook groups`), manage topics and standing rules for mastery grading (`gradebook topics`), query and update individual cells (`gradebook cells`), apply a declarative YAML/JSON schema with dry-run diffing (`gradebook schema`), and trigger or wait on background recalculations (`gradebook recalc`). All gradebook commands require the `manage_gradebook` capability; destructive actions require `--yes` or `--dry-run`. See [CLI](/staff/cli) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### Submissions
+- **Submission page header redesigned around a submission switcher** — The submission page header now includes a switcher that lets you jump directly to any of your submissions for the assignment. The switcher shows each submission's number, date, and autograder score ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Feedback easier to find after resubmitting** — When you resubmit after receiving feedback, the submission switcher in the header makes it straightforward to navigate back to the graded submission and review the comments your grader left ([#1483](https://github.com/pawtograder/platform/pull/1483))
+- **Released hand grades now shown to students** — Students can see hand-grading feedback that has been released, and reopened reviews are correctly unreleased when a submission is reactivated ([#1497](https://github.com/pawtograder/platform/pull/1497))
+
+#### Gradebook
+- **Unreleased scores no longer leak on staff-only column release** — When a staff-only calculated column is released, Pawtograder now scrubs any stale calculated values from student-visible rows before flipping the column to released, so students never see a score computed before the release. Manual overrides and flags are carried over correctly ([#1500](https://github.com/pawtograder/platform/pull/1500))
+- **Zero overrides now displayed** — A manual override of `0` is now shown as `0` in the gradebook cell editor rather than appearing blank ([#1500](https://github.com/pawtograder/platform/pull/1500))
+
+#### Regrade requests
+- **Deleted-check regrades now surfaced** — Regrade requests that were auto-resolved because their rubric check was deleted during re-grading now appear in the **My Regrade Requests** list and on the submission's **Grade** tab, so students can find and act on them ([#1510](https://github.com/pawtograder/platform/pull/1510))
+
+#### Office hours
+- **Queue position unified and course-wide alerts mounted** — Queue position is now computed consistently across all queue views. Course-wide alerts are now shown on the office hours page for all staff and students. The check-in race condition that could cause duplicate check-ins has been softened, and staffed queues are now aggregated correctly ([#1511](https://github.com/pawtograder/platform/pull/1511))
+
+#### Workspaces and repositories
+- **Dropped-student Forgejo tokens revoked immediately** — When a student is dropped from a course, their Forgejo access tokens are revoked right away rather than waiting for the next sync ([#1501](https://github.com/pawtograder/platform/pull/1501))
+- **GitHub prerequisite and clone UX improved** — The GitHub Access Troubleshooting page now shows a checklist of prerequisites so students can see exactly which step is blocking repository access before syncing ([#1501](https://github.com/pawtograder/platform/pull/1501))
+
+#### Autograder
+- **Mid-assignment autograder toggle handled correctly** — Toggling the autograder on or off in the middle of an assignment no longer causes incorrect behavior for in-flight submissions. Bulk rerun skipped counts are also reported accurately ([#1502](https://github.com/pawtograder/platform/pull/1502))
+
+#### Exams
+- **Review batches rejected in exam processing** — `enqueue_exam_process_batch` now correctly rejects review batches, and the scans UI refreshes stale scan data automatically ([#1503](https://github.com/pawtograder/platform/pull/1503))
+
+#### Security and access control
+- **Help request and live poll RLS tightened** — Row-level security on `help_request_students` and `live_poll_responses` is now locked down. Published surveys can no longer be downgraded to draft status ([#1504](https://github.com/pawtograder/platform/pull/1504))
+
+#### SSO
+- **Sign-out coordinated across Coder and Forgejo** — Signing out of Pawtograder now also signs you out of Coder and Forgejo in the same browser session ([#1505](https://github.com/pawtograder/platform/pull/1505))
+
+#### Bug fixes
+- **Discussion post edited timestamps use correct timezone** — Edited timestamps on discussion posts are now stored and displayed in the correct timezone ([#1509](https://github.com/pawtograder/platform/pull/1509))
+- **Git commit author name fixed** — Commits made through the Pawtograder workspace now use the correct author name ([#1509](https://github.com/pawtograder/platform/pull/1509))
+- **Cross-tab sign-out** — Signing out in one browser tab now signs you out in all open tabs ([#917](https://github.com/pawtograder/platform/pull/917))
+- **Grading totals and score recompute gaps fixed** — Per-student grading totals are now computed correctly, and gaps in score recomputation that could leave stale grades have been closed ([#1451](https://github.com/pawtograder/platform/pull/1451))
+- **GitHub org members who leave themselves are no longer re-invited** — Students who leave the GitHub organization on their own are no longer automatically re-invited or alerted ([#1466](https://github.com/pawtograder/platform/pull/1466))
+
 ## August 2026
 
 ### August 19, 2026
