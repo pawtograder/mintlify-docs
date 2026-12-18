@@ -34,7 +34,7 @@ For columns that are automatically calculated by Pawtograder (via an expression)
 
 When creating or editing a column, you can check **Staff-only column (hidden from students until you release it)**. These columns are hidden from students until you release them. While unreleased, students cannot see the column definition or their grades.
 
-When you release a staff-only column, Pawtograder does two things in a single transaction: it copies the current private scores into the students' public rows, and it clears the staff-only flag so the column behaves like a normal column from then on.
+When you release a staff-only column, Pawtograder clears the staff-only flag so the column behaves like a normal column from then on. For **manual** columns, it also copies the current private scores into the students' public rows in the same transaction. For **calculated** columns, it scrubs any stale staff-computed values from student rows (which may have been calculated from unreleased inputs) and carries over only explicit overrides and flags, then triggers student-side recalculation so students see scores computed from the inputs that are now visible to them.
 
 <Warning>
 Releasing a staff-only column cannot be undone. Pawtograder asks you to confirm first. Because the release clears the staff-only flag, a calculated column loses its **Release Column** and **Unrelease Column** menu items afterwards: those items only appear for manually-entered columns and for staff-only columns.
@@ -91,6 +91,8 @@ The cell editor also carries three per-grade flags:
 - **Missing**: the grade has not been entered (see below)
 
 For a calculated or imported column, the editor switches to override mode. It shows the current calculated value, an override field, and a **Note** field where you can record why you overrode it. Overrides persist through recalculation and re-import. For calculated columns, both other staff **and the student** see that the score was overridden from the calculated value; for imported columns, staff see the override but students do not. A **Reset** button next to **Override** clears the override and restores the calculated value.
+
+A red `*` indicator appears on any cell that has an override, including an override of `0` (such as one written by **Convert Missing to 0**). Hovering the cell shows a tooltip with the original score and the override value.
 
 ### Missing Grades
 

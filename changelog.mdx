@@ -6,6 +6,32 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 17–18, 2026
+
+#### Command line
+- **Gradebook management via CLI** — The `pawtograder gradebook` command group is now available, covering the full gradebook lifecycle for large courses. You can inspect settings and feature flags (`gradebook info`, `gradebook features`), manage columns (`gradebook columns list|get|create|update|delete|release|unrelease|reorder|move|auto-layout|convert-missing|validate-expression`), organize them into groups and topics (`gradebook groups`, `gradebook topics`), read and write individual cells (`gradebook cells list|set`), stream-export grades to CSV, JSON, or NDJSON (`gradebook export`), bulk-import scores from a file (`gradebook import`), apply a declarative YAML/JSON schema (`gradebook schema export|apply`), and monitor or trigger background recalculation (`gradebook recalc status|trigger|wait`). Destructive actions require `--yes` or `--dry-run`. Requires the `manage_gradebook` capability; `gradebook features` additionally requires an instructor role. See [CLI](/staff/cli) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### Submissions
+- **Redesigned submission page header** — The submission page header is now built around a **Submission #N ▾** switcher that lists every submission with status chips (Active, Graded, Not graded yet, Not released, Feedback, Not for grading) and autograder scores. Clicking a row navigates to that submission or, before the due date, lets you make it active. The old Submission History popover is replaced by this switcher for all users; staff on repo-backed assignments keep a separate **Commit History** dialog. The header also shows a one-line notice strip for previous or not-for-grading submissions, and chip-style notices for feedback on other submissions. The grading toolbar, due date, and review controls move into the header row, reducing the number of rows before content ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Feedback discovery after resubmitting** — When a student resubmits after grading, the gradebook card now shows a **Feedback available** badge on the active submission and a **View feedback on earlier submission #N** link to the graded one. A history icon with a tooltip shows the earlier submission's score. On the submission page, a **Graded submissions** banner lists every submission with released feedback, with scores and links, so a student who lands on an ungraded active submission can find their feedback in one click. The banner also appears on the graded submission, pointing back at the active one ([#1483](https://github.com/pawtograder/platform/pull/1483))
+
+#### Gradebook
+- **Score leak fix for staff-only calculated columns** — Releasing a staff-only calculated column no longer briefly exposes the staff-computed score (which may depend on unreleased inputs) to students. The release now scrubs any stale calculated values from student rows and carries over only explicit overrides and flags before making the column visible, so students see a clean slate until their own recalculation runs ([#1500](https://github.com/pawtograder/platform/pull/1500))
+- **Zero overrides now visible** — A score override of `0` (such as one written by **Convert Missing to 0**) now correctly shows the red `*` override indicator and tooltip in the gradebook grid. Previously, a zero was treated as absent and the indicator was hidden ([#1500](https://github.com/pawtograder/platform/pull/1500))
+
+#### Office hours
+- **Consistent queue position display** — The queue position shown on the request detail page and in the floating widget now counts only waiting (`open`) requests, matching the turn alert. An `in_progress` request shows **Being helped** instead of a position number, and position 1 shows a **Next in line** badge. A note explains that private requests ahead of you are not shown ([#1511](https://github.com/pawtograder/platform/pull/1511))
+- **Background alerts on any course page** — Turn alerts (you're next in line, a TA picked up your request) and check-in alerts (did your problem get fixed?) now fire as browser notifications even when you are on a different course page, not just on the request detail page. Alerts are deduplicated across browser tabs so you do not hear the same sound twice ([#1511](https://github.com/pawtograder/platform/pull/1511))
+- **Friendly check-in race messages** — When two students on a group request answer the check-in simultaneously, the second student now sees a calm info message ("A group member already answered this check-in") instead of a reportable error. An expired check-in window also shows a plain message rather than an error ([#1511](https://github.com/pawtograder/platform/pull/1511))
+- **Office hours open status reflects all queues** — The **Get Help** widget and the office hours status card now show office hours as open whenever any available active queue has staff on duty, not just the default (ordinal 0) queue ([#1511](https://github.com/pawtograder/platform/pull/1511))
+
+#### Bug fixes
+- **Sign-out coordinated across Coder and Forgejo** — Signing out of Pawtograder now also signs you out of Coder and Forgejo in the same browser session ([#1505](https://github.com/pawtograder/platform/pull/1505))
+- **Released hand grades visible to students** — Students can now see released hand grades on their submission page ([#1497](https://github.com/pawtograder/platform/pull/1497))
+- **Regrade requests surface deleted-check submissions** — Regrade requests on submissions whose rubric check was later deleted are now surfaced and can be resolved ([#1510](https://github.com/pawtograder/platform/pull/1510))
+
 ## August 2026
 
 ### August 19, 2026

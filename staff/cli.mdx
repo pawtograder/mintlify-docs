@@ -215,6 +215,103 @@ A bare date means the end of that day in the class's time zone, so `2026-09-22` 
 
 By default the pool is all class staff and non-submitters are skipped, matching the web bulk-assign page. `--grader <profile-id>`, repeated once per grader, narrows the pool; `--by-part` deals one assignment per rubric part instead of one per submission. To review the current state instead, use `reviews list --class <class> --assignment <assignment>`.
 
+## Manage the gradebook
+
+The `pawtograder gradebook` command group lets you inspect, edit, and automate the gradebook from the command line. All gradebook commands require the `manage_gradebook` capability; `gradebook features` additionally requires an instructor role.
+
+### Inspect and update settings
+
+```bash
+# Show gradebook settings, feature flags, column counts, and recalculation status
+pawtograder gradebook info -c cs3500-spring-2026
+
+# Enable or disable gradebook features
+pawtograder gradebook features -c cs3500-spring-2026 --enable gradebook-column-groups
+pawtograder gradebook features -c cs3500-spring-2026 --disable gradebook-topics
+
+# Update gradebook metadata
+pawtograder gradebook update -c cs3500-spring-2026 --name "CS 3500 Spring 2026"
+```
+
+### Manage columns
+
+```bash
+# List columns (with aggregate stats)
+pawtograder gradebook columns list -c cs3500-spring-2026 --stats
+
+# Create a manual column
+pawtograder gradebook columns create -c cs3500-spring-2026 \
+  --name "Midterm" --slug midterm --max-score 100
+
+# Create a calculated column
+pawtograder gradebook columns create -c cs3500-spring-2026 \
+  --name "HW Average" --slug hw-avg --max-score 100 \
+  --score-expression 'mean(gradebook_columns("hw-*"))'
+
+# Release or unrelease columns
+pawtograder gradebook columns release -c cs3500-spring-2026 midterm
+pawtograder gradebook columns unrelease -c cs3500-spring-2026 midterm --yes
+
+# Reorder columns
+pawtograder gradebook columns reorder -c cs3500-spring-2026 \
+  --order hw-01,hw-02,midterm,final
+
+# Auto-layout by slug and dependency order
+pawtograder gradebook columns auto-layout -c cs3500-spring-2026
+
+# Convert missing grades to 0
+pawtograder gradebook columns convert-missing -c cs3500-spring-2026 midterm --yes
+```
+
+Destructive actions (`delete`, `unrelease`, `convert-missing`, `release --release-instructor-only`) require `--yes` unless you pass `--dry-run`.
+
+### Export and import grades
+
+```bash
+# Stream-export to CSV (bounded memory, handles large classes)
+pawtograder gradebook export -c cs3500-spring-2026 --format csv -o grades.csv
+
+# Export with render expressions evaluated server-side
+pawtograder gradebook export -c cs3500-spring-2026 \
+  --format csv --render-expressions -o grades-rendered.csv
+
+# Bulk-import from CSV (dry run first)
+pawtograder gradebook import -c cs3500-spring-2026 -f midterm.csv --dry-run
+pawtograder gradebook import -c cs3500-spring-2026 -f midterm.csv --wait
+```
+
+`gradebook import` auto-detects the student identifier column (Email, SID, or student_id) and maps CSV headers to gradebook columns by slug or name. Pass `--map 'CSV Header=column-slug'` to resolve ambiguities, `--create-missing-columns` to create new columns for unmapped headers, and `--allow-unmatched` to skip students or columns that do not match.
+
+### Declarative schema sync
+
+Export the gradebook structure as YAML, version-control it, and apply it to another class:
+
+```bash
+# Export the current structure
+pawtograder gradebook schema export -c cs3500-fall-2026 -o gradebook.yml
+
+# Preview what would change in the target class
+pawtograder gradebook schema apply -c cs3500-spring-2027 -f gradebook.yml --dry-run
+
+# Apply (waits for recalculation to settle)
+pawtograder gradebook schema apply -c cs3500-spring-2027 -f gradebook.yml --wait
+```
+
+Destructive changes (column deletes, exposing staff-only columns) require `--yes`.
+
+### Monitor recalculation
+
+```bash
+# Check pending recalculation counts
+pawtograder gradebook recalc status -c cs3500-spring-2026
+
+# Trigger recalculation for all students and wait for it to settle
+pawtograder gradebook recalc trigger -c cs3500-spring-2026 --all --wait
+
+# Block until recalculation settles (or timeout)
+pawtograder gradebook recalc wait -c cs3500-spring-2026 --timeout 300
+```
+
 ## Export a term's data
 
 `assessment export` writes a directory of assessment data for a whole class: subjects, sections, assignments, rubrics, submissions, scores, tests, hints, engagement, and gradebook cells. It is how you get a term's data out for research or program review.
