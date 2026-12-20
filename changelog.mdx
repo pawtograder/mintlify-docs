@@ -6,6 +6,33 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 20, 2026
+
+#### Command line
+- **Gradebook management via the CLI** — The `pawtograder gradebook` command group exposes comprehensive gradebook operations for large courses (1,000+ students × 100–300+ columns): inspect settings and feature flags (`gradebook info`, `gradebook features`), manage columns (`gradebook columns list|get|create|update|delete|release|unrelease|reorder|move|auto-layout|convert-missing|validate-expression`), organize columns into groups and topics (`gradebook groups`, `gradebook topics`), read and write individual cells (`gradebook cells list|set`), stream-export grades to CSV, JSON, or NDJSON (`gradebook export`), apply a declarative YAML/JSON schema with dry-run diffing (`gradebook schema export|apply`), and control background recalculation (`gradebook recalc status|trigger|wait`). Destructive actions require `--yes` or `--dry-run`. Requires the `manage_gradebook` capability; `gradebook features` additionally requires an instructor role. See [CLI](/staff/cli) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### Assignments
+- **Consistent autograder status labels** — The student Assignments list now shows `#n (Pending)` instead of `#n (0/0)` for ungraded manual submissions and for free-response-only quiz shells. Genuine autograder zeros (`0/N`) and released manual zeros (`0/M`) are preserved. The submission sidebar and Results tab now say "Automated checks do not apply to this submission" for manual and no-autograder submissions and direct students to the Grade tab, instead of suggesting the autograder may not have finished. The instructor Assignment Dashboard and Submissions table exclude "Grade anyway" manual placeholders from autograder score statistics and display `N/A` for them ([#1518](https://github.com/pawtograder/platform/pull/1518))
+
+#### Office hours
+- **Group request roster and code references stay current in open tabs** — Adding or removing a student from a group help request now delivers the roster change to every co-member's already-open tab without a reload. Code references (`help_request_file_references`) added to a request are now broadcast to staff on the `help_queues:<class_id>:staff` channel, so a TA who already has the queue open sees new references immediately. Switching a public request to private now sends that update only to staff, never to student queue topics ([#1521](https://github.com/pawtograder/platform/pull/1521))
+
+### December 17, 2026
+
+#### Bug fixes
+- **Sign-out propagates to Coder and Forgejo** — Signing out of Pawtograder now also signs you out of any open Coder workspace and Forgejo session, and signing out in one browser tab signs you out of all tabs ([#1505](https://github.com/pawtograder/platform/pull/1505))
+- **Regrade requests on deleted checks** — Regrade requests for rubric checks that have since been deleted are now surfaced and can be resolved ([#1510](https://github.com/pawtograder/platform/pull/1510))
+- **Office hours queue position and alerts** — Queue position is now consistent across all views, course-wide alerts appear on the office hours page, and staffed queues are aggregated correctly ([#1511](https://github.com/pawtograder/platform/pull/1511))
+- **Gradebook score leak fix** — Unreleased scores are no longer visible to students when a column is released to staff only, and override counts of zero are now shown correctly ([#1500](https://github.com/pawtograder/platform/pull/1500))
+
+### December 15, 2026
+
+#### Assignments
+- **Submission page header redesign** — The submission page header now centers on a submission switcher, making it easier to navigate between submissions ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Released hand grades visible to students** — Students can now see released hand grades on their submissions. Reopened reviews are unreleased when a submission is reactivated ([#1497](https://github.com/pawtograder/platform/pull/1497))
+
 ## August 2026
 
 ### August 19, 2026
