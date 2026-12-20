@@ -215,6 +215,34 @@ A bare date means the end of that day in the class's time zone, so `2026-09-22` 
 
 By default the pool is all class staff and non-submitters are skipped, matching the web bulk-assign page. `--grader <profile-id>`, repeated once per grader, narrows the pool; `--by-part` deals one assignment per rubric part instead of one per submission. To review the current state instead, use `reviews list --class <class> --assignment <assignment>`.
 
+## Manage the gradebook from the terminal
+
+The `gradebook` command group lets you inspect, update, and export gradebook structure and scores without opening the browser. All gradebook commands require the `manage_gradebook` capability in the target class; `gradebook features` additionally requires an instructor role.
+
+```bash
+# Inspect the gradebook and its columns (with per-column statistics)
+pawtograder gradebook info --class cs3500-fall-2026
+pawtograder gradebook columns list --class cs3500-fall-2026 --stats
+
+# Stream-export grades to CSV (handles large classes with bounded memory)
+pawtograder gradebook export --class cs3500-fall-2026 --format csv -o grades.csv
+
+# Bulk-import scores from a CSV file (dry-run first)
+pawtograder gradebook import --class cs3500-fall-2026 --file midterm.csv --dry-run
+pawtograder gradebook import --class cs3500-fall-2026 --file midterm.csv --wait
+
+# Declarative schema sync: export the structure, apply it to another class
+pawtograder gradebook schema export --class cs3500-fall-2026 -o gradebook.yml
+pawtograder gradebook schema apply --class cs3500-spring-2027 --file gradebook.yml --dry-run
+pawtograder gradebook schema apply --class cs3500-spring-2027 --file gradebook.yml --wait
+```
+
+Destructive or irreversible actions — deleting columns, unreleasing columns, converting missing grades to 0, releasing instructor-only columns, deleting groups or topics, and bulk-updating all students — require `--yes` or `--confirm` unless `--dry-run` is passed.
+
+The `gradebook import` command accepts CSV, JSON arrays, and NDJSON. It auto-detects the student identifier column (Email, SID, or student_id), maps CSV headers to gradebook column slugs or names, and supports `--create-missing-columns` to create new manual columns for unmapped headers. Pass `--wait` to block until background recalculation settles.
+
+For the full command surface — `gradebook columns`, `gradebook groups`, `gradebook topics`, `gradebook cells`, `gradebook recalc`, and all their flags — see the [CLI reference](/developers/cli).
+
 ## Export a term's data
 
 `assessment export` writes a directory of assessment data for a whole class: subjects, sections, assignments, rubrics, submissions, scores, tests, hints, engagement, and gradebook cells. It is how you get a term's data out for research or program review.
