@@ -6,6 +6,30 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 20, 2026
+
+#### Command line
+- **Gradebook operations in the CLI** — `pawtograder gradebook` exposes the full gradebook structure for large courses: inspect columns, groups, and topics; stream-export grades as CSV, JSON, or NDJSON; bulk-import scores from a file with dry-run diffing; apply a declarative YAML/JSON schema across classes in one transaction; and trigger or wait on background recalculation. All commands require the `manage_gradebook` capability. See [CLI](/staff/cli) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### Exams
+- **Auto-extract jobs bound to their template pages** — Extraction jobs now record the exact set of template pages they were drawn from. Replacing a template immediately fails any in-flight extraction job for the old pages, and the editor rejects results from a previous template so stale coordinates can never be imported onto a new template. The `exam-extract-template` edge function has been removed; all extraction now runs through the async worker queue ([#1520](https://github.com/pawtograder/platform/pull/1520))
+
+#### Assignments
+- **Pending label instead of 0/0 on ungraded manual submissions** — The student Assignments list now shows `#n (Pending)` for submissions that have no released grade and no autograder result, instead of `0/0`. Genuine autograder scores (including `0/N`) and released manual grades are unaffected. The submission sidebar also correctly identifies manual and no-autograder submissions and directs students to the Grade tab rather than suggesting they wait for an autograder ([#1518](https://github.com/pawtograder/platform/pull/1518))
+- **Grade anyway placeholders excluded from autograder statistics** — The instructor Assignment Dashboard no longer counts empty "Grade anyway" manual placeholders as `0` in the Autograder Score statistics and histogram. Genuine zero scores on autograded assignments and objective quiz scores are preserved ([#1518](https://github.com/pawtograder/platform/pull/1518))
+
+#### Office hours
+- **Group roster and code references sync in already-open tabs** — Adding or removing a student from a group help request now delivers the roster change to all co-members' open tabs without a reload. Code references (`help_request_file_references`) created with a new request are now visible to staff in already-open tabs, and changes made while a tab was disconnected are reconciled on reconnect ([#1521](https://github.com/pawtograder/platform/pull/1521))
+
+#### Gradebook
+- **Releasing a staff-only calculated column no longer leaks unreleased scores** — Previously, releasing an `instructor_only` calculated column briefly copied the staff-computed score (which may depend on unreleased inputs) onto student rows until background recalculation caught up. The release now scrubs student rows before making the column visible and queues a clean recalculation from released inputs only ([#1500](https://github.com/pawtograder/platform/pull/1500))
+- **Zero score overrides now visible to staff** — A `0` score override (such as one written by "Convert Missing to 0") was previously invisible in the gradebook cell — the red `*` indicator and override tooltip did not appear. Both now show correctly for any non-null override value, including `0` ([#1500](https://github.com/pawtograder/platform/pull/1500))
+
+#### Security
+- **Coordinated sign-out across Coder and Forgejo** — Signing out of Pawtograder now chains through Coder (revoking the session server-side and clearing Coder's cookies) and Forgejo (executing a same-origin logout with Forgejo's CSRF token) before returning to `/sign-in`. On shared computers, any connected app that could not be reached automatically shows a manual sign-out notice on the sign-in page ([#1505](https://github.com/pawtograder/platform/pull/1505))
+
 ## August 2026
 
 ### August 19, 2026
