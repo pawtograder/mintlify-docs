@@ -6,6 +6,45 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 20, 2026
+
+#### Assignments
+- **"Pending" instead of "0/0" for ungraded submissions** — The student assignments list now shows `#n (Pending)` for submissions that have not been graded yet, instead of `0/0`. This applies to manual, upload, and PR-mode assignments, and to free-response-only quizzes. Genuine autograder scores of `0/N` are still shown as-is ([#1518](https://github.com/pawtograder/platform/pull/1518))
+- **Autograder stats exclude "Grade anyway" placeholders** — The Assignment Dashboard's Autograder score statistics and the submissions table no longer count empty "Grade anyway" placeholder submissions as `0`. Those rows now show `N/A` in the Autograder Score column, and the statistics tile shows `no data` when there are no real autograder results ([#1518](https://github.com/pawtograder/platform/pull/1518))
+- **Clearer guidance on manual-submission pages** — The Grading Summary and Automated Check Results sidebar on manual and no-autograder submissions now say "Automated checks do not apply to this submission" and link to the Grade tab, instead of suggesting the autograder may not have finished ([#1518](https://github.com/pawtograder/platform/pull/1518))
+
+#### Office hours
+- **Group roster stays in sync in already-open tabs** — When a student is added to a group help request, all members' open tabs now receive the updated roster without a page reload. Removed members are evicted from co-members' caches, and private request rosters are never disclosed to unrelated classmates ([#1521](https://github.com/pawtograder/platform/pull/1521))
+- **Code references sync in already-open tabs** — Code references attached to a help request now appear in staff tabs that were already open when the request was created, without requiring a reload ([#1521](https://github.com/pawtograder/platform/pull/1521))
+
+### December 17, 2026
+
+#### Command line
+- **Gradebook commands** — The CLI now has a `gradebook` command group for managing gradebook structure and scores from the terminal. New subcommands include `gradebook info`, `gradebook export` (streaming CSV/JSON/NDJSON), `gradebook import` (bulk CSV/JSON/NDJSON score import with dry-run diffing), `gradebook columns`, `gradebook groups`, `gradebook topics`, `gradebook cells`, `gradebook schema` (declarative YAML/JSON export and apply), and `gradebook recalc`. All gradebook commands require the `manage_gradebook` capability; `gradebook features` additionally requires an instructor role. Destructive actions require `--yes` or `--dry-run`. See [CLI](/staff/cli) and [CLI reference](/developers/cli) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### SSO sign-out
+- **Coordinated sign-out across Coder and Forgejo** — Signing out of Pawtograder now also signs you out of Coder (by revoking the session server-side and clearing Coder's cookies) and Forgejo (via a same-origin POST with Forgejo's CSRF token). On shared computers, the sign-in page shows a notice if either sign-out could not be completed automatically ([#1505](https://github.com/pawtograder/platform/pull/1505))
+
+#### Gradebook
+- **Unreleased scores no longer leak on staff-only release** — Releasing a staff-only calculated column now correctly scrubs any stale calculated values from student-visible rows before flipping the column to released, preventing students from seeing scores computed from unreleased inputs ([#1500](https://github.com/pawtograder/platform/pull/1500))
+- **Zero overrides shown correctly** — A manual override of `0` is now displayed in the gradebook cell editor instead of being hidden ([#1500](https://github.com/pawtograder/platform/pull/1500))
+
+#### Submissions
+- **Submission switcher in the page header** — The submission page header was redesigned around a submission switcher, making it easier to navigate between a student's submission attempts directly from the header ([#1486](https://github.com/pawtograder/platform/pull/1486))
+- **Released hand grades visible to students** — Students can now see released hand grades on their submission pages ([#1497](https://github.com/pawtograder/platform/pull/1497))
+
+#### Office hours
+- **Consistent queue position display** — Queue position is now shown consistently across all office hours views ([#1511](https://github.com/pawtograder/platform/pull/1511))
+- **Course-wide alerts on office hours pages** — Course-wide alerts now appear on office hours pages ([#1511](https://github.com/pawtograder/platform/pull/1511))
+- **Staffed queues aggregated correctly** — Multiple staffed queues are now aggregated correctly in the office hours overview ([#1511](https://github.com/pawtograder/platform/pull/1511))
+
+#### Bug fixes
+- **Regrade requests for deleted checks** — Regrade requests on rubric checks that have since been deleted from the rubric are now surfaced and can be resolved ([#1510](https://github.com/pawtograder/platform/pull/1510))
+- **Discussion edited timestamps** — The `edited_at` timestamp on discussion posts now reflects the correct timezone ([#1509](https://github.com/pawtograder/platform/pull/1509))
+- **Exams: stale scans UI refreshes** — The exam scans page now refreshes automatically when scan processing completes, and review batches are correctly rejected from the processing queue ([#1503](https://github.com/pawtograder/platform/pull/1503))
+
 ## August 2026
 
 ### August 19, 2026
