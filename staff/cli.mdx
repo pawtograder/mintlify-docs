@@ -260,6 +260,117 @@ Tokens from the default `opaque` mode can never be mapped back to students. The 
 
 If an export fails partway it leaves the partial directory behind and tells you the dump is incomplete. Delete it and start again rather than analyzing it. `submissions export`, which pulls submission metadata and source files rather than scores, takes the same `--identity` flags; both are documented in full in the [CLI reference](/developers/cli).
 
+## Manage the gradebook from the command line
+
+The `pawtograder gradebook` command group is designed for large gradebooks (1,000+ students × 100–300+ columns). All gradebook commands require the `manage_gradebook` capability; `gradebook features` additionally requires an instructor role.
+
+### Inspect and update gradebook settings
+
+```bash
+# Show gradebook settings, feature flags, column counts, and recalculation status
+pawtograder gradebook info -c cs3500-spring-2026
+
+# Update the gradebook name or expression prefix
+pawtograder gradebook update -c cs3500-spring-2026 --name "CS 3500 Spring 2026"
+
+# List or toggle gradebook feature flags (column groups, topics, what-if)
+pawtograder gradebook features -c cs3500-spring-2026
+pawtograder gradebook features -c cs3500-spring-2026 --enable gradebook-column-groups
+```
+
+### Manage columns
+
+```bash
+# List all columns (add --stats for per-column aggregate statistics)
+pawtograder gradebook columns list -c cs3500-spring-2026 --stats
+
+# Create a manual column
+pawtograder gradebook columns create -c cs3500-spring-2026 \
+  --name "Midterm" --slug midterm --max-score 100
+
+# Create a calculated column
+pawtograder gradebook columns create -c cs3500-spring-2026 \
+  --name "HW Average" --slug hw-avg \
+  --score-expression 'mean(gradebook_columns("hw-*"))'
+
+# Release or unrelease columns (supports globs)
+pawtograder gradebook columns release -c cs3500-spring-2026 hw-01 hw-02
+pawtograder gradebook columns unrelease -c cs3500-spring-2026 hw-01 --yes
+
+# Convert missing grades to 0
+pawtograder gradebook columns convert-missing -c cs3500-spring-2026 hw-01 --yes
+
+# Validate an expression before saving it
+pawtograder gradebook columns validate-expression -c cs3500-spring-2026 \
+  --score-expression 'mean(gradebook_columns("hw-*"))' --sample 5
+```
+
+Destructive column actions (`delete`, `unrelease`, `convert-missing`, `release --release-instructor-only`) require `--yes` unless you pass `--dry-run`.
+
+### Declarative schema sync
+
+Export the gradebook structure to YAML, edit it, and apply it to another class — or the same class after a term rollover.
+
+```bash
+# Export the current structure
+pawtograder gradebook schema export -c cs3500-spring-2026 -o gradebook.yml
+
+# Preview what would change in the target class
+pawtograder gradebook schema apply -c cs3500-spring-2027 -f gradebook.yml --dry-run
+
+# Apply and wait for recalculation to settle
+pawtograder gradebook schema apply -c cs3500-spring-2027 -f gradebook.yml --wait
+```
+
+Destructive schema plans (column deletions, group deletions, exposing instructor-only columns) require `--yes`.
+
+### Stream-export grades
+
+`gradebook export` streams grades with bounded memory, suitable for large classes.
+
+```bash
+# Export all grades as CSV (render expressions evaluated server-side)
+pawtograder gradebook export -c cs3500-spring-2026 \
+  --format csv --render-expressions -o grades.csv
+
+# Export a subset of columns as NDJSON
+pawtograder gradebook export -c cs3500-spring-2026 \
+  --format ndjson --columns 'hw-*' -o hw-grades.ndjson
+```
+
+### Bulk import grades
+
+`gradebook import` accepts CSV, JSON arrays, and NDJSON. It auto-detects the student identifier column (Email, SID, or student_id) and maps CSV headers to gradebook column slugs or names.
+
+```bash
+# Preview what would change
+pawtograder gradebook import -c cs3500-spring-2026 -f midterm.csv --dry-run
+
+# Import and wait for recalculation
+pawtograder gradebook import -c cs3500-spring-2026 -f midterm.csv --wait
+
+# Map a CSV header to a specific column slug
+pawtograder gradebook import -c cs3500-spring-2026 -f grades.csv \
+  --map "Midterm Score=midterm"
+
+# Create new columns for unmapped CSV headers
+pawtograder gradebook import -c cs3500-spring-2026 -f grades.csv \
+  --create-missing-columns --default-max-score 100
+```
+
+### Manage recalculation
+
+```bash
+# Check pending recalculation counts
+pawtograder gradebook recalc status -c cs3500-spring-2026
+
+# Trigger recalculation for all students and wait for it to settle
+pawtograder gradebook recalc trigger -c cs3500-spring-2026 --all --wait
+
+# Block until recalculation settles (useful in scripts)
+pawtograder gradebook recalc wait -c cs3500-spring-2026 --timeout 300
+```
+
 ## When something fails
 
 The CLI exits `0` on success and `1` on any failure, and prints the reason. A few cases come up often:
