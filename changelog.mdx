@@ -6,6 +6,52 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 21, 2026
+
+#### CBTF Proctoring
+- **PrairieTest check-in desk** — A new two-window proctoring workflow integrates Pawtograder with PrairieTest and the Khoury Admin ID card system. Proctors tap a student's Husky Card to retrieve their official photo and verify their PrairieTest reservation, then confirm check-in with one click. The desk shows assigned seats, paper-exam alerts, accommodation badges, and wrong-room warnings. Multiple desks at the same center stay in sync in real time. Every check-in, undo, and rejected attempt is written to an append-only audit log. Student photos and raw card serials are never stored. Platform admins manage testing centers and staff from **Admin → Testing Centers**; proctors reach the desk from the **CBTF Proctoring** card on their course list. See [CBTF Proctoring](/staff/cbtf-proctoring) ([#1522](https://github.com/pawtograder/platform/pull/1522))
+
+#### Accessibility
+- **Student page accessibility fixes** — Fixed ARIA references, duplicate labels, landmark and title issues, select chip labelling, and AA color contrast across student-facing pages ([#1517](https://github.com/pawtograder/platform/pull/1517))
+
+### December 20, 2026
+
+#### Assignments
+- **Pending label instead of 0/0 for ungraded manual submissions** — The student Assignments list now shows `#n (Pending)` for submissions that have no released grade and no autograder result, instead of `0/0`. Genuine autograder scores (including 0/N) and released manual scores are still shown as numbers. Free-response-only quiz shells (which produce a 0/0 autograder record) also show Pending ([#1518](https://github.com/pawtograder/platform/pull/1518))
+- **Clearer guidance for manual submissions** — The submission sidebar now tells students that automated checks do not apply to manual or no-autograder submissions and directs them to the Grade tab, instead of suggesting the autograder may not have finished ([#1518](https://github.com/pawtograder/platform/pull/1518))
+- **Autograder score statistics exclude Grade anyway placeholders** — The **Autograder score** tile on the Assignment Dashboard no longer counts empty "Grade anyway" placeholder submissions as zero scores. Genuine zeros on autograded assignments are still counted. In-app objective quiz scores are included; free-response-only quiz shells are excluded ([#1518](https://github.com/pawtograder/platform/pull/1518))
+
+#### Office hours
+- **Group rosters and code references sync in real time** — Office hours group rosters and code references now update over the real-time channel, so changes made by one staff member are immediately visible to others without a page refresh ([#1521](https://github.com/pawtograder/platform/pull/1521))
+
+#### Exams
+- **Exam extraction jobs bound to template pages** — Extraction jobs are now bound to their template pages, and the exam editor no longer has async race conditions that could cause unsaved changes ([#1520](https://github.com/pawtograder/platform/pull/1520))
+
+### December 17, 2026
+
+#### Command line
+- **Gradebook operations in the CLI** — `pawtograder gradebook` exposes the full gradebook structure for large-class workflows: inspect settings and columns, stream-export grades to CSV/JSON/NDJSON, bulk-import scores from CSV or JSON, manage columns/groups/topics declaratively with YAML schema sync, update individual cells, and control background recalculation. See [CLI](/staff/cli) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### Sign-out
+- **Coordinated sign-out across Coder and Forgejo** — Signing out of Pawtograder now also signs you out of Coder and Forgejo in the same session, so credentials are not left active in integrated tools ([#1505](https://github.com/pawtograder/platform/pull/1505))
+
+#### Gradebook
+- **Unreleased score leak fixed** — Staff-only gradebook columns no longer leak scores to students when a release is scoped to staff only. Zero-value overrides are now shown correctly in the gradebook ([#1500](https://github.com/pawtograder/platform/pull/1500))
+
+#### Office hours
+- **Queue position, course-wide alerts, and aggregated staffed queues** — Queue position is now shown consistently, course-wide alerts are mounted correctly, check-in races are handled more gracefully, and staffed queues are aggregated correctly across the course ([#1511](https://github.com/pawtograder/platform/pull/1511))
+
+#### Bug fixes
+- **Discussion edited-at timezone** — Discussion post edit timestamps now display in the correct timezone ([#1509](https://github.com/pawtograder/platform/pull/1509))
+- **Stale Forgejo copy** — Forgejo repository content is no longer served stale after an update ([#1509](https://github.com/pawtograder/platform/pull/1509))
+- **Coder sign-in card** — The Coder sign-in card now renders correctly ([#1509](https://github.com/pawtograder/platform/pull/1509))
+- **Git commit author name** — Git commits now use the correct author name ([#1509](https://github.com/pawtograder/platform/pull/1509))
+- **Deleted-check regrade requests surfaced** — Regrade requests on rubric checks that have since been deleted are now surfaced and can be resolved ([#1510](https://github.com/pawtograder/platform/pull/1510))
+- **Forgejo autograder toggle and bulk rerun** — Toggling the autograder mid-assignment and bulk rerun skipped counts now work correctly ([#1502](https://github.com/pawtograder/platform/pull/1502))
+- **Dropped-student Forgejo tokens revoked immediately** — When a student is dropped from a course, their Forgejo tokens are revoked immediately rather than at the next sync ([#1501](https://github.com/pawtograder/platform/pull/1501))
+
 ## August 2026
 
 ### August 19, 2026
