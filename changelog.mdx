@@ -6,6 +6,53 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 21, 2026
+
+#### CBTF Proctoring
+
+- **CBTF check-in desk with PrairieTest integration** — A new two-window proctoring feature lets testing-center staff verify student IDs and check students in to PrairieTest exams from Pawtograder. Proctors run PrairieTest in one window and the Pawtograder check-in desk (`/proctor/<center>`) in a second. A USB HID card reader captures the student's ID card, Pawtograder looks up their official photo and reservation, and the proctor confirms identity and checks them in with one click. The desk shows the assigned seat, paper-exam instructions, accommodations, and wrong-room warnings, and syncs check-ins across sibling desks in real time. Student photos and raw card serials are never stored. See [CBTF Proctoring](/staff/cbtf-proctoring) ([#1522](https://github.com/pawtograder/platform/pull/1522))
+- **PrairieTest card-lookup API** — PrairieTest's own check-in screen can now call Pawtograder to turn a card swipe into a student's email, NUID, and name. Center admins issue bearer tokens for this at `/proctor/<center>/settings` under **PrairieTest API tokens**. Every call is logged in the center's audit system ([#1523](https://github.com/pawtograder/platform/pull/1523))
+
+#### Command line
+
+- **Gradebook operations in the CLI** — `pawtograder gradebook` exposes comprehensive gradebook management: inspect settings and feature flags (`info`, `features`), manage columns (`list`, `get`, `create`, `update`, `delete`, `release`, `unrelease`, `reorder`, `move`, `auto-layout`, `convert-missing`, `validate-expression`), manage groups and topics, update individual cells, stream-export grades as CSV/JSON/NDJSON, bulk-import from CSV/JSON/NDJSON with chunked writes and conflict detection, apply declarative YAML/JSON schema diffs, and control background recalculation (`recalc status`, `trigger`, `wait`). All commands require `manage_gradebook`; destructive actions require `--yes` or `--dry-run`. See [CLI](/staff/cli#manage-the-gradebook-from-the-command-line) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### Surveys
+
+- **Closed survey handling** — Students who submit while a survey is closed now see a clear message that the survey is no longer accepting responses, instead of a silent failure. The **Overdue** badge on the student dashboard now appears correctly once the due date passes. Editing a published survey now saves atomically, so a student submitting at the same moment always sees a consistent version ([#1512](https://github.com/pawtograder/platform/pull/1512))
+
+#### Gradebook
+
+- **Override note cleared with override** — Clearing a score override now also clears the override note, keeping the two fields in sync. Manual staff-only columns now persist correctly ([#1507](https://github.com/pawtograder/platform/pull/1507))
+
+#### Self-review
+
+- **Consistent due date display** — The self-review due date shown on the assignment page and in the submission toolbar are now kept in sync. Staff can no longer accidentally edit a student's self-review after it has been submitted ([#1519](https://github.com/pawtograder/platform/pull/1519))
+
+#### Exams
+
+- **Paper exam and duplicate submission fixes** — The exam check-in desk now hides code-only form fields for paper exams. A warning is shown when a student has duplicate active submissions. The CLI no longer shows a draft status for exam submissions ([#1508](https://github.com/pawtograder/platform/pull/1508))
+
+#### Office hours
+
+- **Queue position and group roster accuracy** — Queue position is now computed consistently across all views. Course-wide alerts are now mounted correctly. Group rosters and code references now sync over realtime, so a student added to a group sees the update without a page reload ([#1511](https://github.com/pawtograder/platform/pull/1511), [#1521](https://github.com/pawtograder/platform/pull/1521))
+
+#### Assignments
+
+- **Manual assignment pending labels and autograder stats** — Pending labels and guidance for manual assignments are now unified. Autograder stats are shown correctly for manual assignments ([#1518](https://github.com/pawtograder/platform/pull/1518))
+- **Assignment staff repos created server-side** — Staff repositories for assignments are now created server-side with retries and instructor-visible state, so a failed creation is retried automatically ([#1131](https://github.com/pawtograder/platform/pull/1131))
+
+#### Accessibility
+
+- **Student page accessibility fixes** — Fixed ARIA references, duplicate labels, landmark and title issues, select chip labelling, and AA contrast on student-facing pages ([#1517](https://github.com/pawtograder/platform/pull/1517))
+
+#### Bug fixes
+
+- **SSO sign-out coordinated across Coder and Forgejo** — Signing out of Pawtograder now also signs you out of Coder and Forgejo ([#1505](https://github.com/pawtograder/platform/pull/1505))
+- **Sentry noise suppressed** — Expected 42501 permission errors are no longer reported to Sentry. Staging Sentry environment is now wired correctly. Deleted-check regrade requests are now surfaced correctly ([#1510](https://github.com/pawtograder/platform/pull/1510))
+
 ## August 2026
 
 ### August 19, 2026
