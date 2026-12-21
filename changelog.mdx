@@ -6,6 +6,43 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 21, 2026
+
+#### CBTF Proctoring
+- **CBTF check-in desk with PrairieTest integration** — A new two-window proctoring workflow lets testing-center staff verify student identity against an official photo and check students in to PrairieTest exams from a dedicated Pawtograder desk at `/proctor/<center>`. The desk captures USB HID card taps, looks up the student in the Khoury Admin directory, confirms their PrairieTest reservation, and sends an idempotent check-in. It handles paper-exam alerts, wrong-room warnings, late arrivals, accommodation badges, and identity mismatches. Manual lookup by NUID or email is available when a card is forgotten or damaged. Recent Check-Ins syncs across sibling desks in real time. Student photos and raw card serials are never stored. See [CBTF Proctoring](/staff/cbtf-proctoring) ([#1522](https://github.com/pawtograder/platform/pull/1522))
+- **Static test-card provider and opt-in photos for the PrairieTest card-lookup API** — Staging can now answer card lookups from a fixed JSON list of test cards (`KHOURY_CARD_PROVIDER=static`) so PrairieTest can integration-test the card-lookup API before the real Khoury Admin endpoint exists. The card-lookup API also gained an optional `include_photo` field: tokens created with **Allow photos in responses** can return the student's photo as base64 for display at check-in ([#1524](https://github.com/pawtograder/platform/pull/1524))
+- **PrairieTest card-lookup API** — A new edge function (`prairietest-card-lookup`) lets PrairieTest's own check-in screen resolve a card serial to a student's `uid`, `uin`, and name. Center admins issue and revoke bearer tokens at `/proctor/<id>/settings` ([#1523](https://github.com/pawtograder/platform/pull/1523))
+
+#### Command line
+- **Gradebook operations** — `pawtograder gradebook` exposes comprehensive gradebook management: inspect settings and column stats (`info`, `columns list --stats`), stream-export grades to CSV/JSON/NDJSON (`export`), bulk-import scores from CSV/JSON/NDJSON with chunked writes and dry-run diffing (`import`), manage columns/groups/topics/cells, declarative YAML/JSON schema sync (`schema export` / `schema apply`), and recalculation control (`recalc status/trigger/wait`). Destructive actions require `--yes`. See [CLI](/staff/cli) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### Assignments
+- **Staff repos created server-side with retries** — Assignment staff repositories are now created server-side with automatic retries and instructor-visible state, so a failed repo creation no longer requires manual intervention ([#1131](https://github.com/pawtograder/platform/pull/1131))
+
+#### Surveys
+- **Closed survey handling and overdue label fixes** — Submitting or editing a response on a closed survey now shows a clear error banner instead of silently failing. The overdue label is corrected, past-due published surveys can be edited with atomic versioning, and the survey builder has accessibility improvements ([#1512](https://github.com/pawtograder/platform/pull/1512))
+
+#### Exams
+- **Paper exam and duplicate submission fixes** — Code-only form fields are hidden for paper exams, duplicate active submissions now show a warning, and the CLI no longer emits a draft status for paper exam submissions ([#1508](https://github.com/pawtograder/platform/pull/1508))
+- **Exam feature flag enforcement and batch status tracking** — The exams feature flag is now enforced in enqueue RPCs, exam question regions are locked during processing, and batch status timestamps are tracked ([#1516](https://github.com/pawtograder/platform/pull/1516))
+
+#### Gradebook
+- **Override note clearing, single-column expression alignment, and manual staff-only columns** — Stale override notes are cleared correctly, single-column expressions align properly in the grid, and manual staff-only columns persist as expected ([#1507](https://github.com/pawtograder/platform/pull/1507))
+
+#### Self-review
+- **Unified due date and status** — Self-review due dates and status are now consistent across the assignment and submission views, descriptions default to on, and staff edits are guarded against accidental overwrites ([#1519](https://github.com/pawtograder/platform/pull/1519))
+
+#### Office hours
+- **Group rosters and code references sync over Realtime** — Office-hours group rosters and code references now update in real time across all connected clients ([#1521](https://github.com/pawtograder/platform/pull/1521))
+
+#### Accessibility
+- **Student ARIA and contrast fixes** — Student pages received fixes for ARIA references, duplicate labels, landmark and title issues, select chips, and AA contrast ([#1517](https://github.com/pawtograder/platform/pull/1517))
+
+#### SSO
+- **Coordinated sign-out across Coder and Forgejo** — Signing out of Pawtograder now also signs you out of Coder and Forgejo ([#1505](https://github.com/pawtograder/platform/pull/1505))
+
 ## August 2026
 
 ### August 19, 2026
