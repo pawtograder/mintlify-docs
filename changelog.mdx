@@ -6,6 +6,34 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 21, 2026
+
+#### CBTF proctoring
+
+- **PrairieTest check-in desk** — A new check-in desk for computer-based testing facilities integrates with PrairieTest. Proctors run two windows side by side: PrairieTest for session control, and Pawtograder's desk for ID-card verification and check-in. The desk shows the student's official photo, name, NUID, and reservation details; handles paper exams, wrong-room warnings, accommodations, and late arrivals; syncs check-ins across sibling desks in real time; and writes a FERPA-safe audit log. Student photos and raw card serials are never stored. See [CBTF Proctoring](/staff/cbtf-proctoring) ([#1522](https://github.com/pawtograder/platform/pull/1522))
+- **PrairieTest card-lookup API** — PrairieTest can call a new API endpoint to resolve a card swipe to a student's identity (`uid`, `uin`, `name`). Tokens are issued per testing center by center admins. An optional `include_photo` flag (requires a token created with photo access) returns the student's photo for display on PrairieTest's check-in screen ([#1523](https://github.com/pawtograder/platform/pull/1523), [#1524](https://github.com/pawtograder/platform/pull/1524))
+
+#### Assignments
+
+- **Server-side repository creation with retries** — Handout and solution repositories are now created in the background by a server-side worker after an assignment is saved, rather than by the browser during the save. The assignment overview shows a live **Repository setup** panel with the state of each repository and a **Retry** button. An alert appears on every assignment tab while a repository that students depend on is not ready. This prevents the silent failure that occurred when a slow GitHub response caused the browser to give up before the solution repository was created ([#1131](https://github.com/pawtograder/platform/pull/1131))
+
+#### Command line
+
+- **Gradebook operations** — The CLI now exposes the full gradebook: `gradebook info`, `columns`, `groups`, `topics`, `cells`, `schema export/apply`, `export`, `import`, and `recalc`. Declarative YAML/JSON schema sync lets you version-control a gradebook's structure and replicate it across classes. Streaming export handles large gradebooks with bounded memory. Chunked bulk import accepts CSV, JSON, and NDJSON with dry-run diffing and recalculation settling. See [CLI](/staff/cli) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### Bug fixes
+
+- **Surveys** — Submitting to a closed survey now shows a banner instead of silently failing. The overdue label is shown correctly. Past-due published surveys can be edited ([#1512](https://github.com/pawtograder/platform/pull/1512))
+- **Self-review** — Due date and status are now unified across the assignment page and the submission toolbar ([#1519](https://github.com/pawtograder/platform/pull/1519))
+- **Exams** — Duplicate active submissions now show a warning. Code-only form fields are hidden for paper exams ([#1508](https://github.com/pawtograder/platform/pull/1508))
+- **Gradebook** — Stale override notes are cleared correctly. Single-column expressions align properly. Manual staff-only columns persist ([#1507](https://github.com/pawtograder/platform/pull/1507))
+- **Office hours** — Queue position is unified. Course-wide alerts mount correctly. Group rosters and code references sync over realtime ([#1511](https://github.com/pawtograder/platform/pull/1511), [#1521](https://github.com/pawtograder/platform/pull/1521))
+- **Assignments** — Manual-assignment pending labels, guidance, and autograder stats are unified ([#1518](https://github.com/pawtograder/platform/pull/1518))
+- **Accessibility** — Student ARIA references, duplicate labels, landmarks, select chips, and AA contrast are fixed ([#1517](https://github.com/pawtograder/platform/pull/1517))
+- **SSO** — Sign-out is now coordinated across Pawtograder, Coder, and Forgejo ([#1505](https://github.com/pawtograder/platform/pull/1505))
+
 ## August 2026
 
 ### August 19, 2026
