@@ -271,6 +271,74 @@ The CLI exits `0` on success and `1` on any failure, and prints the reason. A fe
 - **Timeouts on long operations.** Set `PAWTOGRADER_HTTP_TIMEOUT_MS=600000` for a ten-minute limit. For artifact imports, a smaller `--batch-size` helps more than a longer timeout.
 - **Git or SSH failures.** Check `ssh -T git@github.com` and your membership in the course's GitHub organization, then retry with `--concurrency 1`.
 
+## Manage the gradebook from the command line
+
+`pawtograder gradebook` exposes the full gradebook structure — columns, groups, topics, cells, and recalculation — for large-class workflows that are impractical in the browser. All gradebook commands require the `manage_gradebook` capability; `gradebook features` additionally requires an instructor role.
+
+Destructive or irreversible actions (`columns delete`, `columns unrelease`, `columns convert-missing`, `columns release --release-instructor-only`, `groups delete`, `topics delete`, `cells set --all-students`, and destructive `schema apply` plans) require `--yes` / `--confirm` unless `--dry-run` is passed.
+
+```bash
+# Inspect gradebook, columns (with stats), groups, and topics
+pawtograder gradebook info -c cs2100-fall-2026
+pawtograder gradebook columns list -c cs2100-fall-2026 --stats
+pawtograder gradebook groups list -c cs2100-fall-2026
+pawtograder gradebook topics list -c cs2100-fall-2026
+```
+
+### Declarative schema sync
+
+Export the gradebook structure to YAML, edit it, and apply it to another class — or the same class after changes. The apply computes a diff, validates all expressions against the desired column set, and applies everything in one transaction.
+
+```bash
+# Export the current structure
+pawtograder gradebook schema export -c cs2100-fall-2026 -o gradebook.yml
+
+# Preview what would change in another class
+pawtograder gradebook schema apply -c cs2100-spring-2027 -f gradebook.yml --dry-run
+
+# Apply and wait for recalculation to settle
+pawtograder gradebook schema apply -c cs2100-spring-2027 -f gradebook.yml --wait
+```
+
+### Streaming export
+
+Export grades to CSV, JSON, or NDJSON with bounded memory, suitable for large classes. Render expressions are evaluated server-side.
+
+```bash
+pawtograder gradebook export \
+  -c cs2100-fall-2026 \
+  --format csv \
+  --render-expressions \
+  -o grades.csv
+```
+
+### Bulk import
+
+Import scores from a CSV, JSON array, or NDJSON file. The import auto-detects the student identifier column (Email, SID, or student_id), maps CSV headers to gradebook columns by slug or name, and uploads in chunks with transient retry.
+
+```bash
+# Preview the import without writing
+pawtograder gradebook import -c cs2100-fall-2026 -f midterm.csv --dry-run
+
+# Import and wait for recalculation to settle
+pawtograder gradebook import -c cs2100-fall-2026 -f midterm.csv --wait
+```
+
+Pass `--map 'CSV Header=column-slug'` to map a CSV column to a specific gradebook column, or `--map 'CSV Header=ignore'` to skip it. `--create-missing-columns` creates new manual columns for unmapped headers.
+
+### Recalculation control
+
+```bash
+# Check pending recalculation counts
+pawtograder gradebook recalc status -c cs2100-fall-2026
+
+# Trigger recalculation for all students and wait
+pawtograder gradebook recalc trigger -c cs2100-fall-2026 --all --wait
+
+# Block until recalculation settles (or timeout)
+pawtograder gradebook recalc wait -c cs2100-fall-2026 --timeout 300
+```
+
 ## More commands
 
 The [CLI reference](/developers/cli) documents the rest of the command surface, including bulk student-repository maintenance (`repos sync-grade-workflow` and `repos copy-after-source-due`), batch import of grading comments and artifacts, assignment deletion, `submissions export`, `assessment deanonymize`, and the exact flags, defaults, and error messages for everything on this page.
