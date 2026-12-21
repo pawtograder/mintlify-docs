@@ -6,6 +6,41 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 21, 2026
+
+#### CBTF Proctoring
+- **PrairieTest check-in desk** — A new CBTF proctoring feature adds a split-screen ID-card check-in companion for computer-based testing facilities. Proctors tap a student's Husky Card on a USB reader, verify the official photo, confirm the PrairieTest reservation, and check the student in — all from a single window beside PrairieTest. The desk handles paper-exam alerts, accommodations, wrong-room warnings, late arrivals, and identity mismatches, and syncs check-ins across sibling desks in real time. Every lookup and check-in is written to an append-only audit log; student photos and raw card serials are never stored. See [CBTF Proctoring](/staff/cbtf-proctoring) ([#1522](https://github.com/pawtograder/platform/pull/1522))
+- **PrairieTest card-lookup API** — PrairieTest's own check-in screen can now call Pawtograder's card-lookup API to turn a card swipe into a student's email, NUID, and name. Center admins create and revoke bearer tokens from the testing center settings page ([#1523](https://github.com/pawtograder/platform/pull/1523))
+
+#### Command line
+- **Gradebook operations** — The CLI now exposes comprehensive gradebook management: inspect settings and column stats, stream-export grades to CSV/JSON/NDJSON, bulk-import scores from CSV or JSON, manage columns/groups/topics, set individual cells, apply declarative YAML/JSON schema syncs with dry-run diffing, and control background recalculation. See [CLI](/staff/cli) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### Surveys
+- **Closed survey handling** — Students who open a closed survey now see a clear message that the survey is no longer accepting responses. The **Overdue** badge on the student survey list now appears only after the due date has passed and the student has not yet submitted ([#1512](https://github.com/pawtograder/platform/pull/1512))
+- **Atomic versioning for published survey edits** — Editing a published survey now creates a new version atomically, preserving existing responses against the version they were submitted against ([#1512](https://github.com/pawtograder/platform/pull/1512))
+
+#### Gradebook
+- **Stale override notes cleared on reset** — Clearing a score override now also clears the override note, so stale notes no longer remain after an override is removed ([#1507](https://github.com/pawtograder/platform/pull/1507))
+- **Manual staff-only columns persist correctly** — Manual columns marked staff-only now retain that status correctly across gradebook operations ([#1507](https://github.com/pawtograder/platform/pull/1507))
+
+#### Self-review
+- **Unified due date display** — The self-review due date shown in the assignment page box and the due date shown in the submission toolbar are now always the same ([#1519](https://github.com/pawtograder/platform/pull/1519))
+- **Rubric descriptions on by default** — Rubric descriptions are now shown by default in the self-review sidebar. Students can toggle them off with the **Show rubric descriptions** switch ([#1519](https://github.com/pawtograder/platform/pull/1519))
+
+#### Office hours
+- **Queue position and group roster fixes** — Queue position is now displayed consistently, group rosters and code references sync correctly over realtime, and staffed queues are aggregated properly ([#1521](https://github.com/pawtograder/platform/pull/1521), [#1511](https://github.com/pawtograder/platform/pull/1511))
+
+#### Accessibility
+- **Student ARIA and contrast fixes** — Fixed ARIA references, duplicate labels, landmark and title issues, select chip labelling, and AA contrast on student-facing pages ([#1517](https://github.com/pawtograder/platform/pull/1517))
+
+#### Bug fixes
+- **SSO sign-out across Coder and Forgejo** — Signing out of Pawtograder now also signs you out of Coder and Forgejo ([#1505](https://github.com/pawtograder/platform/pull/1505))
+- **Exams: duplicate active submission warning** — The exam workflow now warns when a student has duplicate active submissions, and code-only form fields are hidden for paper exams ([#1508](https://github.com/pawtograder/platform/pull/1508))
+- **Assignments: manual assignment pending labels** — Pending labels, guidance text, and autograder stats are now consistent for manual assignments ([#1518](https://github.com/pawtograder/platform/pull/1518))
+- **Regrades: deleted-check requests surfaced** — Regrade requests on rubric checks that have since been deleted are now surfaced and can be resolved ([#1510](https://github.com/pawtograder/platform/pull/1510))
+
 ## August 2026
 
 ### August 19, 2026

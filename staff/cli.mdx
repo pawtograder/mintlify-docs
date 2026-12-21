@@ -260,6 +260,108 @@ Tokens from the default `opaque` mode can never be mapped back to students. The 
 
 If an export fails partway it leaves the partial directory behind and tells you the dump is incomplete. Delete it and start again rather than analyzing it. `submissions export`, which pulls submission metadata and source files rather than scores, takes the same `--identity` flags; both are documented in full in the [CLI reference](/developers/cli).
 
+## Manage the gradebook from the CLI
+
+`pawtograder gradebook` exposes the full gradebook management surface for large courses (1,000+ students × 100+ columns). All gradebook commands require the `manage_gradebook` capability; `gradebook features` additionally requires an instructor role. Destructive or irreversible actions require `--yes` / `--confirm` unless `--dry-run` is passed.
+
+### Inspect and export
+
+```bash
+# Gradebook overview: settings, feature flags, column counts, recalc status
+pawtograder gradebook info -c cs2100-fall-2026
+
+# List columns with aggregate statistics
+pawtograder gradebook columns list -c cs2100-fall-2026 --stats
+
+# List column groups and topics
+pawtograder gradebook groups list -c cs2100-fall-2026
+pawtograder gradebook topics list -c cs2100-fall-2026
+
+# Stream-export grades to CSV (bounded memory, handles large classes)
+pawtograder gradebook export -c cs2100-fall-2026 --format csv -o grades.csv
+
+# Export with render expressions evaluated server-side
+pawtograder gradebook export -c cs2100-fall-2026 --format csv --render-expressions -o grades.csv
+```
+
+### Import grades
+
+```bash
+# Dry run: validate the file and preview what would change
+pawtograder gradebook import -c cs2100-fall-2026 -f midterm.csv --dry-run
+
+# Import and wait for recalculation to settle
+pawtograder gradebook import -c cs2100-fall-2026 -f midterm.csv --wait
+```
+
+The importer accepts CSV (one row per student, columns = gradebook columns), JSON arrays, and NDJSON. It auto-detects the student identifier column (Email, SID, or student_id) and maps CSV headers to gradebook columns by slug or name. Use `--map 'Header=slug'` to resolve ambiguous headers, `--create-missing-columns` to create new columns for unmapped headers, and `--allow-unmatched` to skip students or columns that do not match.
+
+### Declarative schema sync
+
+Export the gradebook structure to YAML, version-control it, and apply it to another class:
+
+```bash
+# Export the current structure
+pawtograder gradebook schema export -c cs2100-fall-2026 -o gradebook.yml
+
+# Preview what would change in the target class
+pawtograder gradebook schema apply -c cs2100-spring-2027 -f gradebook.yml --dry-run
+
+# Apply and wait for recalculation
+pawtograder gradebook schema apply -c cs2100-spring-2027 -f gradebook.yml --wait
+```
+
+The schema covers gradebook settings, columns (including score and render expressions), column groups, topics, and display order. `--prune` deletes extra columns, groups, and topics not in the schema.
+
+### Manage columns, groups, and topics
+
+```bash
+# Create a calculated column
+pawtograder gradebook columns create -c cs2100-fall-2026 \
+  --name "Final Grade" --slug final-grade --max-score 100 \
+  --score-expression 'mean(gradebook_columns("hw-*")) * 0.4 + gradebook_columns("midterm") * 0.6'
+
+# Release columns to students
+pawtograder gradebook columns release -c cs2100-fall-2026 final-grade --wait
+
+# Reorder columns
+pawtograder gradebook columns reorder -c cs2100-fall-2026 --order hw-01,hw-02,midterm,final-grade
+
+# Create a column group
+pawtograder gradebook groups create -c cs2100-fall-2026 --name "Homeworks" --columns 'hw-*'
+
+# Create a topic with attempts
+pawtograder gradebook topics create -c cs2100-fall-2026 --name "Labs" \
+  --attempts lab-01:1,lab-02:2,lab-03:3 --standing-rule best
+```
+
+### Manage cells
+
+```bash
+# List cells with filtering
+pawtograder gradebook cells list -c cs2100-fall-2026 --columns midterm --missing
+
+# Set a score for one student
+pawtograder gradebook cells set -c cs2100-fall-2026 --column midterm \
+  --student student@example.edu --score 85
+
+# Convert all missing grades to 0 in a column
+pawtograder gradebook columns convert-missing -c cs2100-fall-2026 midterm --yes
+```
+
+### Recalculation control
+
+```bash
+# Check pending recalculation counts
+pawtograder gradebook recalc status -c cs2100-fall-2026
+
+# Trigger recalculation for all students and wait
+pawtograder gradebook recalc trigger -c cs2100-fall-2026 --all --wait
+
+# Block until recalculation settles (or timeout)
+pawtograder gradebook recalc wait -c cs2100-fall-2026 --timeout 300
+```
+
 ## When something fails
 
 The CLI exits `0` on success and `1` on any failure, and prints the reason. A few cases come up often:
