@@ -6,6 +6,47 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 21, 2026
+
+#### CBTF Proctoring
+- **PrairieTest CBTF check-in desk** — A new two-window proctoring workflow integrates with PrairieTest and the Khoury Admin (SIS) system. Proctors run the Pawtograder check-in desk beside PrairieTest: a student taps their ID card, the desk shows their official photo and today's reservation, and one click checks them into PrairieTest. Includes USB HID card reader support with focus-aware arming, manual lookup by NUID or email, wrong-room and paper-exam alerts, accommodation display, undo check-in, multi-proctor Realtime sync, a full audit log, and a lock screen for unattended desks. Platform admins manage testing centers and staff from **Admin → Testing Centers**. See [CBTF Proctoring](/staff/cbtf-proctoring) ([#1522](https://github.com/pawtograder/platform/pull/1522))
+
+#### Accessibility
+- **Student accessibility fixes** — Fixed ARIA references, duplicate labels, landmark and title issues, select chip labelling, and AA contrast across student-facing pages ([#1517](https://github.com/pawtograder/platform/pull/1517))
+
+### December 20, 2026
+
+#### Exams
+- **Exam feature flag enforced in enqueue RPCs** — The exams feature flag is now checked in the enqueue RPCs, exam question regions are locked during processing, and batch `status_changed_at` is tracked ([#1516](https://github.com/pawtograder/platform/pull/1516))
+- **Exam extraction improvements** — Removed the exam-extract-template step; extraction jobs are now bound directly to template pages, and async races in the editor are fixed ([#1520](https://github.com/pawtograder/platform/pull/1520))
+
+#### Assignments
+- **Manual assignment pending labels and autograder stats** — Unified the pending labels and guidance on manual-assignment pages, and fixed autograder stats display ([#1518](https://github.com/pawtograder/platform/pull/1518))
+
+#### Office hours
+- **Group rosters and code references sync over Realtime** — Group rosters and code references now update in real time across connected clients ([#1521](https://github.com/pawtograder/platform/pull/1521))
+
+### December 17, 2026
+
+#### Command line
+- **Gradebook operations in the CLI** — The CLI now exposes comprehensive gradebook management: inspect settings and column stats, stream-export grades to CSV/JSON/NDJSON, bulk-import scores from CSV/JSON/NDJSON with chunked writes and conflict detection, manage columns (create, update, delete, release, reorder, expressions), column groups, topics with attempt tracking and standing rules, individual cells, declarative YAML/JSON schema sync with dry-run diffing, and recalculation control. Requires `manage_gradebook` capability; destructive actions require `--yes`. See [CLI](/staff/cli) and the [CLI reference](/developers/cli) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### Gradebook
+- **Column groups and topics feature flags** — Two new course feature flags control gradebook column groups (`gradebook-column-groups`) and topic attempts with standing rules (`gradebook-topics`). Both are on by default. See [Feature flags](/staff/feature-flags)
+
+#### SSO
+- **Sign-out coordinated across Coder and Forgejo** — Signing out of Pawtograder now also signs you out of Coder and Forgejo in the same session ([#1505](https://github.com/pawtograder/platform/pull/1505))
+
+#### Office hours
+- **Queue position, course-wide alerts, and aggregated staffed queues** — Queue position is now unified across all queue views, course-wide alerts are mounted correctly, check-in races are softened, and staffed queues are aggregated for the instructor view ([#1511](https://github.com/pawtograder/platform/pull/1511))
+
+#### Bug fixes
+- **Discussion, Forgejo, and workspace fixes** — Fixed `edited_at` timezone handling in discussions, stale Forgejo copy, Coder sign-in card display, and git commit author name ([#1509](https://github.com/pawtograder/platform/pull/1509))
+- **Sentry noise suppression and regrade surfacing** — Suppressed expected 42501 errors from Sentry, wired the staging Sentry environment, surfaced deleted-check regrades, and fixed a student UUID aria-label ([#1510](https://github.com/pawtograder/platform/pull/1510))
+- **Workspace token revocation** — Forgejo tokens for dropped students are now revoked immediately, and GitHub prerequisite and clone UX are fixed ([#1501](https://github.com/pawtograder/platform/pull/1501))
+
 ## August 2026
 
 ### August 19, 2026
