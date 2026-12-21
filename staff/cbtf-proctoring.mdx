@@ -1,0 +1,145 @@
+---
+title: "CBTF Proctoring"
+description: "Set up and operate the PrairieTest check-in desk for computer-based testing facilities"
+icon: "id-card"
+---
+
+# CBTF Proctoring
+
+Pawtograder includes a check-in desk for computer-based testing facilities (CBTFs) that integrates with PrairieTest. Proctors run two windows side by side: PrairieTest for session control, and Pawtograder's check-in desk for ID-card verification and check-in.
+
+<Note>
+CBTF proctoring is a platform-level feature. A platform administrator must create testing centers and assign staff before proctors can use the desk.
+</Note>
+
+## How it works
+
+When a student arrives at the testing center:
+
+1. The student taps their institutional ID card on a USB card reader at the desk.
+2. Pawtograder looks up the student in the Khoury Admin card directory and retrieves their identity and official photo.
+3. Pawtograder checks PrairieTest to confirm the student has a reservation at this facility.
+4. The proctor visually verifies the student against the photo, reviews any alerts (paper exam, wrong room, accommodations), and clicks **Confirm Identity & Check In**.
+5. Pawtograder checks the student in to PrairieTest, shows the assigned seat, and syncs the check-in to all desks in the center in real time.
+
+Student photos and raw card serials are never stored in the database, logs, or telemetry. The audit log records only the outcome and whether a photo was shown.
+
+## Roles
+
+Proctoring access is per testing center and is independent of course enrollment.
+
+| Role | Who assigns it | What they can do |
+| --- | --- | --- |
+| **Platform admin** | Site administrator | Create and edit testing centers, assign center admins and proctors, view all audit logs |
+| **Center admin** | Platform admin | Everything a proctor can do, plus manage proctors, edit desk settings, and view the full audit history |
+| **Proctor** | Center admin or platform admin | Use the check-in desk, check in and undo pre-start check-ins, add desk notes, view the last 24 hours of the audit log |
+
+## Setting up a testing center
+
+Platform admins manage testing centers at **Admin → Testing Centers** (`/admin/testing-centers`).
+
+1. Click **New testing center** and fill in:
+   - **Name** — the facility's display name
+   - **Slug** — a short identifier (lowercase letters, digits, and hyphens)
+   - **Time zone** — the IANA time zone name for the facility
+   - **PrairieTest center ID** — the numeric ID PrairieTest uses for this center
+   - **PrairieTest base URL** — defaults to `https://us.prairietest.com`
+   - **PrairieTest token key** (optional) — if the center uses a dedicated API token, the key suffix (e.g. `WVH` reads `PRAIRIETEST_API_TOKEN_WVH`)
+2. Configure desk settings (see [Desk settings](#desk-settings)).
+3. Click **Save**.
+4. Under **Staff**, add at least one center admin by exact email or NUID. The person must have signed in to Pawtograder at least once.
+
+Center admins can then add proctors and tune desk settings at `/proctor/<id>/settings`.
+
+## Desk settings
+
+Center admins can edit desk settings at `/proctor/<id>/settings`. Platform admins can also edit them from **Admin → Testing Centers**.
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| **Lead time (minutes)** | 30 | How early before session start a student can check in |
+| **Allow late check-in** | On | Whether to allow check-in after the session has started |
+| **Photo idle timeout (seconds)** | 60 | How long the student photo stays on screen without activity before it is cleared |
+| **Rooms** | None | PrairieTest `location_id` values and display names for each room. Used for the room filter and wrong-room warnings |
+| **USB card reader** | Standard defaults | Min/max serial length, max inter-key gap, terminator key, prefix/suffix to strip, and duplicate-tap debounce |
+
+## Using the check-in desk
+
+Proctors reach the desk from the **CBTF Proctoring** card on the course list page (`/course`), or directly at `/proctor`.
+
+### Two-window setup
+
+Run two windows side by side:
+
+- **Window 1 — PrairieTest**: session roster, Start/Block session, End/Re-open, extend time, paper-exam PDFs, cheating reports
+- **Window 2 — Pawtograder check-in desk** (`/proctor/<id>`): ID-card verification and check-in
+
+The desk is designed for a half-screen window of 480–720 px beside PrairieTest. It switches to a two-column layout at 960 px and wider.
+
+### Card reader arming
+
+The banner at the top of the desk shows the reader state:
+
+- **Green — CARD READER ARMED**: a tap will be captured
+- **Blue — Scanner paused while typing**: focus is in a note or search field; press Esc to re-arm
+- **Amber with a red frame — WINDOW UNFOCUSED**: the last click was in another window; click anywhere in the Pawtograder window first
+
+The card reader is a USB keyboard-wedge device. It types into whichever window has focus, so clicking in PrairieTest (Window 1) disarms the reader in Pawtograder (Window 2) until you click back.
+
+### Checking in a student
+
+1. The student taps their ID card. The verification card appears with the student's photo, name, NUID, and their reservation(s) for today.
+2. Review any alerts:
+   - **Paper exam** — hand the student a printed packet
+   - **Wrong room** — send the student to the correct room, or change the room filter if this desk serves it
+   - **Late arrival** — session started; no automatic extra time
+   - **Identity mismatch** — blocked; resolve in PrairieTest
+3. Click **Confirm Identity & Check In** (or press Ctrl+Enter / Alt+C).
+4. The confirmation banner shows the assigned seat and any paper-exam reminder.
+
+### Manual lookup
+
+If a student forgot or damaged their card, click **Manual Lookup**, choose how you verified their identity (government photo ID, digital Husky Card, or staff override), enter their NUID or institutional email, and click **Look up**.
+
+### Undoing a check-in
+
+The **Undo** button appears on recent check-ins and on the confirmation banner while the exam has not yet started. Click it, enter a reason, and confirm. PrairieTest refuses an undo once the student has started their exam.
+
+### Room filter
+
+Use the room selector to filter to one room. Reservations for other rooms then show a wrong-room warning. Changing the room clears the open verification card; tap again for the new room.
+
+### Lock screen
+
+Click **Lock Screen** to hide student names and NUIDs in the Recent Check-Ins list while the desk is unattended. Click **Unlock** to restore them. The list also locks automatically after five minutes of inactivity.
+
+## Audit log
+
+The audit log at `/proctor/<id>/audit` lists every check-in, undo, and rejected attempt with its outcome code, proctor name, and timestamp.
+
+- **Proctors** see the last 24 hours.
+- **Center admins and platform admins** see the full history.
+
+Filter by action, outcome, method, and date range. Click **Load more** to page through results.
+
+## PrairieTest card-lookup API
+
+PrairieTest can call Pawtograder's card-lookup API to resolve a card swipe to a student's identity (`uid`, `uin`, `name`) for display on PrairieTest's own check-in screen. This is separate from the proctor desk and does not require a proctor to be logged in.
+
+A center admin issues tokens for this API at `/proctor/<id>/settings` under **PrairieTest API tokens**:
+
+1. Enter a label and optionally the networks PrairieTest calls from.
+2. Check **Allow photos in responses** only if PrairieTest will show photos at check-in. Photo access cannot be changed after the token is created.
+3. Click **Create token**. The token is shown once; copy it and send it to PrairieTest over a secure channel.
+
+To rotate a token, create a new one, have PrairieTest switch, then revoke the old one.
+
+## Outages
+
+| Symptom | What to do |
+| --- | --- |
+| Amber "PrairieTest unreachable" on lookup, or "check the student in directly in Window 1" after Confirm | Verify the photo in Window 2, then check the student in from PrairieTest (Window 1). Retrying Confirm reuses the same idempotency key, so PrairieTest cannot assign a second seat. |
+| "Khoury Admin unreachable" or "Card not recognized" | Use **Manual Lookup** by NUID or email, inspect a physical photo ID, pick the verification reason, and tick the physical-ID box. |
+| "The check-in desk is not configured on this server" | A provider variable or secret is missing. Contact your platform administrator. |
+| "The verification has expired" or "The room changed since the lookup" after Confirm | Tap the card again (or re-run Manual Lookup) for the selected room. A lookup is valid for 5 minutes. |
+| Recent Check-Ins not updating on sibling desks ("Sync offline" badge) | Check-ins still work. Use the refresh button on the list. Realtime reconnects on its own. |
