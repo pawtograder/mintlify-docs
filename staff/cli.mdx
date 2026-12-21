@@ -271,6 +271,135 @@ The CLI exits `0` on success and `1` on any failure, and prints the reason. A fe
 - **Timeouts on long operations.** Set `PAWTOGRADER_HTTP_TIMEOUT_MS=600000` for a ten-minute limit. For artifact imports, a smaller `--batch-size` helps more than a longer timeout.
 - **Git or SSH failures.** Check `ssh -T git@github.com` and your membership in the course's GitHub organization, then retry with `--concurrency 1`.
 
+## Manage the gradebook from the command line
+
+`pawtograder gradebook` gives you full control over gradebook structure and scores from a terminal. It requires the `manage_gradebook` capability in the target class. Destructive or irreversible actions (`columns delete`, `columns unrelease`, `columns convert-missing`, `columns release --release-instructor-only`, `groups delete`, `topics delete`, `cells set --all-students`, and destructive `schema apply` plans) require `--yes` / `--confirm` unless `--dry-run` is passed.
+
+### Inspect the gradebook
+
+```bash
+# Summary: settings, feature flags, column counts, pending recalculation
+pawtograder gradebook info -c cs2100-fall-2026
+
+# Columns with aggregate statistics
+pawtograder gradebook columns list -c cs2100-fall-2026 --stats
+
+# Column groups and topics
+pawtograder gradebook groups list -c cs2100-fall-2026
+pawtograder gradebook topics list -c cs2100-fall-2026
+
+# Pending background recalculation
+pawtograder gradebook recalc status -c cs2100-fall-2026
+```
+
+### Export grades
+
+`gradebook export` streams grades directly to a file or stdout with bounded memory, so it handles large classes without loading everything at once.
+
+```bash
+# CSV to a file, with render expressions evaluated server-side
+pawtograder gradebook export \
+  -c cs2100-fall-2026 \
+  --format csv \
+  --render-expressions \
+  -o grades.csv
+
+# JSON, filtered to one column group
+pawtograder gradebook export \
+  -c cs2100-fall-2026 \
+  --format json \
+  --group "Homeworks" \
+  -o hw-grades.json
+```
+
+### Import grades
+
+`gradebook import` reads a CSV, JSON array, or NDJSON file and bulk-updates cells. It auto-detects the student identifier column (Email, SID, or student_id) and maps CSV headers to gradebook columns by slug or name.
+
+```bash
+# Preview what would change without writing
+pawtograder gradebook import \
+  -c cs2100-fall-2026 \
+  -f midterm.csv \
+  --dry-run
+
+# Import and wait for recalculation to settle
+pawtograder gradebook import \
+  -c cs2100-fall-2026 \
+  -f midterm.csv \
+  --wait
+
+# Map a CSV header to a specific column slug
+pawtograder gradebook import \
+  -c cs2100-fall-2026 \
+  -f scores.csv \
+  --map "Midterm Score=midterm-1"
+```
+
+### Declarative schema sync
+
+`gradebook schema` lets you version-control a gradebook's structure (settings, columns, groups, topics, and display order) in YAML or JSON and replicate it across classes.
+
+```bash
+# Export the current structure to YAML
+pawtograder gradebook schema export \
+  -c cs2100-fall-2026 \
+  -o gradebook.yml
+
+# Preview what would change when applying to another class
+pawtograder gradebook schema apply \
+  -c cs2100-spring-2027 \
+  -f gradebook.yml \
+  --dry-run
+
+# Apply and wait for recalculation
+pawtograder gradebook schema apply \
+  -c cs2100-spring-2027 \
+  -f gradebook.yml \
+  --wait
+```
+
+### Manage columns, groups, and topics
+
+```bash
+# Create a calculated column
+pawtograder gradebook columns create \
+  -c cs2100-fall-2026 \
+  --name "Final Grade" \
+  --slug final-grade \
+  --score-expression 'mean(gradebook_columns("hw-*")) * 0.4 + gradebook_columns("midterm").score * 0.3 + gradebook_columns("final").score * 0.3'
+
+# Release columns to students
+pawtograder gradebook columns release -c cs2100-fall-2026 hw-01 hw-02
+
+# Convert missing grades to 0 (preview first)
+pawtograder gradebook columns convert-missing -c cs2100-fall-2026 hw-01 --dry-run
+pawtograder gradebook columns convert-missing -c cs2100-fall-2026 hw-01 --yes
+
+# Create a column group
+pawtograder gradebook groups create \
+  -c cs2100-fall-2026 \
+  --name "Homeworks" \
+  --columns hw-01,hw-02,hw-03
+
+# Create a topic with attempts and a standing rule
+pawtograder gradebook topics create \
+  -c cs2100-fall-2026 \
+  --name "Labs" \
+  --attempts lab-1:1,lab-2:2,lab-3:3 \
+  --standing-rule best
+```
+
+### Trigger and wait for recalculation
+
+```bash
+# Trigger recalculation for all students and wait
+pawtograder gradebook recalc trigger -c cs2100-fall-2026 --all --wait
+
+# Wait for any pending recalculation to settle
+pawtograder gradebook recalc wait -c cs2100-fall-2026
+```
+
 ## More commands
 
 The [CLI reference](/developers/cli) documents the rest of the command surface, including bulk student-repository maintenance (`repos sync-grade-workflow` and `repos copy-after-source-due`), batch import of grading comments and artifacts, assignment deletion, `submissions export`, `assessment deanonymize`, and the exact flags, defaults, and error messages for everything on this page.
@@ -278,4 +407,6 @@ The [CLI reference](/developers/cli) documents the rest of the command surface, 
 ```bash
 pawtograder --help
 pawtograder assignments copy --help
+pawtograder gradebook --help
+pawtograder gradebook columns --help
 ```
