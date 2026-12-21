@@ -44,7 +44,7 @@ Release is blocked while any cell in the column is still recalculating. If you t
 
 Unreleasing a column clears the students' public score, but only for manually-entered columns and for columns still marked staff-only. Unreleasing a released calculated column does not clear anything.
 
-Staff-only columns are useful for internal grading calculations, curve adjustments, bonus calculations, or draft grade formulas you want to finalize before sharing with students.
+Staff-only columns are useful for internal grading calculations, curve adjustments, bonus calculations, or draft grade formulas you want to finalize before sharing with students. For manually-entered staff-only columns, grades you enter are preserved in the staff-only state and are copied to the student-visible row when you release the column.
 
 ### Automatic Recalculation of Dependent Columns
 
@@ -90,7 +90,7 @@ The cell editor also carries three per-grade flags:
 - **Excused**: the student is excused from this item
 - **Missing**: the grade has not been entered (see below)
 
-For a calculated or imported column, the editor switches to override mode. It shows the current calculated value, an override field, and a **Note** field where you can record why you overrode it. Overrides persist through recalculation and re-import. For calculated columns, both other staff **and the student** see that the score was overridden from the calculated value; for imported columns, staff see the override but students do not. A **Reset** button next to **Override** clears the override and restores the calculated value.
+For a calculated or imported column, the editor switches to override mode. It shows the current calculated value, an override field, and a **Note** field where you can record why you overrode it. Overrides persist through recalculation and re-import. For calculated columns, both other staff **and the student** see that the score was overridden from the calculated value; for imported columns, staff see the override but students do not. A **Reset** button next to **Override** clears the override and restores the calculated value. Resetting an override also clears the override note.
 
 ### Missing Grades
 
@@ -149,7 +149,7 @@ When creating or editing a column with a score expression, Pawtograder provides 
   - **Syntax highlighting and autocomplete**: The editor provides syntax highlighting for the gradebook expression language, with autocomplete for built-in functions and column slugs. Typing inside `gradebook_columns("…")` shows matching column slugs from your gradebook.
   - **Hover documentation**: Hover over any sub-expression to see its current evaluated value for the selected student.
   - **Student picker**: Select a student to test the expression against their actual gradebook data.
-  - **Per-line evaluation**: See the intermediate value of each statement in your expression, displayed as inline annotations (e.g. `= 42`) next to each line.
+  - **Per-line evaluation**: See the intermediate value of each statement in your expression, displayed as inline annotations (e.g. `= 42`) next to each line. Single-line expressions show their result aligned consistently with multi-line expressions.
   - **Result badges**: A **Score** badge shows the numeric result, and a **Rendered** badge shows the rendered form when a render expression is set.
   - **Incomplete dependencies**: A panel listing which dependency slugs are **Missing** and which are **Not released** for the selected student.
 - **Save blocking**: The **Save** button is disabled while the expression fails to parse, references an unknown column slug, or would create a cycle. An evaluation error for the selected student does not block saving.
