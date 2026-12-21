@@ -6,6 +6,43 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 21, 2026
+
+#### CBTF Proctoring
+- **PrairieTest CBTF proctoring and ID-card check-in desk** — A new check-in desk at `/proctor/[center_id]` integrates with PrairieTest for computer-based testing facility exams. Proctors run Pawtograder beside PrairieTest: a student taps their ID card, Pawtograder looks up their photo and reservation, and the proctor confirms with one click. Includes USB HID card reader support, manual lookup by NUID or email, wrong-room and paper-exam alerts, accommodation display, real-time sync across sibling desks, and a full audit log. Platform admins create testing centers and assign staff from **Admin → Testing Centers**. See [CBTF Proctoring](/staff/cbtf-proctoring) ([#1522](https://github.com/pawtograder/platform/pull/1522))
+
+#### Paper exams
+- **Duplicate active submission warning on scan matching** — When confirming a scanned exam match, the match review page now warns if the selected student already has an active submission for the assignment. Staff can skip the row or confirm anyway; the whole batch is refused if a confirmed duplicate is left unresolved before creating submissions ([#1508](https://github.com/pawtograder/platform/pull/1508))
+- **Code-only form fields hidden for paper exams** — The assignment create/edit form now hides repository configuration, autograder, branch protection, group configuration, late submissions, leaderboard, and repository analytics sections for paper exam assignments. Past release and due dates are allowed when creating or editing a paper exam ([#1508](https://github.com/pawtograder/platform/pull/1508))
+- **`pawtograder exams list` drops the Status column** — The `status` field is never moved off `draft`, so it has been removed from the table output and from `--json` responses ([#1508](https://github.com/pawtograder/platform/pull/1508))
+
+#### Gradebook
+- **Clearing an override also clears its note** — When you reset a score override on a calculated or imported column, any note attached to the override is cleared at the same time ([#1507](https://github.com/pawtograder/platform/pull/1507))
+- **Single-column expression alignment in Expression Builder** — When a score expression references exactly one column, the Expression Builder aligns the result badge with that column's row in the per-line evaluation panel ([#1507](https://github.com/pawtograder/platform/pull/1507))
+- **Staff-only columns persist on save** — Manual staff-only columns are now correctly preserved when saving gradebook changes ([#1507](https://github.com/pawtograder/platform/pull/1507))
+
+#### CLI — Gradebook operations
+- **`pawtograder gradebook` command group** — The CLI now exposes comprehensive gradebook management: columns, groups, topics, cells, declarative YAML/JSON schema sync, streaming CSV/JSON/NDJSON export, chunked bulk import, and background recalculation control. All commands require the `manage_gradebook` capability. See [CLI](/staff/cli) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### Self-review
+- **Unified due date and status** — The self-review due date shown on the assignment page and in the submission toolbar are now kept in sync. The **Show rubric descriptions** switch now defaults to on ([#1519](https://github.com/pawtograder/platform/pull/1519))
+
+#### Assignments
+- **Manual assignment Pending labels** — For assignments with no autograder, the autograder score column now shows **Pending** for students who have submitted but whose manual grading is not yet complete ([#1518](https://github.com/pawtograder/platform/pull/1518))
+
+#### Office hours
+- **Queue position counts across all staffed queues** — The position shown on a student's help request now counts open requests across all staffed queues in the course, not just the one the request is in ([#1511](https://github.com/pawtograder/platform/pull/1511))
+- **Course-wide alerts on the office hours page** — Course-wide alerts configured by instructors now appear at the top of the office hours page for all staff ([#1511](https://github.com/pawtograder/platform/pull/1511))
+- **Group rosters and code references sync over Realtime** — Group membership and code references in help requests now update in real time when changes are made ([#1521](https://github.com/pawtograder/platform/pull/1521))
+
+#### Sign-out
+- **Coordinated sign-out across Coder and Forgejo** — Signing out of Pawtograder now also signs you out of Coder and Forgejo in the same session ([#1505](https://github.com/pawtograder/platform/pull/1505))
+
+#### Accessibility
+- **Student page accessibility fixes** — Fixed ARIA references, duplicate labels, landmark and title issues, select chip labelling, and AA contrast on student-facing pages ([#1517](https://github.com/pawtograder/platform/pull/1517))
+
 ## August 2026
 
 ### August 19, 2026
