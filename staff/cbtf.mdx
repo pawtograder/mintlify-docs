@@ -1,0 +1,72 @@
+---
+title: "CBTF / PrairieTest integration"
+description: "Set up and run a Computer-Based Testing Facility check-in desk with PrairieTest card-lookup and optional student photos"
+icon: "id-card"
+---
+
+# CBTF / PrairieTest integration
+
+Pawtograder can serve as the identity-verification layer for a Computer-Based Testing Facility (CBTF) that uses PrairieTest. When the integration is enabled, proctors swipe or type a student's ID card at a check-in desk, Pawtograder looks up the student, and PrairieTest receives the university ID it needs to admit the student to their exam.
+
+## How it works
+
+The integration has two parts:
+
+1. **Card-lookup API** — PrairieTest calls a Pawtograder endpoint with a card swipe value (the raw magnetic-stripe or barcode data from the student's ID card). Pawtograder returns the student's university ID. PrairieTest uses that ID to find the student in its own roster and admit them.
+
+2. **Check-in desk** — A browser-based interface for proctors. A proctor opens the desk page, swipes or types a card, and sees the student's name and (optionally) their photo before confirming check-in.
+
+## Prerequisites
+
+- The CBTF integration must be enabled for your Pawtograder deployment by a site administrator.
+- PrairieTest must be configured with the card-lookup API URL and a bearer token issued by your Pawtograder administrator.
+- Staff who will run the check-in desk need the CBTF role assigned to them in the course.
+
+## Card-lookup API
+
+PrairieTest calls the card-lookup endpoint automatically when a student swipes their card at a PrairieTest terminal. No manual configuration is needed on the Pawtograder side beyond the initial setup by your site administrator.
+
+The endpoint accepts a bearer token in the `Authorization` header and a card value in the request body. It returns the student's university ID if a match is found, or a 404 if no student is linked to that card value.
+
+<Note>
+The bearer token is issued per deployment, not per course. Your site administrator manages token rotation.
+</Note>
+
+## Check-in desk
+
+The check-in desk is a staff-facing page available to users with the CBTF role. Open it from the course navigation menu under **CBTF → Check-in Desk**.
+
+### Checking in a student
+
+1. Open the check-in desk page.
+2. Swipe the student's ID card using a card reader connected to the proctor's computer, or type the card value manually into the input field.
+3. Pawtograder looks up the student and displays their name.
+4. If the course has opted in to student photos (see below), the student's photo is shown alongside their name.
+5. Confirm the identity and admit the student.
+
+If no student is found for the card value, the desk shows an error and prompts the proctor to try again or look the student up manually.
+
+### Student photos
+
+Courses can opt in to displaying student photos on the check-in desk. When opted in, the card-lookup response includes a photo URL and the desk renders the photo next to the student's name.
+
+Photo opt-in is configured per course by a site administrator. Students are not notified when their course opts in.
+
+## Static card provider (testing only)
+
+A static card provider can be configured for testing the card-lookup flow without a live card reader or real student records. When enabled, a fixed mapping of card values to university IDs is used instead of the live database.
+
+<Warning>
+The static card provider is for testing only and must not be used in a live exam environment. It is disabled in production by default and requires a third opt-in flag to enable.
+</Warning>
+
+## Roles and access
+
+| Role | Access |
+| --- | --- |
+| Site administrator | Configures the integration, issues bearer tokens, manages photo opt-in |
+| Instructor | No special CBTF access by default |
+| CBTF staff | Can open and operate the check-in desk |
+| Student | No access to CBTF pages |
+
+The CBTF role is separate from the instructor and grader roles. A proctor who only needs to run the check-in desk does not need instructor access to the course.
