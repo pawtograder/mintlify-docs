@@ -1,0 +1,110 @@
+---
+title: "CBTF Proctoring"
+description: "Use the Pawtograder check-in desk alongside PrairieTest to verify student IDs and check students in to computer-based exams"
+icon: "id-card"
+---
+
+# CBTF Proctoring
+
+Pawtograder's CBTF check-in desk is a companion to PrairieTest for computer-based testing facilities. Proctors run two windows side by side: PrairieTest for session control, and Pawtograder for ID-card photo verification and check-in.
+
+<Note>
+CBTF proctoring is a facility-level feature, independent of course enrollment. Access is granted per testing center by a platform administrator.
+</Note>
+
+## How it works
+
+When a student arrives at the desk:
+
+1. The student taps their institutional ID card on a USB card reader at the desk.
+2. Pawtograder looks up the student in the Khoury Admin directory and retrieves their official photo, name, and NUID.
+3. Pawtograder checks PrairieTest for a matching reservation at this center today.
+4. The proctor compares the student's face to the photo, reviews any room, paper-exam, or accommodation alerts, and clicks **Confirm Identity & Check In**.
+5. Pawtograder checks the student in to PrairieTest, shows the assigned seat and any paper-exam instructions, and updates the Recent Check-Ins list for all desks at the center in real time.
+
+## Roles
+
+Proctoring access is per testing center and is separate from course roles.
+
+| Role | Permissions |
+| --- | --- |
+| **Platform admin** | Create and configure testing centers, assign center admins and proctors, view all audit logs |
+| **Center admin** | Everything a proctor can do, plus manage proctors, edit desk settings, and view the full audit history |
+| **Proctor** | Use the check-in desk, check in and undo pre-start check-ins, add desk notes, view the last 24 hours of the audit log |
+
+## Accessing the desk
+
+If you are assigned to a testing center, a **CBTF Proctoring** card appears on your course list page (`/course`). Click it to go to the check-in desk. If you are assigned to more than one center, you will see a picker first.
+
+## Setting up a testing center
+
+Platform admins create and configure testing centers from **Admin → Testing Centers** (`/admin/testing-centers`).
+
+1. Click **New testing center** and fill in the name, slug, time zone, and PrairieTest center ID.
+2. Under **Staff**, add at least one center admin by exact email or NUID. The person must have signed in to Pawtograder at least once.
+3. Center admins can then add proctors and tune desk settings at `/proctor/<id>/settings`.
+
+## Desk workstation setup
+
+The desk is designed for a half-screen window of 480–720 px beside PrairieTest. It switches to a two-column layout at 960 px and wider.
+
+1. Open PrairieTest in Window 1 (session roster and controls).
+2. Open Pawtograder at `/proctor/<id>` in Window 2.
+3. Plug in the USB card reader in keyboard-wedge (HID) mode.
+
+The banner at the top of Window 2 shows the reader state:
+
+- **Green — CARD READER ARMED**: a tap will be captured.
+- **Blue — Scanner paused while typing**: focus is in a note or search field. Press Esc to re-arm.
+- **Amber with a red frame — WINDOW UNFOCUSED**: the last click was in another window. Click anywhere in Window 2 before tapping a card.
+
+<Warning>
+When Window 2 loses focus (for example, when you click in PrairieTest), the card reader stops capturing. The amber banner makes this visible. Click back in Window 2 before the next tap.
+</Warning>
+
+## Checking in a student
+
+After a card tap, the verification card shows:
+
+- The student's official photo, name, and NUID
+- Card status (active, lost, inactive, or expired)
+- Their reservation(s) at this center today, with the session time, room, seat, and any accommodations or paper-exam flag
+- Status banners for common situations: eligible now, late arrival, wrong room, too early, already checked in, or identity mismatch
+
+Click **Confirm Identity & Check In** (or press `Ctrl+Enter` / `Alt+C`) to check the student in. The button is never auto-focused, and a card reader's trailing Enter is ignored for 500 ms after a tap, so an accidental confirm is not possible.
+
+After check-in, a confirmation banner shows the assigned seat in large type, a paper-exam reminder if applicable, and an **Undo** button (available until the student starts the exam).
+
+### Manual lookup
+
+If a student forgot or damaged their card, click **Manual Lookup**, choose how you verified their identity (government photo ID, digital Husky Card, or staff override), and enter their NUID or institutional email. The same verification card appears.
+
+### Room filter
+
+Use the room selector to filter to one room. Reservations for other rooms then show a wrong-room warning. Changing the room clears the open card; tap again for the new room.
+
+## Recent Check-Ins
+
+The **Recent Check-Ins** panel on the right shows today's check-ins and undos for the center, synced in real time across all desks. A **Lock Screen** button hides student names and NUIDs when the desk is unattended; click **Unlock** to restore them.
+
+## Audit log
+
+The full audit log at `/proctor/<id>/audit` lists every check-in, undo, and rejected attempt with its outcome code, proctor, and timestamp. Center admins see the full history; proctors see the last 24 hours.
+
+## PrairieTest card-lookup API
+
+PrairieTest's own check-in screen can call Pawtograder's card-lookup API to turn a card swipe into a student's email, NUID, and name. Center admins issue and revoke API tokens from `/proctor/<id>/settings` under **PrairieTest API tokens**.
+
+To create a token:
+1. Open `/proctor/<id>/settings` → **PrairieTest API tokens**.
+2. Enter a label and optionally the networks PrairieTest calls from.
+3. Check **Allow photos in responses** only if PrairieTest will show photos at check-in.
+4. Click **Create token**. The token is shown once — copy it and send it to PrairieTest over a secure channel.
+
+To rotate a token, create a new one, have PrairieTest switch to it, then revoke the old one.
+
+## Privacy
+
+Student photos and raw card serials are never stored in the database, browser storage, logs, telemetry, or bug-report recordings. Photos are held only in memory during verification and cleared on check-in, cancel, tab hide, or idle timeout. The audit log records a non-reversible card fingerprint, not the serial itself.
+
+The check-in desk pages (`/proctor/*`) are excluded from session recording and analytics.
