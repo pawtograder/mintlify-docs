@@ -271,9 +271,36 @@ The CLI exits `0` on success and `1` on any failure, and prints the reason. A fe
 - **Timeouts on long operations.** Set `PAWTOGRADER_HTTP_TIMEOUT_MS=600000` for a ten-minute limit. For artifact imports, a smaller `--batch-size` helps more than a longer timeout.
 - **Git or SSH failures.** Check `ssh -T git@github.com` and your membership in the course's GitHub organization, then retry with `--concurrency 1`.
 
+## Manage the gradebook
+
+The `gradebook` group lets you list columns, import cell values in bulk, sync a column schema from a file, and trigger recalculation.
+
+```bash
+# List all gradebook columns
+pawtograder gradebook columns list --class cs3500-spring-2026
+
+# Import scores for one column from a CSV
+pawtograder gradebook cells import \
+  --class cs3500-spring-2026 \
+  --file participation.csv \
+  --column participation \
+  --dry-run
+
+# Sync column definitions from a schema file
+pawtograder gradebook schema sync \
+  --class cs3500-spring-2026 \
+  --file gradebook-schema.json \
+  --dry-run
+
+# Trigger recalculation of all expression-based columns
+pawtograder gradebook recalc --class cs3500-spring-2026
+```
+
+The `cells import` command reads a CSV whose rows identify students by email or SIS ID and writes scores into the named column. Use `--dry-run` to preview what would change before committing. `schema sync` applies a JSON or YAML column definition file, creating or updating columns to match; `--dry-run` shows the diff first.
+
 ## More commands
 
-The [CLI reference](/developers/cli) documents the rest of the command surface, including bulk student-repository maintenance (`repos sync-grade-workflow` and `repos copy-after-source-due`), batch import of grading comments and artifacts, assignment deletion, `submissions export`, `assessment deanonymize`, and the exact flags, defaults, and error messages for everything on this page.
+The [CLI reference](/developers/cli) documents the rest of the command surface, including bulk student-repository maintenance (`repos sync-grade-workflow` and `repos copy-after-source-due`), batch import of grading comments and artifacts, assignment deletion, `submissions export`, `assessment deanonymize`, gradebook management, and the exact flags, defaults, and error messages for everything on this page.
 
 ```bash
 pawtograder --help

@@ -327,6 +327,18 @@ for the assignment's student repositories and shows them to graders and
 instructors on each submission. See
 [Repository Analytics](/staff/assignments/repository-analytics).
 
+## Staff repository creation
+
+When you save an assignment, Pawtograder creates three GitHub repositories on your behalf: the **handout** (starter code), the **solution** (your reference implementation), and the **grader** (instructor tests and `pawtograder.yml`). Repository creation runs server-side with automatic retries, so a transient GitHub API failure no longer leaves the assignment in a broken state.
+
+You can monitor creation progress from the assignment's **Repository Status** page. Each repository shows one of:
+
+- **Creating** — the request is in flight or queued for retry.
+- **Ready** — the repository exists and is accessible.
+- **Failed** — creation failed after all retries. The page shows the error and a **Retry** button.
+
+If a repository stays in **Creating** for more than a few minutes, open **Repository Status** and check for an error. A failed repository blocks students from receiving their copies, so resolve it before the release date.
+
 ## Settings that are not on this form
 
 ### Submission limits
