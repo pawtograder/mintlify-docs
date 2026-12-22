@@ -121,3 +121,10 @@ repo to every student repo while preserving each student's work. The
 sync detects merge conflicts, retries transient failures, and lets you
 target a subset of students. Trigger it from the assignment's
 **Repositories** page.
+
+Handout sync uses a git-based engine that fetches repositories directly
+over git transport. File content never passes through an edge function's
+memory, which removes the previous 5 MB per-file ceiling and makes
+large handout updates reliable. The engine opens a pull request in each
+student repository with the merged changes, exactly as the previous
+engine did.
