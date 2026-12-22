@@ -6,6 +6,50 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 22, 2026
+
+#### Exams and CBTF proctoring
+- **PrairieTest CBTF integration** — Pawtograder now integrates with PrairieTest for computer-based testing facility (CBTF) proctoring. A new ID-card check-in desk lets proctors look up students by swiping their ID card, with a bearer-token card-lookup API that maps a card swipe to a student UID. An opt-in photo display and a static test-card provider (for testing without live card hardware) are also available. See [CBTF Proctoring](/staff/cbtf) ([#1522](https://github.com/pawtograder/platform/pull/1522), [#1523](https://github.com/pawtograder/platform/pull/1523), [#1524](https://github.com/pawtograder/platform/pull/1524), [#1526](https://github.com/pawtograder/platform/pull/1526))
+
+#### Assignments
+- **Staff repositories created server-side with retries** — Assignment staff repositories (handout, solution, grader) are now created server-side with automatic retries and instructor-visible status, so a transient GitHub failure no longer silently leaves a repository missing ([#1131](https://github.com/pawtograder/platform/pull/1131))
+- **Handout sync via git transport** — Handout files are now synced to student repositories using a dedicated git-based worker rather than the GitHub REST API, so large files and deletions are handled reliably without passing file content through an edge function's memory ([#1185](https://github.com/pawtograder/platform/pull/1185))
+
+### December 21, 2026
+
+#### Surveys
+- **Closed survey handling and past-due edits** — Submitting to a closed survey now shows a clear error instead of silently failing. The overdue label is fixed, past-due published surveys can be edited with atomic versioning, and the survey builder has accessibility improvements ([#1512](https://github.com/pawtograder/platform/pull/1512))
+
+#### Exams
+- **Duplicate submission warning and paper exam fixes** — Graders are warned when a student has more than one active submission. Code-only form fields are hidden for paper exams, and the CLI no longer shows a draft status that does not apply ([#1508](https://github.com/pawtograder/platform/pull/1508))
+- **Exam feature flag enforced in RPCs** — The exams feature flag is now checked in the enqueue RPCs, exam question regions are locked during grading, and batch status timestamps are tracked ([#1516](https://github.com/pawtograder/platform/pull/1516))
+- **Exam extraction improvements** — The exam-extract-template step is removed; extraction jobs are now bound to template pages, and async races in the editor are fixed ([#1520](https://github.com/pawtograder/platform/pull/1520))
+
+#### Gradebook
+- **Override note clearing, expression alignment, and staff-only column persistence** — Stale override notes are cleared when an override is removed, single-column expressions are aligned correctly in the editor, and manually-entered staff-only columns now persist correctly after release ([#1507](https://github.com/pawtograder/platform/pull/1507))
+
+#### Self-review
+- **Unified due date, default descriptions, and staff edit guard** — The self-review due date and status are now consistent across the assignment and submission pages. Rubric descriptions are shown by default. Staff edits to a student's self-review are guarded to prevent accidental overwrites ([#1519](https://github.com/pawtograder/platform/pull/1519))
+
+#### Assignments
+- **Manual assignment pending labels and autograder stats** — Pending labels, guidance text, and autograder statistics are unified across manual and autograded assignments ([#1518](https://github.com/pawtograder/platform/pull/1518))
+
+#### Office hours
+- **Group rosters and code references sync over realtime** — Group roster membership and code reference links now update in real time without a page reload ([#1521](https://github.com/pawtograder/platform/pull/1521))
+
+#### Accessibility
+- **Student ARIA and contrast fixes** — ARIA references, duplicate labels, landmark roles, page titles, select chips, and AA contrast issues on student-facing pages are fixed ([#1517](https://github.com/pawtograder/platform/pull/1517))
+
+### December 17, 2026
+
+#### Command line
+- **Gradebook operations in the CLI** — The CLI now supports gradebook management: listing and editing columns, managing groups and topics, updating individual cells, syncing the schema, and triggering recalculation. See [CLI](/staff/cli) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### SSO
+- **Coordinated sign-out across Coder and Forgejo** — Signing out of Pawtograder now also signs you out of Coder and Forgejo in the same session ([#1505](https://github.com/pawtograder/platform/pull/1505))
+
 ## August 2026
 
 ### August 19, 2026

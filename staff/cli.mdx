@@ -215,6 +215,92 @@ A bare date means the end of that day in the class's time zone, so `2026-09-22` 
 
 By default the pool is all class staff and non-submitters are skipped, matching the web bulk-assign page. `--grader <profile-id>`, repeated once per grader, narrows the pool; `--by-part` deals one assignment per rubric part instead of one per submission. To review the current state instead, use `reviews list --class <class> --assignment <assignment>`.
 
+## Manage the gradebook from the command line
+
+`pawtograder gradebook` lets you inspect, update, and bulk-import gradebook data without opening the browser. All gradebook commands require the `manage_gradebook` capability in the target class. Destructive or irreversible actions (`columns delete`, `columns unrelease`, `columns convert-missing`, `columns release --release-instructor-only`, `groups delete`, `topics delete`, `cells set --all-students`, and destructive `schema apply` plans) require `--yes` unless you pass `--dry-run`.
+
+### Inspect the gradebook
+
+```bash
+# Summary: column counts, feature flags, pending recalculation
+pawtograder gradebook info --class cs3500-spring-2026
+
+# List columns with aggregate statistics
+pawtograder gradebook columns list --class cs3500-spring-2026 --stats
+
+# List column groups and topics
+pawtograder gradebook groups list --class cs3500-spring-2026
+pawtograder gradebook topics list --class cs3500-spring-2026
+
+# Check pending background recalculation
+pawtograder gradebook recalc status --class cs3500-spring-2026
+```
+
+### Export grades
+
+`gradebook export` streams the gradebook to a file with bounded memory, so it works for large classes. Render expressions are evaluated server-side when you pass `--render-expressions`.
+
+```bash
+# CSV with rendered values (letter grades, check marks, etc.)
+pawtograder gradebook export \
+  --class cs3500-spring-2026 \
+  --format csv \
+  --render-expressions \
+  --output grades.csv
+
+# JSON with full cell metadata
+pawtograder gradebook export \
+  --class cs3500-spring-2026 \
+  --format json \
+  --include-metadata \
+  --output grades.json
+```
+
+### Import grades from a CSV
+
+`gradebook import` reads a CSV, JSON array, or NDJSON file and bulk-updates the matching cells. It auto-detects the student identifier column (Email, SID, or student_id) and maps CSV headers to gradebook column slugs or names.
+
+```bash
+# Preview what would change
+pawtograder gradebook import \
+  --class cs3500-spring-2026 \
+  --file midterm.csv \
+  --dry-run
+
+# Import and wait for recalculation to settle
+pawtograder gradebook import \
+  --class cs3500-spring-2026 \
+  --file midterm.csv \
+  --wait
+```
+
+If a CSV header does not match any column slug or name, the import fails unless you map it explicitly with `--map 'CSV Header=column-slug'` or pass `--allow-unmatched` to skip it. Use `--create-missing-columns` to create new manual columns for unmapped headers.
+
+### Declarative schema sync
+
+`gradebook schema` lets you version-control the gradebook's structure (columns, groups, topics, expressions, and display order) in a YAML file and replicate it across classes.
+
+```bash
+# Export the current structure
+pawtograder gradebook schema export \
+  --class cs3500-fall-2025 \
+  --output gradebook.yml
+
+# Preview what would change in the new term
+pawtograder gradebook schema apply \
+  --class cs3500-spring-2026 \
+  --file gradebook.yml \
+  --dry-run
+
+# Apply it
+pawtograder gradebook schema apply \
+  --class cs3500-spring-2026 \
+  --file gradebook.yml \
+  --wait
+```
+
+The apply computes a fingerprint of the live gradebook before writing. If the gradebook changes between the preview and the apply, the command fails with a conflict error and nothing is written. Re-run to apply over the new state.
+
 ## Export a term's data
 
 `assessment export` writes a directory of assessment data for a whole class: subjects, sections, assignments, rubrics, submissions, scores, tests, hints, engagement, and gradebook cells. It is how you get a term's data out for research or program review.
