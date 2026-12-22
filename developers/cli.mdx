@@ -742,6 +742,258 @@ pawtograder repos copy-after-source-due \
 
 Per-repository failures are reported and set the exit code to 1 after the run finishes.
 
+## gradebook
+
+The `gradebook` command group manages gradebook columns, groups, topics, cells, schema, and recalculation. All commands require the `manage_gradebook` capability in the target class. `gradebook features` additionally requires an instructor role.
+
+Destructive or irreversible actions require `--yes` (or `--confirm`) unless `--dry-run` is set:
+
+- `columns delete`, `columns unrelease`, `columns convert-missing`
+- `columns release --release-instructor-only`
+- `groups delete`, `topics delete`
+- `cells set --all-students`
+- `schema apply` plans that delete columns, groups, or topics, or expose instructor-only columns
+
+### gradebook info
+
+```bash
+pawtograder gradebook info --class cs3500-spring-2026
+```
+
+Shows gradebook settings, feature flags, column counts, and pending recalculation status. Takes `-c`/`--class` (required) and `--json` (default `false`).
+
+### gradebook update
+
+```bash
+pawtograder gradebook update \
+  --class cs3500-spring-2026 \
+  --name "Spring 2026 Gradebook" \
+  --expression-prefix "scale = 1"
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `--name` | none | New gradebook name. |
+| `--description` | none | New gradebook description. |
+| `--expression-prefix` | none | Shared MathJS expression prefix prepended to every score and render expression. |
+| `--expression-prefix-file` | none | Read expression prefix from file. |
+| `--clear-expression-prefix` | `false` | Clear expression prefix to null. |
+| `--final-grade-column` | none | Column ID or slug for the final grade column. |
+| `--clear-final-grade-column` | `false` | Clear the final grade column. |
+| `--dry-run` | `false` | Preview changes without writing. |
+
+### gradebook features
+
+```bash
+# Show current feature flags
+pawtograder gradebook features --class cs3500-spring-2026
+
+# Enable column groups
+pawtograder gradebook features --class cs3500-spring-2026 --enable gradebook-column-groups
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `--enable` | none | Enable a feature: `gradebook-column-groups`, `gradebook-topics`, or `gradebook-what-if`. |
+| `--disable` | none | Disable a feature. |
+| `--dry-run` | `false` | Preview the toggle without writing. |
+
+`gradebook features` writes require an instructor role.
+
+### gradebook export
+
+Streams gradebook contents to CSV, JSON, or NDJSON with bounded memory. Suitable for large classes.
+
+```bash
+pawtograder gradebook export \
+  --class cs3500-spring-2026 \
+  --format csv \
+  --render-expressions \
+  --output grades.csv
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `-o`, `--output` | stdout | Output file path. |
+| `--format` | `csv` | Output format: `csv`, `json`, or `ndjson`. |
+| `--columns` | all | Column ID(s), slug(s), or glob(s). Repeatable. |
+| `--group` | none | Restrict to columns in this group (ID or name). |
+| `--topic` | none | Restrict to columns in this topic (ID or name). |
+| `--student` | all | Restrict to student(s) by email, SID, or profile UUID. Repeatable. |
+| `--section` | none | Restrict to class or lab section name/ID. |
+| `--view` | `private` | Gradebook view: `private` or `public`. |
+| `--include-dropped` | `false` | Include dropped/disabled students. |
+| `--include-metadata` | `false` | Include full cell metadata in JSON/NDJSON. |
+| `--render-expressions` | `false` | Evaluate column render expressions server-side. |
+
+### gradebook import
+
+Bulk-imports scores or full cell attributes from CSV, JSON, or NDJSON. Auto-detects the student identifier column (Email, SID, or student_id) and maps CSV headers to gradebook column slugs or names.
+
+```bash
+# Dry run
+pawtograder gradebook import \
+  --class cs3500-spring-2026 \
+  --file midterm.csv \
+  --dry-run
+
+# Import and wait for recalculation
+pawtograder gradebook import \
+  --class cs3500-spring-2026 \
+  --file midterm.csv \
+  --wait
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `-f`, `--file` | required | Path to CSV, JSON, or NDJSON file. |
+| `--format` | auto-detected | Input format: `csv`, `json`, or `ndjson`. |
+| `--id-column` | auto-detected | CSV header name or 0-based index identifying students. |
+| `--id-type` | auto-detected | Student identifier type: `email`, `sid`, or `student_id`. |
+| `--map` | none | Map CSV header to gradebook column slug/ID (or `ignore`), e.g. `--map 'Midterm=midterm-1'`. Repeatable. |
+| `--create-missing-columns` | `false` | Create new manual columns for unmapped CSV headers. |
+| `--default-max-score` | `100` | Default max score for newly created columns. |
+| `--clear-blanks` | `false` | Treat blank CSV cells as null (default skips blank cells). |
+| `--include-dropped` | `false` | Allow matching dropped students. |
+| `--chunk-size` | `1000` | Cells per bulk RPC chunk (1–2500). |
+| `--allow-unmatched` | `false` | Continue even if some students or columns do not match. |
+| `--dry-run` | `false` | Validate and compute diff counts without writing. |
+| `--wait` | `false` | Wait for recalculation to settle before exiting. |
+| `--wait-timeout` | `180` | Max seconds to wait when `--wait` is set. |
+
+### gradebook columns
+
+Subcommands: `list`, `get`, `create`, `update`, `delete`, `release`, `unrelease`, `reorder`, `move`, `auto-layout`, `convert-missing`, `validate-expression`.
+
+```bash
+# List with statistics
+pawtograder gradebook columns list --class cs3500-spring-2026 --stats
+
+# Get full details for one column
+pawtograder gradebook columns get hw-01 --class cs3500-spring-2026
+
+# Create a calculated column
+pawtograder gradebook columns create \
+  --class cs3500-spring-2026 \
+  --name "Final Grade" \
+  --slug final-grade \
+  --max-score 100 \
+  --score-expression 'mean(gradebook_columns("hw-*"))'
+
+# Release columns to students
+pawtograder gradebook columns release hw-01 hw-02 --class cs3500-spring-2026
+
+# Validate an expression before saving
+pawtograder gradebook columns validate-expression \
+  --class cs3500-spring-2026 \
+  --score-expression 'mean(gradebook_columns("hw-*"))' \
+  --sample 5
+```
+
+`columns delete`, `columns unrelease`, `columns convert-missing`, and `columns release --release-instructor-only` require `--yes`.
+
+### gradebook groups
+
+Subcommands: `list`, `create`, `rename`, `delete`, `add-columns`, `remove-columns`, `auto-group`.
+
+```bash
+pawtograder gradebook groups list --class cs3500-spring-2026
+pawtograder gradebook groups create --class cs3500-spring-2026 --name "Homeworks" --columns hw-01 hw-02 hw-03
+```
+
+`groups delete` requires `--yes`.
+
+### gradebook topics
+
+Subcommands: `list`, `create`, `rename`, `delete`, `set-attempt`, `remove-attempt`, `set-standing`, `suggest`.
+
+```bash
+pawtograder gradebook topics list --class cs3500-spring-2026
+pawtograder gradebook topics create \
+  --class cs3500-spring-2026 \
+  --name "Homework" \
+  --attempts hw-01:1 hw-02:2 \
+  --standing-rule best
+```
+
+`topics delete` requires `--yes`.
+
+### gradebook cells
+
+Subcommands: `list`, `set`.
+
+```bash
+# List cells with filters
+pawtograder gradebook cells list \
+  --class cs3500-spring-2026 \
+  --columns hw-01 \
+  --missing
+
+# Set a score for one student
+pawtograder gradebook cells set \
+  --class cs3500-spring-2026 \
+  --column hw-01 \
+  --student student@example.edu \
+  --score 85
+
+# Bulk-set all missing cells to 0 (requires --yes)
+pawtograder gradebook cells set \
+  --class cs3500-spring-2026 \
+  --column hw-01 \
+  --all-students \
+  --only-missing \
+  --score 0 \
+  --yes
+```
+
+`cells set --all-students` requires `--yes`.
+
+### gradebook schema
+
+Subcommands: `export`, `apply`.
+
+```bash
+# Export the current structure as YAML
+pawtograder gradebook schema export \
+  --class cs3500-fall-2025 \
+  --output gradebook.yml
+
+# Preview what would change
+pawtograder gradebook schema apply \
+  --class cs3500-spring-2026 \
+  --file gradebook.yml \
+  --dry-run
+
+# Apply (destructive plans require --yes)
+pawtograder gradebook schema apply \
+  --class cs3500-spring-2026 \
+  --file gradebook.yml \
+  --wait
+```
+
+The apply computes a structural fingerprint before writing. If the gradebook changes between the preview and the apply, the command fails with a conflict error (HTTP 409) and nothing is written. Re-run to apply over the new state.
+
+`--prune` deletes columns, groups, and topics not listed in the schema. Pruning requires `--yes`.
+
+### gradebook recalc
+
+Subcommands: `status`, `trigger`, `wait`.
+
+```bash
+# Check pending recalculation
+pawtograder gradebook recalc status --class cs3500-spring-2026
+
+# Trigger recalculation for all students
+pawtograder gradebook recalc trigger --class cs3500-spring-2026 --all
+
+# Wait for recalculation to settle
+pawtograder gradebook recalc wait --class cs3500-spring-2026 --timeout 300
+```
+
 ## Exporting student data
 
 Three commands write course data to disk: `assessment export`, `submissions export`, and `assessment deanonymize`. All three are gated by the same `--identity` contract, and all three can write student personal data. Read this section before running any of them.
