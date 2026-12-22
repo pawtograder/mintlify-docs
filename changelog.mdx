@@ -6,6 +6,31 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 22, 2026
+
+#### CBTF Proctoring
+- **CBTF check-in desk with PrairieTest integration** — A new check-in desk at `/proctor/<center>` lets proctors verify student IDs and check students in to computer-based exams alongside PrairieTest. Proctors tap a student's Husky Card on a USB reader; Pawtograder retrieves the official photo and NUID from Khoury Admin, confirms the student's PrairieTest reservation, and checks them in with one click. The desk shows the assigned seat, paper-exam instructions, accommodations, and a real-time Recent Check-Ins list synced across all desks at the center. See [CBTF Proctoring](/staff/cbtf-proctoring) ([#1522](https://github.com/pawtograder/platform/pull/1522))
+- **PrairieTest card-lookup API** — PrairieTest's own check-in screen can call Pawtograder's card-lookup API to turn a card swipe into a student's email, NUID, and name. Center admins issue and revoke API tokens from the center settings page. Tokens can optionally return the student's photo for display at check-in ([#1523](https://github.com/pawtograder/platform/pull/1523), [#1524](https://github.com/pawtograder/platform/pull/1524), [#1526](https://github.com/pawtograder/platform/pull/1526))
+
+### December 21, 2026
+
+#### Command line
+- **Gradebook operations in the CLI** — `pawtograder gradebook` exposes full gradebook management: inspect settings and columns, stream-export grades to CSV/JSON/NDJSON, bulk-import scores from CSV, manage columns/groups/topics, apply a declarative YAML/JSON schema, and control background recalculation. See [CLI](/staff/cli) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### Assignments
+- **Assignment staff repos created server-side** — Staff repositories for assignments are now created server-side with automatic retries, and instructors can see the creation state directly ([#1131](https://github.com/pawtograder/platform/pull/1131))
+
+#### Bug fixes
+- **Surveys: closed survey handling, overdue label, and past-due edits** — Submitting to a closed survey now shows a clear "survey is closed" message. The overdue label appears correctly once the due date passes. Published surveys can be edited after their due date has passed. The visual builder received accessibility improvements ([#1512](https://github.com/pawtograder/platform/pull/1512))
+- **Self-review: unified due date and status** — The self-review due date and status shown on the assignment page and in the submission toolbar are now consistent ([#1519](https://github.com/pawtograder/platform/pull/1519))
+- **Gradebook: stale override notes cleared on reset, single-column expression alignment, and manual staff-only columns persist** — Resetting a grade override now also clears the override note. Single-column expression results align correctly in the gradebook grid. Manual staff-only columns retain their scores after release ([#1507](https://github.com/pawtograder/platform/pull/1507))
+- **Exams: duplicate active submission warning, paper exam form fields, and CLI draft status** — The exam desk warns when a student has more than one active submission. Code-only form fields are hidden for paper exams. The CLI no longer shows a draft status for submitted exams ([#1508](https://github.com/pawtograder/platform/pull/1508))
+- **Office hours: group rosters and code references sync over realtime** — Group rosters and code references in office hours help requests now update in real time ([#1521](https://github.com/pawtograder/platform/pull/1521))
+- **Accessibility: student ARIA references, duplicate labels, landmarks, select chips, and AA contrast** — Multiple accessibility fixes across student-facing pages ([#1517](https://github.com/pawtograder/platform/pull/1517))
+- **SSO: coordinated sign-out across Coder and Forgejo** — Signing out of Pawtograder now also signs you out of Coder and Forgejo ([#1505](https://github.com/pawtograder/platform/pull/1505))
+
 ## August 2026
 
 ### August 19, 2026
