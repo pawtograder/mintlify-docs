@@ -271,6 +271,134 @@ The CLI exits `0` on success and `1` on any failure, and prints the reason. A fe
 - **Timeouts on long operations.** Set `PAWTOGRADER_HTTP_TIMEOUT_MS=600000` for a ten-minute limit. For artifact imports, a smaller `--batch-size` helps more than a longer timeout.
 - **Git or SSH failures.** Check `ssh -T git@github.com` and your membership in the course's GitHub organization, then retry with `--concurrency 1`.
 
+## Manage the gradebook from the command line
+
+`pawtograder gradebook` gives you full control over gradebook structure and scores from the terminal. All gradebook commands require the `manage_gradebook` capability; `gradebook features` additionally requires an instructor role.
+
+Destructive or irreversible actions — `columns delete`, `columns unrelease`, `columns convert-missing`, `columns release --release-instructor-only`, `groups delete`, `topics delete`, `cells set --all-students`, and destructive `schema apply` plans — require `--yes` / `--confirm` unless you pass `--dry-run`.
+
+### Inspect the gradebook
+
+```bash
+# Summary: settings, feature flags, column counts, pending recalculation
+pawtograder gradebook info -c cs3500-spring-2026
+
+# Columns in display order, with per-column statistics
+pawtograder gradebook columns list -c cs3500-spring-2026 --stats
+
+# Column groups and topics
+pawtograder gradebook groups list -c cs3500-spring-2026
+pawtograder gradebook topics list -c cs3500-spring-2026
+
+# Check pending background recalculation
+pawtograder gradebook recalc status -c cs3500-spring-2026
+```
+
+### Export grades
+
+`gradebook export` streams grades to a CSV, JSON, or NDJSON file with bounded memory, so it handles large gradebooks without loading everything at once. Render expressions are evaluated server-side.
+
+```bash
+# Stream to a CSV file with render expressions applied
+pawtograder gradebook export \
+  --class cs3500-spring-2026 \
+  --format csv \
+  --render-expressions \
+  --output grades.csv
+
+# Export only specific columns
+pawtograder gradebook export \
+  --class cs3500-spring-2026 \
+  --columns "hw-*" \
+  --output hw-grades.csv
+```
+
+### Import grades
+
+`gradebook import` reads a CSV, JSON array, or NDJSON file and writes scores in chunks. It auto-detects the student identifier column (Email, SID, or student_id) and maps CSV headers to gradebook columns by slug or name.
+
+```bash
+# Preview what would change without writing
+pawtograder gradebook import \
+  --class cs3500-spring-2026 \
+  --file midterm.csv \
+  --dry-run
+
+# Import and wait for recalculation to settle
+pawtograder gradebook import \
+  --class cs3500-spring-2026 \
+  --file midterm.csv \
+  --wait
+```
+
+Pass `--map 'CSV Header=column-slug'` to map a CSV column to a specific gradebook column, or `--map 'CSV Header=ignore'` to skip it. Pass `--create-missing-columns` to create new manual columns for unmapped headers.
+
+### Declarative schema sync
+
+Export the gradebook structure to YAML, edit it, and apply it to another class — or the same class after a term rollover.
+
+```bash
+# Export the current structure
+pawtograder gradebook schema export \
+  --class cs3500-spring-2026 \
+  --output gradebook.yml
+
+# Preview what would change in the target class
+pawtograder gradebook schema apply \
+  --class cs3500-spring-2027 \
+  --file gradebook.yml \
+  --dry-run
+
+# Apply and wait for recalculation
+pawtograder gradebook schema apply \
+  --class cs3500-spring-2027 \
+  --file gradebook.yml \
+  --wait
+```
+
+Pass `--prune` to delete columns, groups, and topics not listed in the schema. Destructive plans require `--yes`.
+
+### Manage columns, groups, and topics
+
+```bash
+# Create a calculated column
+pawtograder gradebook columns create \
+  --class cs3500-spring-2026 \
+  --name "Final Grade" \
+  --slug final-grade \
+  --max-score 100 \
+  --score-expression 'mean(gradebook_columns("hw-*")) * 0.4 + gradebook_columns("midterm") * 0.3 + gradebook_columns("final") * 0.3'
+
+# Validate an expression against real student data
+pawtograder gradebook columns validate-expression \
+  --class cs3500-spring-2026 \
+  --score-expression 'mean(gradebook_columns("hw-*"))' \
+  --sample 5
+
+# Release columns to students
+pawtograder gradebook columns release hw-01 hw-02 \
+  --class cs3500-spring-2026
+
+# Convert missing grades to 0
+pawtograder gradebook columns convert-missing hw-01 \
+  --class cs3500-spring-2026 \
+  --yes
+```
+
+### Trigger and wait on recalculation
+
+```bash
+# Trigger recalculation for all students and wait for it to finish
+pawtograder gradebook recalc trigger \
+  --class cs3500-spring-2026 \
+  --all \
+  --wait
+
+# Wait for any pending recalculation to settle
+pawtograder gradebook recalc wait \
+  --class cs3500-spring-2026
+```
+
 ## More commands
 
 The [CLI reference](/developers/cli) documents the rest of the command surface, including bulk student-repository maintenance (`repos sync-grade-workflow` and `repos copy-after-source-due`), batch import of grading comments and artifacts, assignment deletion, `submissions export`, `assessment deanonymize`, and the exact flags, defaults, and error messages for everything on this page.
