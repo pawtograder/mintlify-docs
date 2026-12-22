@@ -742,6 +742,98 @@ pawtograder repos copy-after-source-due \
 
 Per-repository failures are reported and set the exit code to 1 after the run finishes.
 
+## gradebook
+
+The `gradebook` group manages gradebook columns, groups, topics, cells, schema synchronization, and recalculation. All actions require `-c`/`--class`.
+
+### gradebook columns list
+
+```bash
+pawtograder gradebook columns list --class cs3500-spring-2026
+```
+
+Takes `-c`/`--class` (required) and `--json` (default `false`).
+
+### gradebook columns edit
+
+```bash
+pawtograder gradebook columns edit <column-id> \
+  --class cs3500-spring-2026 \
+  --name "Final Grade" \
+  --max-score 100
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `--name` | none | New display name for the column. |
+| `--max-score` | none | New maximum score. |
+| `--expression` | none | New score expression. |
+| `--render-expression` | none | New render expression. |
+
+### gradebook groups list
+
+```bash
+pawtograder gradebook groups list --class cs3500-spring-2026
+```
+
+Takes `-c`/`--class` (required) and `--json` (default `false`).
+
+### gradebook topics list
+
+```bash
+pawtograder gradebook topics list --class cs3500-spring-2026
+```
+
+Takes `-c`/`--class` (required) and `--json` (default `false`).
+
+### gradebook cells import
+
+Bulk-imports gradebook cell values from a CSV file.
+
+```bash
+pawtograder gradebook cells import \
+  --class cs3500-spring-2026 \
+  --file grades.csv \
+  --column hw-01 \
+  --dry-run
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `-f`, `--file` | required | CSV file with student identifiers and scores. |
+| `--column` | required | Gradebook column slug to import into. |
+| `--identity-column` | `email` | CSV column to use as the student identifier: `email` or `sis_id`. |
+| `--dry-run` | `false` | Preview changes without writing. |
+
+### gradebook schema sync
+
+Synchronizes the gradebook schema (column definitions) from a JSON or YAML file.
+
+```bash
+pawtograder gradebook schema sync \
+  --class cs3500-spring-2026 \
+  --file gradebook-schema.json \
+  --dry-run
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `-f`, `--file` | required | JSON or YAML file describing the column schema. |
+| `--dry-run` | `false` | Preview changes without writing. |
+
+### gradebook recalc
+
+Triggers a recalculation of all expression-based columns for the class.
+
+```bash
+pawtograder gradebook recalc --class cs3500-spring-2026
+```
+
+Takes `-c`/`--class` (required). Recalculation runs asynchronously; the command returns once the jobs are enqueued.
+
 ## Exporting student data
 
 Three commands write course data to disk: `assessment export`, `submissions export`, and `assessment deanonymize`. All three are gated by the same `--identity` contract, and all three can write student personal data. Read this section before running any of them.
