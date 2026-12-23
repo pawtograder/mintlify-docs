@@ -6,6 +6,54 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 23, 2026
+
+#### Lab sections
+- **Section time zones for meetings and lab deadlines** — Lab section meeting times and lab-based assignment deadlines now use each section's own time zone rather than the course-wide time zone. Sections without an explicit time zone continue to use the course default ([#1529](https://github.com/pawtograder/platform/pull/1529))
+
+#### Accessibility
+- **WCAG AA compliance on student pages** — The remaining WCAG AA failures on student-facing pages have been resolved and are now gated in CI, so regressions are caught automatically ([#1527](https://github.com/pawtograder/platform/pull/1527))
+
+### December 22, 2026
+
+#### Handout sync
+- **Git-based handout sync engine** — Handout sync now uses a dedicated git-transport worker instead of routing file content through an edge function. The new engine fetches and pushes directly via git, supports repositories of any size, and runs as a separate Kubernetes deployment with its own queue, metrics, and alerting. The REST engine remains the default; the git engine is enabled per deployment via a system setting ([#1185](https://github.com/pawtograder/platform/pull/1185))
+
+#### Privacy
+- **Staff manage and grade pages recorded at structure level** — The bug reporter now records 75 instructor and grading pages at the `structure` level, masking every text node so that student data is not captured in bug reports from those pages ([#1214](https://github.com/pawtograder/platform/pull/1214))
+
+### December 21, 2026
+
+#### CBTF / PrairieTest
+- **PrairieTest CBTF proctoring and ID-card check-in desk** — A new CBTF module adds a check-in desk for computer-based testing facilities. Staff can look up students by swiping an ID card, and the system resolves the card to a student UID via the PrairieTest card-lookup API ([#1522](https://github.com/pawtograder/platform/pull/1522))
+- **PrairieTest card-lookup API** — A bearer-token–protected endpoint accepts a card swipe and returns the matching student UID, enabling integration with PrairieTest's check-in flow ([#1523](https://github.com/pawtograder/platform/pull/1523))
+- **Static test-card provider and opt-in photos** — A static card provider is available for testing the card-lookup flow without a live card reader. Student photos can be included in card-lookup responses behind a per-deployment opt-in ([#1524](https://github.com/pawtograder/platform/pull/1524), [#1526](https://github.com/pawtograder/platform/pull/1526))
+
+#### Assignments
+- **Staff repositories created server-side with retries** — Assignment staff repositories (solution and grader repos) are now created server-side with automatic retries, and instructors can see the creation state directly from the assignment setup page ([#1131](https://github.com/pawtograder/platform/pull/1131))
+
+#### Surveys
+- **Closed survey handling, overdue label, and past-due edits** — Submitting to a closed survey is now rejected with a clear message. The overdue label is fixed. Published surveys can be edited after their due date has passed using atomic versioning, and the survey builder passes accessibility checks ([#1512](https://github.com/pawtograder/platform/pull/1512))
+
+#### Exams
+- **Duplicate active submission warning, paper exam field visibility, and CLI draft status** — Graders are warned when a student has more than one active submission. Code-only form fields are hidden for paper exams. The CLI no longer surfaces a draft status that does not apply ([#1508](https://github.com/pawtograder/platform/pull/1508))
+- **Exams feature flag enforced in enqueue RPCs, region locking, and batch status tracking** — The exams feature flag is now checked in the enqueue RPCs so exam jobs cannot be queued on courses without the feature. Exam question regions are locked during grading, and batch operations track `status_changed_at` ([#1516](https://github.com/pawtograder/platform/pull/1516))
+- **Exam extraction jobs bound to template pages; editor async races fixed** — Extraction jobs are now bound to the template page they belong to, preventing cross-page confusion. Async races in the exam editor that could cause stale saves have been resolved ([#1520](https://github.com/pawtograder/platform/pull/1520))
+
+#### Gradebook
+- **Stale override notes cleared, single-column expression alignment, and manual staff-only columns persisted** — Override notes are cleared when the override itself is removed. Single-column expressions align correctly in the gradebook grid. Manual staff-only columns are now persisted correctly across page loads ([#1507](https://github.com/pawtograder/platform/pull/1507))
+
+#### Self-review
+- **Unified due date and status, default descriptions on, and staff edit guard** — The self-review due date and status are now computed from a single source of truth. Description fields default to on for new self-reviews. Staff edits to a student's self-review are guarded to prevent accidental overwrites ([#1519](https://github.com/pawtograder/platform/pull/1519))
+
+#### Assignments
+- **Manual-assignment pending labels, guidance, and autograder stats unified** — The pending state label, student guidance text, and autograder statistics panel are now consistent across manual and autograded assignments ([#1518](https://github.com/pawtograder/platform/pull/1518))
+
+#### Accessibility
+- **Student ARIA references, duplicate labels, landmarks, select chips, and AA contrast** — A broad round of fixes to ARIA attributes, duplicate label IDs, landmark regions, page titles, select chip keyboard handling, and color contrast on student pages ([#1517](https://github.com/pawtograder/platform/pull/1517))
+
 ## August 2026
 
 ### August 19, 2026
