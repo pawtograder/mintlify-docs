@@ -18,11 +18,28 @@ sidebar. Assignment Home has two tabs: **Dashboard** and **Grading assigned to
 me**. Dashboard opens by default, unless you have submissions assigned to you for
 grading, in which case **Grading assigned to me** opens first.
 
-Above the tabs, the page header lists the assignment's **Released** and **Due**
-dates, its **Handout repo**, and its **Grader repo**. Courses with the
-[**suggested due date** feature flag](/staff/feature-flags#suggested-due-dates)
-enabled also see a **Suggested due** date, on assignments that have one — the pattern used for mastery or standards
-grading.
+### Assignment overview card
+
+Above the tabs, a compact overview card shows:
+
+- A lifecycle badge — **Scheduled**, **Open**, or **Past due** — that updates automatically.
+- An optional **Forgejo** badge for Forgejo-hosted assignments.
+- The assignment's **Released** and **Due** dates. Courses with the [**suggested due date** feature flag](/staff/feature-flags#suggested-due-dates) enabled also see a **Suggested due** date on assignments that have one.
+- For repo-backed assignments: inline **Handout** and **Solution** repository links, each showing the short repository name with a tooltip for the full `org/repo` path.
+- A **readiness pill** — **Ready for students N/N**, **Setting up…**, **Setup incomplete**, **No graded parts**, or **Setup failed** — that summarizes whether the assignment is ready for students.
+- Instructor-only export controls: **Export Grades** and **Download All Submissions**.
+
+### Repository setup and readiness drawer
+
+Clicking the readiness pill opens a slide-over drawer with full setup details:
+
+- **Staff repositories** — the handout and solution repository cards, each showing their setup state, attempt counts, any error messages, and a **Retry** button when setup has failed or been skipped.
+- **Ready for students** — the grouped checklist of readiness checks (handout revision recorded, grading workflow hash, solution repository, `pawtograder.yml` read, etc.), organized by handout and solution/autograder.
+- A **Refresh status** button to reload both the repository state and the checklist.
+
+When setup is in progress, retrying, failed, or missing graded parts, a compact inline alert appears inside the overview card with direct **Retry** and **View details** buttons, so you do not need to open the drawer to act on a problem.
+
+On assignment sub-tabs (Edit, Autograder, Rubric, etc.), a banner alerts you to any blocking repository issue and links back to **Assignment Home** where the full details and retry controls live.
 
 <Note>
 For a course-wide view across every assignment, use the
