@@ -1,0 +1,108 @@
+---
+title: "CBTF Proctoring"
+description: "Set up and use the PrairieTest check-in desk for computer-based testing facilities"
+icon: "id-card"
+---
+
+# CBTF Proctoring
+
+The CBTF check-in desk integrates Pawtograder with PrairieTest and your institution's student identity system to streamline ID-card verification and check-in at computer-based testing facilities.
+
+## How it works
+
+Proctors run two windows side by side:
+
+- **Window 1 — PrairieTest**: The authoritative session control room. Start and block sessions, manage session passwords, end or re-open student exams, extend time, handle paper-exam PDFs, and file cheating reports.
+- **Window 2 — Pawtograder check-in desk** (`/proctor/[center_id]`): The ID-card verification and check-in companion.
+
+When a student taps their institutional ID card on a USB card reader at the desk:
+
+1. Pawtograder looks up the student's identity (name, NUID, email, card status) and retrieves an ephemeral official photo.
+2. Pawtograder checks PrairieTest for a matching reservation at this facility today.
+3. The proctor visually verifies the student against the photo, reviews any room, paper-exam, accommodation, or late-arrival alerts, and clicks **Confirm Identity & Check In**.
+4. Pawtograder sends an idempotent check-in to PrairieTest, displays the assigned seat and any warnings, syncs the check-in to sibling desks in real time, and writes an audit record.
+
+Student photos and raw card serial numbers are never stored in the database, browser storage, logs, or telemetry.
+
+## Roles
+
+Proctoring access is per testing center and is independent of course enrollment.
+
+| Role | Scope | Permissions |
+| --- | --- | --- |
+| Platform admin | All centers | Create and edit centers, assign center admins and proctors, view every audit log |
+| Center admin | Assigned center(s) | Everything a proctor can do, plus manage proctors, edit desk settings, and view the full audit history |
+| Proctor | Assigned center(s) | Use the check-in desk, check in and undo pre-start check-ins, add desk notes, and view the last 24 hours of the center's audit log |
+
+## Setting up a testing center
+
+Platform admins manage testing centers at **Admin → Testing Centers** (`/admin/testing-centers`).
+
+1. Click **New testing center** and fill in:
+   - **Name** — the facility's display name.
+   - **Slug** — a short identifier used in URLs (lowercase letters, digits, and hyphens).
+   - **Time zone** — the IANA time zone where the facility is located.
+   - **PrairieTest center ID** — the numeric ID PrairieTest uses for this facility.
+   - **PrairieTest base URL** — defaults to `https://us.prairietest.com`.
+   - **PrairieTest token key** (optional) — if multiple centers use distinct API tokens, set a key suffix here. The edge function reads `PRAIRIETEST_API_TOKEN_<KEY>`.
+2. Configure desk settings (check-in lead time, rooms, card reader format) and click **Save**.
+3. Under **Staff**, add at least one center admin by exact email or NUID. The person must have signed in to Pawtograder at least once.
+
+Center admins add proctors and tune desk settings at `/proctor/<id>/settings`. They cannot change the PrairieTest binding or enable or disable the center.
+
+## Desk workstation setup
+
+1. Open PrairieTest in Window 1.
+2. Open Pawtograder at `/proctor/<id>` in Window 2. The layout is built for a half-screen window of 480–720 px and switches to two columns at 960 px and wider.
+3. Plug in the USB card reader in keyboard-wedge (HID) mode.
+
+The banner at the top of Window 2 shows the reader state:
+
+- **Green, CARD READER ARMED** — a tap will be captured.
+- **Blue, Scanner paused while typing** — focus is in a note or search field. Press Esc to re-arm.
+- **Amber with a red frame, WINDOW UNFOCUSED** — the last click was in another window, so a tap would type into it. Click anywhere in Window 2 first.
+
+<Warning>
+A USB card reader types into whichever OS window has focus. If you click into PrairieTest (Window 1), the banner turns amber and any card tap goes to that window. Click back into Window 2 before tapping the next card.
+</Warning>
+
+## Checking in a student
+
+**Card tap:** The student taps their ID card. The verification card appears with the official photo, name, NUID, and matching reservation(s). Review any alerts, then click **Confirm Identity & Check In** (or press Ctrl+Enter / Alt+C). The confirmation banner shows the assigned seat in large type and any paper-exam or accommodation warnings.
+
+**Manual lookup:** Click **Manual Lookup**, choose how you verified the student's identity (government photo ID, digital Husky Card, or staff override), enter the student's NUID or institutional email, and click **Look up**. The same verification card appears.
+
+<Note>
+The verification reason must be chosen before the lookup runs. It is bound into the lookup's signed token and recorded in the audit log.
+</Note>
+
+### Fallbacks
+
+| Situation | What to do |
+| --- | --- |
+| Khoury Admin unreachable or card not recognized | Use Manual Lookup by NUID or email, inspect a physical photo ID, and tick the physical-ID checkbox before confirming. |
+| PrairieTest unreachable | The desk still shows the Khoury photo. Verify the photo in Window 2, then check the student in from PrairieTest in Window 1. |
+| Student has no reservation today | The photo is withheld. Check the student's schedule in PrairieTest. |
+| Wrong room | The desk shows a wrong-room warning. Send the student to the correct room, or change the room filter if this desk serves it. |
+
+## Undoing a check-in
+
+Click **Undo** on a recent check-in (available before the student starts the exam). A confirmation popover asks for a reason. PrairieTest refuses an undo once the exam has started.
+
+## Recent check-ins
+
+The **Recent Check-Ins** panel shows today's check-ins and undos for the center, synced in real time across sibling desks. A **Lock Screen** button masks student names and NUIDs when the desk is unattended; names and NUIDs are also masked automatically after five minutes of inactivity.
+
+## Audit log
+
+The full audit log is at `/proctor/<id>/audit`. It records every check-in, undo, and rejected attempt with its outcome code, method, proctor name, and timestamp. Center admins and platform admins see the full history; plain proctors see the last 24 hours.
+
+## Card reader settings
+
+If the desk does not recognize taps, open **Settings → USB card reader** and compare the settings with what the reader emits:
+
+- **Min/max length** — the expected serial length after stripping prefix and suffix.
+- **Terminator** — Enter or Tab, depending on the reader's configuration.
+- **Strip prefix / suffix** — characters the reader adds around the serial (for example `;` and `?` for magstripe).
+- **Max inter-key gap** — increase this if the reader is slower than the default 50 ms between keystrokes.
+- **Duplicate-tap debounce** — the same card within this window (default 3 s) is ignored.
