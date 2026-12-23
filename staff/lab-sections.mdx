@@ -184,11 +184,15 @@ listing every lab section with the effective due date it would produce.
 Pawtograder computes the deadline per student:
 
 1. Find the student's lab section. If they have none, they get the assignment's plain due date.
-2. Within that section, find the most recent meeting that is not cancelled and whose end time falls at or before the assignment's due date. If no meeting qualifies, the student gets the plain due date.
-3. Add the **Minutes due after lab meeting** offset to that meeting's end time, in the course time zone.
+2. Within that section, find the most recent meeting that is not cancelled and whose end time falls at or before the assignment's due date. The end time is read in the section's own time zone (or the course time zone if the section has none).
+3. Add the **Minutes due after lab meeting** offset to that meeting's end time.
 
 Late token and extension calculations run on top of this result, so an extension
 is added to the lab-based deadline rather than to the original due date.
+
+<Note>
+If a lab section has its own **Time Zone** set (for example, an Oakland lab in a Boston course), the end time is read in that zone. A lab that ends at 5:00 PM Pacific is treated as ending at 5:00 PM Pacific, not 8:00 PM Eastern. The **Lab Section Due Date Preview** table shows the section's zone label next to any section that differs from the course zone.
+</Note>
 
 <Warning>
 Set an **End Time** on any section you use for lab-based due dates. The preview
