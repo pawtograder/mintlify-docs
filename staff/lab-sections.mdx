@@ -46,15 +46,16 @@ tell you which one you are on. Look at the buttons instead: the roster has
 
 ## Creating a section
 
-On the editor, click **Create Lab Section** to open the dialog. It has six fields:
+On the editor, click **Create Lab Section** to open the dialog. It has seven fields:
 
 <Frame>
-  <img src="/images/staff/lab-section-dialog-1787313949500.png" alt="The Create Lab Section dialog with fields for Name, Day of Week, Start Time, End Time, Lab Facilitators, Room Location and Description, and Cancel and Create buttons" />
+  <img src="/images/staff/lab-section-dialog-1787313949500.png" alt="The Create Lab Section dialog with fields for Name, Day of Week, Start Time, End Time, Time Zone, Lab Facilitators, Room Location and Description, and Cancel and Create buttons" />
 </Frame>
 
 - **Name** is required. The dialog suggests a form like `Lab Section A`.
 - **Day of Week** is required, and offers Monday through Sunday. It defaults to Monday.
-- **Start Time** is required and defaults to 10:00. **End Time** is optional, defaults to 11:00, and must be later than the start time.
+- **Start Time** is required and defaults to 10:00. **End Time** is required and defaults to 11:00, and must be later than the start time.
+- **Time Zone** is optional and defaults to the course time zone. Set it only for a section that meets in a different time zone — for example, an Oakland lab in a Boston course. When you change it, lab-based assignment deadlines for that section are recalculated from the new time zone, including deadlines that have already passed. If you previously entered the section's times converted to the course time zone, re-enter them in local time when you change this.
 - **Lab Facilitators** is required, and at least one must be selected. The list offers every instructor and grader in the course, with their role shown after the name.
 - **Room Location** is optional.
 - **Description** is optional, and appears under the section name in the table.
@@ -104,7 +105,7 @@ The editor's table has one row per section, sorted by name, 50 rows per page:
 | Column | What it shows |
 | --- | --- |
 | `Name` | Section name, with the description underneath |
-| `Schedule` | Day of week, then start and end time |
+| `Schedule` | Day of week, then start and end time. When the section has its own time zone, the abbreviated zone name (for example, `PT`) appears after the times. |
 | `Room Location` | The room, or `Not specified` |
 | `Lab Facilitators` | One line per facilitator, or `Not assigned` |
 | `Upcoming Meetings` | The next three meeting dates that are not cancelled, then `+N more` |
@@ -187,18 +188,16 @@ listing every lab section with the effective due date it would produce.
 Pawtograder computes the deadline per student:
 
 1. Find the student's lab section. If they have none, they get the assignment's plain due date.
-2. Within that section, find the most recent meeting that is not cancelled and whose end time falls at or before the assignment's due date. If no meeting qualifies, the student gets the plain due date.
-3. Add the **Minutes due after lab meeting** offset to that meeting's end time, in the course time zone.
+2. Within that section, find the most recent meeting that is not cancelled and whose end time falls at or before the assignment's due date. The end time is read in the section's own time zone (or the course time zone when the section has none). If no meeting qualifies, the student gets the plain due date.
+3. Add the **Minutes due after lab meeting** offset to that meeting's end time.
 
 Late token and extension calculations run on top of this result, so an extension
 is added to the lab-based deadline rather than to the original due date.
 
+The **Lab Section Due Date Preview** table shows the effective due date for each section. When a section has its own time zone, the section name is followed by the abbreviated zone name (for example, `Lab Section Oakland (PT)`) so you can see why that section's deadline differs from the others.
+
 <Warning>
-Set an **End Time** on any section you use for lab-based due dates. The preview
-table treats a missing end time as 23:59:59, but the deadline calculation builds
-its timestamp from the end time directly, so a section with no end time matches no
-meeting and its students fall back to the assignment's plain due date. The preview
-will not warn you.
+Set an **End Time** on any section you use for lab-based due dates. A section with no end time is treated as ending at 23:59:59 on its meeting day, which the preview table shows, but the preview will not warn you that the end time is missing.
 </Warning>
 
 Where the preview finds no qualifying meeting for a section, it prints "No lab

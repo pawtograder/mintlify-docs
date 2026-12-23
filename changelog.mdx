@@ -6,6 +6,45 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 23, 2026
+
+#### Lab sections
+- **Per-section time zones** — Each lab section and class section can now have its own time zone, so a course that runs labs on multiple campuses (for example, a Boston course with an Oakland lab) gets correct lab-based assignment deadlines. Set the time zone in the lab section editor; the assignment form's **Lab Section Due Date Preview** table shows the section's abbreviated zone name when it differs from the course. Calendar exports and the ICS feed use each section's own zone for meeting times ([#1529](https://github.com/pawtograder/platform/pull/1529))
+
+#### Accessibility
+- **Remaining WCAG AA failures cleared on student pages** — The last round of accessibility fixes on student-facing pages closes out the remaining WCAG AA failures and gates them in CI ([#1527](https://github.com/pawtograder/platform/pull/1527))
+
+### December 22, 2026
+
+#### CBTF Proctoring
+- **PrairieTest CBTF check-in desk** — A new check-in desk at `/proctor/[center_id]` integrates with PrairieTest and your institution's student identity system. Proctors run two windows side by side: PrairieTest for session control and Pawtograder for ID-card photo verification and check-in. A USB card reader tap looks up the student's official photo, confirms their PrairieTest reservation, and lets the proctor confirm identity and check in with one click. The desk syncs check-ins across sibling desks in real time, shows assigned seats and paper-exam alerts, and writes a FERPA-safe audit log. Student photos and raw card serials are never stored. Platform admins manage testing centers at **Admin → Testing Centers**. See [CBTF Proctoring](/staff/cbtf-proctoring) ([#1522](https://github.com/pawtograder/platform/pull/1522), [#1523](https://github.com/pawtograder/platform/pull/1523), [#1524](https://github.com/pawtograder/platform/pull/1524), [#1526](https://github.com/pawtograder/platform/pull/1526))
+
+#### Handout sync
+- **Git-based handout sync engine** — Handout sync now uses a dedicated git worker instead of the GitHub REST API, so large files and deletions are handled reliably and file content never passes through an edge isolate's memory. The switch is transparent to instructors; the sync behavior and the **Repositories** page are unchanged ([#1185](https://github.com/pawtograder/platform/pull/1185))
+
+### December 21, 2026
+
+#### Assignments
+- **Repository setup runs server-side with retries** — Creating an assignment now queues handout and solution repository creation as background jobs rather than running them in the browser. The assignment overview shows a **Repository setup** panel with the status of each repository (Queued, Creating, Ready, or Failed) and a readiness checklist. If creation fails, a **Retry** button appears. An alert escalates on every assignment tab while a repository that students depend on is not yet ready ([#1131](https://github.com/pawtograder/platform/pull/1131))
+
+#### Self-review
+- **Unified self-review due dates and submitted status** — The student Assignments tab now reads the self-review due date directly from the `review_assignments` row, so dates set via `release_at`, extensions, or early finalization are always correct. The submitted status also reads from the same row, so group self-reviews reliably show **Submitted** once any group member completes the review ([#1519](https://github.com/pawtograder/platform/pull/1519))
+- **Rubric descriptions on by default for self-reviews** — When a student is completing or viewing a self-review, rubric descriptions are shown by default in the sidebar. The toggle still works to hide them ([#1519](https://github.com/pawtograder/platform/pull/1519))
+- **Staff self-review edit guard** — When staff view a student's self-review rubric, editing is locked by default with a **Student self-review (read-only)** banner. An **Unlock for editing** button opens a click-through confirmation dialog before allowing changes, preventing accidental edits while grading ([#1519](https://github.com/pawtograder/platform/pull/1519))
+
+#### Gradebook
+- **Stale override notes cleared on Reset** — The **Reset** button on a grade override now also clears the auto-generated `"Missing value converted to 0"` note, so it does not linger after the override is removed ([#1507](https://github.com/pawtograder/platform/pull/1507))
+- **Staff-only checkbox persisted for manual columns** — The **Staff-only column** checkbox now saves correctly for manual (no score expression) columns in both the Add Column and Edit Column dialogs. Marking an already-released column as staff-only also sets it back to unreleased ([#1507](https://github.com/pawtograder/platform/pull/1507))
+- **Single-column expressions evaluate correctly** — A bare `gradebook_columns("slug")` expression and `sum(gradebook_columns("slug"))` now evaluate to the student's numeric score rather than producing NaN or a type error. Bare multi-column globs (`gradebook_columns("hw-*")`) are now flagged as errors in the Expression Builder and block saving, since they return a list rather than a single score ([#1507](https://github.com/pawtograder/platform/pull/1507))
+
+#### Surveys
+- **Editing past-due published surveys** — Editing a published survey whose due date has already passed is now allowed. The save is atomic so concurrent edits cannot silently overwrite each other ([#1512](https://github.com/pawtograder/platform/pull/1512))
+
+#### Accessibility
+- **Student page ARIA and contrast fixes** — Fixed ARIA references, duplicate labels, landmark and title issues, select chips, and AA contrast on student-facing pages ([#1517](https://github.com/pawtograder/platform/pull/1517))
+
 ## August 2026
 
 ### August 19, 2026
