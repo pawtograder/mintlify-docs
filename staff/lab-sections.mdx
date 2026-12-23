@@ -188,18 +188,16 @@ listing every lab section with the effective due date it would produce.
 Pawtograder computes the deadline per student:
 
 1. Find the student's lab section. If they have none, they get the assignment's plain due date.
-2. Within that section, find the most recent meeting that is not cancelled and whose end time falls at or before the assignment's due date. If no meeting qualifies, the student gets the plain due date.
-3. Add the **Minutes due after lab meeting** offset to that meeting's end time, in the course time zone.
+2. Within that section, find the most recent meeting that is not cancelled and whose end time falls at or before the assignment's due date. The end time is read in the section's own time zone (or the course time zone when the section has none). If no meeting qualifies, the student gets the plain due date.
+3. Add the **Minutes due after lab meeting** offset to that meeting's end time.
 
 Late token and extension calculations run on top of this result, so an extension
 is added to the lab-based deadline rather than to the original due date.
 
+The **Lab Section Due Date Preview** table shows the effective due date for each section. When a section has its own time zone, the section name is followed by the abbreviated zone name (for example, `Lab Section Oakland (PT)`) so you can see why that section's deadline differs from the others.
+
 <Warning>
-Set an **End Time** on any section you use for lab-based due dates. The preview
-table treats a missing end time as 23:59:59, but the deadline calculation builds
-its timestamp from the end time directly, so a section with no end time matches no
-meeting and its students fall back to the assignment's plain due date. The preview
-will not warn you.
+Set an **End Time** on any section you use for lab-based due dates. A section with no end time is treated as ending at 23:59:59 on its meeting day, which the preview table shows, but the preview will not warn you that the end time is missing.
 </Warning>
 
 Where the preview finds no qualifying meeting for a section, it prints "No lab
