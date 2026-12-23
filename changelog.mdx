@@ -6,6 +6,24 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 23, 2026
+
+#### Assignments
+- **Overhauled instructor Assignment Home** — The assignment overview page now has a compact header card showing the lifecycle badge (Scheduled / Open / Past due), schedule metadata, and repository links. Repository setup status and the "Ready for students" checklist move into an on-demand slide-over drawer, keeping the Dashboard and Grading tabs above the fold. When setup fails or is running close to the release date, a compact inline alert with direct Retry and View details buttons appears in the header. Sub-tabs (Edit, Autograder, Rubric, etc.) show a banner that links back to Assignment Home when a repository is not ready ([#1534](https://github.com/pawtograder/platform/pull/1534))
+- **Assignment staff repos created server-side with retries** — Staff handout and solution repositories are now created in the background with automatic retries and instructor-visible state, so a transient GitHub error no longer leaves setup permanently stuck ([#1131](https://github.com/pawtograder/platform/pull/1131))
+
+#### Gradebook
+- **Per-section grade release** — Normal (manually-entered or imported) gradebook columns can now be released or unreleased for a subset of students. The column header shows a mixed-release indicator when some students can see their grade and others cannot. Clicking the indicator opens a **Release details** dialog with a per-class-section and per-lab-section breakdown and inline release/unrelease actions. The column menu gains **Release visible students** and **Unrelease visible students** actions that act on the students currently shown after any row filter. Cells not yet released to the student show an eye-off marker ([#809](https://github.com/pawtograder/platform/pull/809))
+- **Release-aware gradebook expressions** — Two new expression functions: `is_released(gradebook_columns("slug"))` returns `true` when the student can see a normal column's grade; `assignment_released("slug", round?)` returns `true` when the student can see an assignment's grade for a given review round. Calculated column headers now show whether students see the same value as staff, with a tooltip showing released vs. graded review counts ([#809](https://github.com/pawtograder/platform/pull/809))
+
+#### Lab sections
+- **Per-section time zones for meetings and lab deadlines** — Lab sections and class sections can now have their own IANA time zone, set from the section editor. An Oakland lab in a Boston course can now end at 5 PM Pacific, and lab-based assignment deadlines are computed in the lab's own zone. The assignment form's Lab Section Due Date Preview labels sections that meet in a different zone. The course calendar and ICS feed use each section's zone for its meetings, with correct DST handling ([#1529](https://github.com/pawtograder/platform/pull/1529))
+
+#### Accessibility
+- **WCAG AA fixes on student pages** — Cleared the remaining WCAG AA failures on student-facing pages and gated them in CI so they cannot regress ([#1527](https://github.com/pawtograder/platform/pull/1527))
+
 ## August 2026
 
 ### August 19, 2026
