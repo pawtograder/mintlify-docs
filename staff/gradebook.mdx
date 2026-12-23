@@ -26,9 +26,32 @@ Creating an assignment automatically creates a matching gradebook column, so gra
 
 ## Student Visibility of Grades
 
-The **"released"** status in the gradebook determines whether students can see a particular column and its grades. For imported or manually-entered columns, instructors have direct control over this visibility — they can release columns to make them visible to students or unrelease them to hide grades during grading periods or for sensitive assessments. This setting is at the column level only (you can't release or unrelease individual grades).
+The **"released"** status in the gradebook determines whether students can see a particular column and its grades. For imported or manually-entered columns, instructors have direct control over this visibility — they can release columns to make them visible to students or unrelease them to hide grades during grading periods or for sensitive assessments.
 
 For columns that are automatically calculated by Pawtograder (via an expression), students always see the current calculation *based only on what they can see*. For example, a column defined as the average of all homeworks shows each student the average of the homework columns you have released to them.
+
+### Per-section release
+
+For normal (manual or imported) columns, you can release or unrelease grades for a subset of students rather than the whole class at once. This is useful when you want to release grades section by section.
+
+**From the column header menu**, open the column's chevron menu to find:
+
+- **Release visible students (N)** / **Unrelease visible students (N)** — acts on the students currently shown after any row filter (for example, a section or lab section filter). Apply a section filter first, then use this action to release only that section.
+- **Release details…** — opens a dialog showing how many students in each class section and lab section have their grade released, with **Release** and **Unrelease** buttons per section.
+
+The release details dialog also shows the overall count ("N of M students can see their grade") and lets you release or unrelease all students at once.
+
+<Note>
+Per-section release only applies to normal (manual or imported) columns. Calculated columns derive their visibility from their dependencies, and staff-only columns use the permanent atomic release path.
+</Note>
+
+The column header icon reflects the release state:
+
+- **Open lock (green)** — released to all students.
+- **Closed lock (orange)** — not released to any student.
+- **Info icon (red)** — mixed: some students can see their grade and others cannot. Click the icon to open the release details dialog.
+
+For calculated columns, the header icon shows whether students see the same value as staff, based on whether the column's dependencies (gradebook columns and assignment review rounds) are released.
 
 ### Staff-Only Columns
 
@@ -70,7 +93,9 @@ The chevron in each column header opens a menu with:
 - **Sort Ascending**, **Sort Descending**, **Clear Sort**
 - **Edit Column**: open the column editor (name, maximum score, score expression, render expression, and staff-only)
 - **Move Left**, **Move Right**
-- **Release Column**, **Unrelease Column**: shown only for manually-entered columns and for staff-only columns
+- **Release Column**, **Unrelease Column**: shown only for manually-entered columns and for staff-only columns; releases or unreleases the entire column for all students
+- **Release visible students (N)** / **Unrelease visible students (N)**: shown only for normal (manual or imported) columns; acts on the students currently visible after row filters
+- **Release details…**: shown only for normal columns; opens the per-section release breakdown dialog
 - **Convert Missing to 0**: shown only for manually-entered columns and for columns whose score expression starts with `assignments(`
 - **Delete Column**
 
@@ -217,6 +242,33 @@ hw_score = gradebook_columns("hw-01").score
 <Warning>
 Only `*` expands a pattern into an array. Dependency validation in the editor uses full glob matching, so a pattern like `hw-0?` resolves and saves without complaint, but at evaluation time it is treated as one literal slug and matches nothing.
 </Warning>
+
+#### `is_released(gradebook_columns("slug"))`
+
+Returns `true` when a normal (manual or imported) column's cell is released to the student. For an array (from a glob pattern), returns `true` only if every cell is released.
+
+`is_released` is always `false` for calculated columns (including assignment-backed ones) and staff-only columns — their private `released` flag is bookkeeping, not what the student sees. For assignment grades, use `assignment_released` instead.
+
+The Expression Builder shows a warning (not an error) when the argument matches a calculated or staff-only column.
+
+```javascript
+# Show the real score once released, otherwise show 100 as a placeholder
+case_when([is_released(gradebook_columns("hw-1")), gradebook_columns("hw-1"); true, 100])
+```
+
+#### `assignment_released("assignment-slug"[, "review-round"])`
+
+Returns `true` when the student can see the assignment's grade for the given review round (defaults to `"grading-review"`). Takes a literal slug — no glob expansion.
+
+`assignment_released` is `false` for a student with no submission (there is no review to release). To give non-submitters 0 once grades are out, add a normal column (for example `hw-1-graded`) that you release when the reviews are released:
+
+```javascript
+case_when([
+  assignment_released("hw-1"), assignments("hw-1");
+  is_released(gradebook_columns("hw-1-graded")), 0;
+  true, 100
+])
+```
 
 #### `assignments("assignment-slug"[, "review-round"])`
 

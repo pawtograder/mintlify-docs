@@ -6,6 +6,31 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 23, 2026
+
+#### Gradebook
+- **Per-section grade release** — Normal (manual or imported) gradebook columns can now be released or unreleased for a subset of students. Use the column header menu to release or unrelease the students currently visible after a row filter (for example, a section filter), or open **Release details…** to see a breakdown by class section and lab section with per-section release and unrelease buttons. The column header icon now shows whether a column is fully released (open lock), not released (closed lock), or mixed (info icon, click to open the details dialog). Calculated column headers now also show whether students see the same value as staff, based on whether the column's assignment review rounds and gradebook dependencies are released ([#809](https://github.com/pawtograder/platform/pull/809))
+- **Release-aware expression functions** — Two new functions are available in gradebook score expressions: `is_released(gradebook_columns("slug"))` returns `true` when a normal column's cell is released to the student, and `assignment_released("slug")` returns `true` when the student can see the assignment's grade for a given review round. Both work in the expression tester, the what-if view, and the CLI ([#809](https://github.com/pawtograder/platform/pull/809))
+
+#### Lab sections
+- **Section time zones** — Lab sections and class sections can now have their own time zone, for courses that run labs on multiple campuses. A lab section's start and end times are read in its own zone (or the course zone if none is set), including for lab-based assignment deadlines. The lab section dialog now includes a **Time Zone** field, and the class sections table has a clock icon to set the zone for each section. Meeting times in the course calendar and ICS feed use the section's zone ([#1529](https://github.com/pawtograder/platform/pull/1529))
+
+#### CBTF Proctoring
+- **PrairieTest CBTF check-in desk** — A new proctoring feature integrates Pawtograder with PrairieTest for ID-card photo verification and exam check-in at Computer-Based Testing Facilities. Proctors run Pawtograder beside PrairieTest in a two-window setup: a USB HID card reader tap looks up the student's official photo and PrairieTest reservation, the proctor verifies identity and clicks Confirm, and Pawtograder checks the student in to PrairieTest and syncs the result to sibling desks in real time. Student photos and raw card serials are never stored. Platform admins configure testing centers and staff from **Admin → Testing Centers**; proctors reach the desk from the **CBTF Proctoring** card on the course list page. See [CBTF Proctoring](/staff/cbtf-proctoring) ([#1522](https://github.com/pawtograder/platform/pull/1522), [#1523](https://github.com/pawtograder/platform/pull/1523), [#1524](https://github.com/pawtograder/platform/pull/1524), [#1526](https://github.com/pawtograder/platform/pull/1526))
+
+#### Assignments
+- **Server-side repository setup with retries and status** — Assignment handout and solution repositories are now created by a background job rather than in the browser. The assignment overview page shows a **Repository setup** panel with the current state (Queued, Creating…, Ready, or Failed), a readiness checklist, and a **Retry** button when creation fails. Alerts on every assignment tab escalate as the release date approaches if a repository is not ready ([#1131](https://github.com/pawtograder/platform/pull/1131))
+
+#### Self-review
+- **Unified due date and submitted status** — The student Assignments dashboard now uses the authoritative `review_assignments.due_date` for self-review due dates (fixing incorrect dates when `release_at` or extensions applied) and reads `review_assignment_completed_at` for submitted status (fixing group self-reviews not showing as submitted). The self-review notice on the assignment page now shows a **Self Review Submitted** state with a **View Self Review** link once submitted, and shows the scheduled `release_at` time when one is set ([#1519](https://github.com/pawtograder/platform/pull/1519))
+- **Rubric descriptions on by default for self-reviews** — The **Show rubric descriptions** toggle in the rubric sidebar now defaults to on for students completing or viewing a self-review, so the self-review prompts are visible without hunting for the toggle. It stays off by default for students reading a released grading rubric ([#1519](https://github.com/pawtograder/platform/pull/1519))
+- **Staff self-review edit guard** — Staff viewing a student's self-review rubric now see a read-only banner (**Student self-review (read-only)**) with an **Unlock for editing** button that opens a click-through confirmation dialog before editing is enabled. This prevents accidental changes to a student's self-review while grading ([#1519](https://github.com/pawtograder/platform/pull/1519))
+
+#### Accessibility
+- **WCAG AA fixes on student pages** — Remaining WCAG AA failures on student-facing pages have been cleared and are now gated in CI ([#1527](https://github.com/pawtograder/platform/pull/1527))
+
 ## August 2026
 
 ### August 19, 2026

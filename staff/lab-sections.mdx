@@ -46,15 +46,16 @@ tell you which one you are on. Look at the buttons instead: the roster has
 
 ## Creating a section
 
-On the editor, click **Create Lab Section** to open the dialog. It has six fields:
+On the editor, click **Create Lab Section** to open the dialog. It has seven fields:
 
 <Frame>
-  <img src="/images/staff/lab-section-dialog-1787313949500.png" alt="The Create Lab Section dialog with fields for Name, Day of Week, Start Time, End Time, Lab Facilitators, Room Location and Description, and Cancel and Create buttons" />
+  <img src="/images/staff/lab-section-dialog-1787313949500.png" alt="The Create Lab Section dialog with fields for Name, Day of Week, Start Time, End Time, Time Zone, Lab Facilitators, Room Location and Description, and Cancel and Create buttons" />
 </Frame>
 
 - **Name** is required. The dialog suggests a form like `Lab Section A`.
 - **Day of Week** is required, and offers Monday through Sunday. It defaults to Monday.
 - **Start Time** is required and defaults to 10:00. **End Time** is optional, defaults to 11:00, and must be later than the start time.
+- **Time Zone** is optional and defaults to the course time zone. Set this only for a section that meets in a different time zone — for example, an Oakland lab in a Boston course. The start and end times above are read in this zone, including for lab-based assignment deadlines. Changing the time zone recalculates the section's lab-based assignment deadlines, including deadlines that have already passed.
 - **Lab Facilitators** is required, and at least one must be selected. The list offers every instructor and grader in the course, with their role shown after the name.
 - **Room Location** is optional.
 - **Description** is optional, and appears under the section name in the table.
@@ -187,8 +188,8 @@ listing every lab section with the effective due date it would produce.
 Pawtograder computes the deadline per student:
 
 1. Find the student's lab section. If they have none, they get the assignment's plain due date.
-2. Within that section, find the most recent meeting that is not cancelled and whose end time falls at or before the assignment's due date. If no meeting qualifies, the student gets the plain due date.
-3. Add the **Minutes due after lab meeting** offset to that meeting's end time, in the course time zone.
+2. Within that section, find the most recent meeting that is not cancelled and whose end time falls at or before the assignment's due date. The end time is read in the section's own time zone (or the course time zone if the section has none). If no meeting qualifies, the student gets the plain due date.
+3. Add the **Minutes due after lab meeting** offset to that meeting's end time.
 
 Late token and extension calculations run on top of this result, so an extension
 is added to the lab-based deadline rather than to the original due date.
@@ -201,10 +202,18 @@ meeting and its students fall back to the assignment's plain due date. The previ
 will not warn you.
 </Warning>
 
+When a section has its own time zone, the **Lab Section Due Date Preview** table shows the zone abbreviation next to the section name (for example, "Lab Section B (PT)") so you can see why that section's deadline differs from others.
+
 Where the preview finds no qualifying meeting for a section, it prints "No lab
 meeting before due date" in place of a date. See
 [Assignment Configuration](/staff/assignments/configuration) for the rest of the
 assignment form.
+
+## Class section time zones
+
+Class sections can also have their own time zone, set from **Course Settings → Class Sections** using the clock icon next to each section. This affects how the section's meeting times appear in the course calendar and ICS feed — it does not affect assignment deadlines, which are only driven by lab sections.
+
+A section with no time zone set inherits the course time zone. The class sections table shows the effective time zone for each section; sections using the course default show "Course (America/New_York)" or similar.
 
 ## Where else lab sections are used
 
