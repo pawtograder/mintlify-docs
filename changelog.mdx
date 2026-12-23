@@ -6,6 +6,34 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 23, 2026
+
+#### Assignments
+- **Overhauled instructor Assignment Home** — The assignment overview page now shows a compact header card with a lifecycle badge (Scheduled / Open / Past due), inline handout and solution repository links, and a readiness pill that summarizes setup status at a glance. Clicking the pill opens a slide-over drawer with full repository setup details, the grouped readiness checklist, and Retry controls. When setup is failing or incomplete, an inline alert with direct Retry and View details buttons appears in the card. Sub-tabs (Edit, Autograder, Rubric, etc.) show a banner that links back to Assignment Home instead of duplicating the full panel ([#1534](https://github.com/pawtograder/platform/pull/1534))
+- **Assignment staff repositories created server-side with retries** — Handout and solution repositories are now created in the background after an assignment is created, with automatic retries on failure and instructor-visible state on Assignment Home ([#1131](https://github.com/pawtograder/platform/pull/1131))
+
+#### Gradebook
+- **Per-section grade release** — Normal (manually-entered or imported) gradebook columns can now be released or unreleased for a subset of students. The column header menu gains **Release visible students (N)** and **Unrelease visible students (N)** actions that act on the students currently visible after any row filter, and a **Release details…** dialog that shows a per-class-section and per-lab-section breakdown with individual release controls. The column header badge now shows mixed state (info icon) when some students can see their grade and others cannot, and clicking it opens the release details dialog. Calculated column headers now accurately report whether students see the same value as staff, based on whether the column's assignment review rounds and gradebook dependencies are released ([#809](https://github.com/pawtograder/platform/pull/809))
+- **New expression functions: `is_released` and `assignment_released`** — Score expressions can now branch on whether a grade is visible to the student. `is_released(gradebook_columns("slug"))` is true when a normal column's cell is released; `assignment_released("slug")` is true when the student can see the assignment's grading review. Both work in the expression tester, the what-if view, and the CLI. See [Gradebook](/staff/gradebook) ([#809](https://github.com/pawtograder/platform/pull/809))
+
+#### Lab sections
+- **Per-section time zones for meetings and lab deadlines** — Lab sections and class sections can now have their own IANA time zone, set from the section editor. When a lab section has a time zone, its start and end times are read in that zone for both calendar exports and lab-based assignment deadlines. An Oakland lab in a Boston course can now end at 5:00 PM Pacific and have its deadline computed correctly. The assignment form's Lab Section Due Date Preview shows the section's zone label next to any section that differs from the course zone. Class section time zones affect calendar and ICS exports only ([#1529](https://github.com/pawtograder/platform/pull/1529))
+
+#### Self-review
+- **Rubric descriptions on by default** — The self-review rubric sidebar now shows rubric descriptions alongside each check by default, so students see the full context without having to turn on a switch. The switch is still available to hide descriptions if preferred ([#1519](https://github.com/pawtograder/platform/pull/1519))
+
+#### Bug fixes
+- **Gradebook: stale override notes cleared, manual staff-only columns persist** — Clearing a score override no longer leaves a stale override note visible. Manual staff-only columns now persist correctly after being saved ([#1507](https://github.com/pawtograder/platform/pull/1507))
+- **Exams: duplicate active submission warning, paper exam field visibility, CLI draft status** — Staff now see a warning when a student has duplicate active submissions. Code-only form fields are hidden for paper exams. The CLI no longer shows a draft status that does not apply ([#1508](https://github.com/pawtograder/platform/pull/1508))
+- **Surveys: closed survey handling, overdue label, past-due published edits** — Submitting to a closed survey now shows a clear error. The overdue label is fixed. Published surveys can be edited after their due date with atomic versioning ([#1512](https://github.com/pawtograder/platform/pull/1512))
+
+### December 22, 2026
+
+#### Assignments
+- **Git-based handout sync engine** — A new git-based engine for syncing handout updates to student repositories replaces the REST-based path for courses that opt in. The engine runs in a dedicated worker, streams file content directly via git transport, handles merge conflicts, and supports shadow mode for safe rollout. The routing switch is in `system_settings` and defaults to the existing REST engine ([#1185](https://github.com/pawtograder/platform/pull/1185))
+
 ## August 2026
 
 ### August 19, 2026
