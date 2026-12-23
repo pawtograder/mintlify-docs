@@ -1,0 +1,60 @@
+---
+title: "CBTF / PrairieTest"
+description: "Set up and run a computer-based testing facility check-in desk with PrairieTest ID-card integration"
+icon: "id-card"
+---
+
+# CBTF / PrairieTest
+
+Pawtograder's CBTF module integrates with [PrairieTest](https://prairietest.com) to support computer-based testing facility (CBTF) check-in workflows. Staff at the check-in desk can look up students by swiping an ID card, and the system resolves the card to a student record in real time.
+
+<Note>
+The CBTF module is a deployment-level feature. It must be enabled by a Pawtograder administrator before it appears in your course. Contact your administrator if you need access.
+</Note>
+
+## How check-in works
+
+When a student arrives at the CBTF, the check-in desk operator swipes the student's university ID card. Pawtograder sends the card data to the PrairieTest card-lookup API, which returns the student's UID. Pawtograder then looks up the matching enrolled student and displays their information to the desk operator.
+
+The flow is:
+
+1. Operator opens the check-in desk page in Pawtograder.
+2. Student swipes their ID card into the card reader attached to the desk computer.
+3. Pawtograder calls the PrairieTest card-lookup API with the card data and a bearer token.
+4. The API returns the student's UID.
+5. Pawtograder resolves the UID to an enrolled student and shows their name, photo (if opt-in photos are enabled), and check-in status.
+
+## Opening the check-in desk
+
+Navigate to **CBTF → Check-in Desk** in the course navigation bar. The page is available to instructors and graders.
+
+The desk page shows a card-swipe input field that is focused automatically. When the card reader sends its data, the field captures it and triggers the lookup without any additional keypress.
+
+## Student photos
+
+If your deployment has opted in to student photos, the check-in desk displays the student's photo alongside their name after a successful card lookup. Photos are sourced from the university directory and are shown only to staff on the check-in desk page.
+
+<Note>
+Student photos are an opt-in feature at the deployment level. Whether photos appear depends on your institution's configuration, not on a per-course setting.
+</Note>
+
+## Static test-card provider
+
+For testing the check-in flow without a live card reader or a connection to PrairieTest, a static card provider is available. When enabled by an administrator, swiping a configured test card returns a predetermined student record, so you can verify the desk UI and your network configuration before a real exam session.
+
+<Warning>
+The static card provider is intended for testing only. Do not use it during a live exam session, as it bypasses the real card-lookup API and will not reflect actual student check-in data.
+</Warning>
+
+## API authentication
+
+The PrairieTest card-lookup API uses bearer-token authentication. The token is configured at the deployment level by a Pawtograder administrator and is not visible to course staff. If card lookups are failing with authentication errors, contact your administrator to verify the token is current.
+
+## Troubleshooting
+
+| Symptom | Likely cause | What to do |
+| --- | --- | --- |
+| Card swipe produces no result | Card reader not sending to the focused field | Click the swipe input field and try again |
+| "Student not found" after a valid swipe | Student is not enrolled in this course, or their UID is not linked | Check enrollment; ask the student to log in to Pawtograder to link their account |
+| Authentication error | Bearer token expired or misconfigured | Contact your Pawtograder administrator |
+| Photo not shown | Photos not enabled for this deployment | Contact your administrator |
