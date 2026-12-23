@@ -101,7 +101,30 @@ Each gauge family is reset only after its query succeeds, so a transient RPC fai
 
 All eight are gauges with no labels, sourced from the `get_async_queue_sizes` RPC.
 
-`pawtograder_queue_oldest_message_seconds{queue}` reports the age of the oldest message per queue, including messages deferred by retry backoff. The `queue` label takes one of: `async_calls`, `async_calls_dlq`, `async_calls_low_priority`, `gradebook_row_recalculate`, `gradebook_row_recalculate_dlq`, `discord_async_calls`, `discord_async_calls_dlq`, `notification_emails`.
+`pawtograder_queue_oldest_message_seconds{queue}` reports the age of the oldest message per queue, including messages deferred by retry backoff. The `queue` label takes one of: `async_calls`, `async_calls_dlq`, `async_calls_low_priority`, `gradebook_row_recalculate`, `gradebook_row_recalculate_dlq`, `discord_async_calls`, `discord_async_calls_dlq`, `notification_emails`, `handout_sync`, `handout_sync_dlq`.
+
+### Handout sync worker metrics
+
+When the git-based handout sync worker is enabled, it exposes its own `/metrics` endpoint (served by the `handout-sync-worker` pod) with the following series under the `pawtograder_handout_sync_` prefix:
+
+| Metric | Type | Labels | Notes |
+| --- | --- | --- | --- |
+| `pawtograder_handout_sync_jobs_total` | counter | `kind`, `outcome` | Completed jobs by kind (sync, shadow) and outcome |
+| `pawtograder_handout_sync_job_duration_seconds` | histogram | `kind` | End-to-end job duration |
+| `pawtograder_handout_sync_git_duration_seconds` | histogram | `op` | Duration of individual git operations |
+| `pawtograder_handout_sync_heartbeats_total` | counter | `result` | Lease renewal outcomes (`ok`, `lost`, `error`) |
+| `pawtograder_handout_sync_in_flight` | gauge | — | Jobs currently running |
+| `pawtograder_handout_sync_poll_tick_total` | counter | — | Poll loop iterations |
+| `pawtograder_handout_sync_work_bytes` | gauge | — | Bytes used under the `/work` scratch volume |
+| `pawtograder_handout_sync_work_limit_bytes` | gauge | — | Configured scratch volume limit |
+
+The chart ships three alert rules for the handout sync worker:
+
+- **`PawtograderHandoutSyncQueueAging`** — fires at warning (30 min) and critical (90 min) when the `handout_sync` queue has messages older than the threshold and the drain rate is above 0.5 msg/min.
+- **`PawtograderHandoutSyncDLQGrowing`** — fires when the dead-letter queue is growing.
+- **`PawtograderHandoutSyncWorkDiskHigh`** — fires when the scratch volume usage ratio exceeds the configured eviction threshold.
+
+The `handout_sync` queue is excluded from the generic queue-aging alert rule to avoid double-firing.
 
 <Tip>
 Prefer age over depth for alerting. Depth alone cannot distinguish a healthy busy queue from a stalled one, and depth thresholds need retuning every term.
