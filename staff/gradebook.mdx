@@ -240,6 +240,42 @@ hw_score = gradebook_columns("hw-01").score
 Only `*` expands a pattern into an array. Dependency validation in the editor uses full glob matching, so a pattern like `hw-0?` resolves and saves without complaint, but at evaluation time it is treated as one literal slug and matches nothing.
 </Warning>
 
+#### `is_released(gradebook_columns("slug"))`
+
+Returns `true` when the student can see the value of a normal (manually-entered or imported) column. Use it to branch on whether a grade has been released yet:
+
+```javascript
+# Show the real score once released, otherwise hold at 100
+case_when([
+  is_released(gradebook_columns("hw-1")), gradebook_columns("hw-1");
+  true, 100
+])
+```
+
+`is_released` is always `false` for calculated columns (including assignment-backed ones) and staff-only columns. For an assignment's grade, use `assignment_released` instead. For a glob pattern, `is_released` returns `true` only when every matched cell is released.
+
+#### `assignment_released("assignment-slug"[, "review-round"])`
+
+Returns `true` when the student can see the grade for the given review round on the assignment. The second argument defaults to `"grading-review"`. Use it alongside `assignments()` to branch on whether a review has been released:
+
+```javascript
+# Show the real score once the grading review is released, otherwise hold at 100
+case_when([
+  assignment_released("hw-1"), assignments("hw-1");
+  true, 100
+])
+```
+
+`assignment_released` is `false` for a student with no submission (there is no review to release). To give non-submitters 0 once grades are out, add a normal column (for example `hw-1-graded`) and release it when the reviews are released:
+
+```javascript
+case_when([
+  assignment_released("hw-1"), assignments("hw-1");
+  is_released(gradebook_columns("hw-1-graded")), 0;
+  true, 100
+])
+```
+
 #### `assignments("assignment-slug"[, "review-round"])`
 
 Returns the student's total score for one review round on the assignment, not the assignment's point value. The second argument selects the round and defaults to `"grading-review"`. The valid rounds are `self-review`, `grading-review`, `meta-grading-review`, and `code-walk`.
