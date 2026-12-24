@@ -46,15 +46,12 @@ tell you which one you are on. Look at the buttons instead: the roster has
 
 ## Creating a section
 
-On the editor, click **Create Lab Section** to open the dialog. It has six fields:
-
-<Frame>
-  <img src="/images/staff/lab-section-dialog-1787313949500.png" alt="The Create Lab Section dialog with fields for Name, Day of Week, Start Time, End Time, Lab Facilitators, Room Location and Description, and Cancel and Create buttons" />
-</Frame>
+On the editor, click **Create Lab Section** to open the dialog. It has seven fields:
 
 - **Name** is required. The dialog suggests a form like `Lab Section A`.
 - **Day of Week** is required, and offers Monday through Sunday. It defaults to Monday.
-- **Start Time** is required and defaults to 10:00. **End Time** is optional, defaults to 11:00, and must be later than the start time.
+- **Start Time** is required and defaults to 10:00. **End Time** is required and defaults to 11:00, and must be later than the start time.
+- **Time Zone** is optional. Leave it blank to use the course time zone. Set it only for a section that meets somewhere else — for example, an Oakland lab in a Boston course. See [Section time zones](#section-time-zones) below.
 - **Lab Facilitators** is required, and at least one must be selected. The list offers every instructor and grader in the course, with their role shown after the name.
 - **Room Location** is optional.
 - **Description** is optional, and appears under the section name in the table.
@@ -177,6 +174,20 @@ a section to a different day, the meeting list is regenerated and any
 cancellations you had entered are lost.
 </Warning>
 
+## Section time zones
+
+Each lab section (and each class section) can have its own time zone. A section with no time zone inherits the course's. Set a section time zone only when the section meets in a different location — for example, an Oakland lab in a course whose time zone is Eastern.
+
+**For lab sections:** the **Time Zone** field is in the create and edit dialog. The start and end times you enter are read in that zone. When you change a section's time zone, Pawtograder recalculates that section's lab-based assignment deadlines from the new zone, including deadlines that have already passed. If you previously entered Oakland times converted to Eastern time to work around the missing zone, re-enter them in Pacific local time when you set the zone.
+
+**For class sections:** click the clock icon in the **Actions** column of the class sections table (under **Course Settings → Lab Sections → Manage lab sections**). Only instructors with the `manage_roster` capability can change a class section's time zone.
+
+When a section's time zone differs from the course's, its meeting times are shown with a short zone label — for example, `4:00 PM - 5:00 PM PT` — wherever they appear in the interface.
+
+<Warning>
+The time zone picker offers a curated list of IANA zones. Zones outside that list are not accepted. A section with no zone inherits the course's, which is not restricted to the list.
+</Warning>
+
 ## Lab meeting times as assignment deadlines
 
 On the assignment form, check **Custom due date based on lab meeting time** to tie
@@ -188,7 +199,7 @@ Pawtograder computes the deadline per student:
 
 1. Find the student's lab section. If they have none, they get the assignment's plain due date.
 2. Within that section, find the most recent meeting that is not cancelled and whose end time falls at or before the assignment's due date. If no meeting qualifies, the student gets the plain due date.
-3. Add the **Minutes due after lab meeting** offset to that meeting's end time, in the course time zone.
+3. Add the **Minutes due after lab meeting** offset to that meeting's end time, in the section's own time zone (or the course time zone if the section has none).
 
 Late token and extension calculations run on top of this result, so an extension
 is added to the lab-based deadline rather than to the original due date.

@@ -6,6 +6,27 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 24, 2026
+
+#### Office hours
+- **Per-queue help request notification overrides** — Instructors and graders can now mute a busy queue while keeping notifications on for others. Under **Notification Settings → Help Request Creation Notifications**, a new **Per-queue overrides** section lets you set a different rule for each queue. Changes to per-queue overrides are saved immediately. The regrade request notification default is now **All** regardless of Discord status, since Discord does not post regrade request comments ([#1528](https://github.com/pawtograder/platform/pull/1528))
+- **Queue schedule explained in the create/edit dialog** — Both queue dialogs now explain that a queue's schedule comes from the course's office hours calendar and how to link a calendar event to a queue by name ([#1528](https://github.com/pawtograder/platform/pull/1528))
+- **Course Settings → Discord renamed to Integrations** — The Discord and calendar settings page is now listed as **Integrations** in the Course Settings menu. The route (`/manage/discord`) and existing bookmarks are unchanged ([#1528](https://github.com/pawtograder/platform/pull/1528))
+
+### December 23, 2026
+
+#### Gradebook
+- **Per-section grade release** — Normal (manually-entered or imported) gradebook columns can now be released or unreleased for a subset of students. **Release visible students** and **Unrelease visible students** in the column header menu act on the current filtered view. **Release details…** opens a dialog with a per-class-section and per-lab-section breakdown and inline release/unrelease actions. The column header badge now shows **Mixed** (red info icon) when some students can see their grade and others cannot, and individual cells show an eye-off marker when a student cannot yet see their grade ([#809](https://github.com/pawtograder/platform/pull/809))
+- **`is_released` and `assignment_released` expression functions** — Score expressions can now branch on whether a grade has been released to the student. `is_released(gradebook_columns("slug"))` is true when a normal column's cell is released; `assignment_released("slug")` is true when the student can see a grading review. Both are available in the Expression Builder with autocomplete and documentation ([#809](https://github.com/pawtograder/platform/pull/809))
+
+#### Lab sections
+- **Section time zones** — Lab sections and class sections can now have their own IANA time zone. Set it when a section meets in a different location than the course — for example, an Oakland lab in a Boston course. Lab-based assignment deadlines, calendar events, and the ICS feed all use the section's zone. Changing a section's time zone recalculates its lab-based deadlines, including past ones ([#1529](https://github.com/pawtograder/platform/pull/1529))
+
+#### Assignments
+- **Compact Assignment Home header with setup/readiness drawer** — The instructor Assignment Home page now shows a compact overview card with lifecycle badge, schedule dates, and repository links. A readiness pill summarizes setup status and opens a slide-over drawer with full repository telemetry, the readiness checklist, and retry controls. Setup alerts on sub-tabs now link back to Assignment Home ([#1534](https://github.com/pawtograder/platform/pull/1534))
+
 ## August 2026
 
 ### August 19, 2026
