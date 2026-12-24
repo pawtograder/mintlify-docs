@@ -6,6 +6,33 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 24, 2026
+
+#### Assignments
+- **Re-grade late commits after a deadline extension** — When you extend an assignment's deadline or grant a per-student exception, Pawtograder now scans for commits pushed after the old deadline but before the new one that were never graded as on-time submissions. A prompt offers to open a review page where you can grade each commit as a preview and promote the ones you want to make active. Nothing changes a real grade until you explicitly promote a commit. See [Extensions](/staff/assignments/extensions#re-grading-commits-pushed-before-the-new-deadline) ([#815](https://github.com/pawtograder/platform/pull/815))
+
+#### Groups
+- **Manage Groups stays current automatically** — The Manage Groups page now updates in real time when groups change: students forming groups, moves made by another staff member, and changes from other tabs all appear without a page reload. Two quick publishes from the same tab no longer leave the page on stale membership ([#1531](https://github.com/pawtograder/platform/pull/1531))
+
+### December 23, 2026
+
+#### Assignments
+- **Compact Assignment Home with setup/readiness drawer** — The instructor Assignment Home page has a new compact summary card showing the lifecycle badge, schedule dates, and repository links. Repository setup status and the "Ready for students" checklist move into an on-demand slide-over drawer, keeping the Dashboard and Grading tabs above the fold. When setup is in progress or has failed, a compact alert bar appears inline with direct Retry and View details buttons ([#1534](https://github.com/pawtograder/platform/pull/1534))
+
+#### Gradebook
+- **Per-section grade release** — Normal (manual or imported) gradebook columns can now be released to a subset of students. Use **Release visible students** or **Unrelease visible students** from the column header menu to act on the currently filtered view, or open **Release details…** for a per-class-section and per-lab-section breakdown with release controls. The column header badge now shows **Mixed** when some students can see their grade and others cannot. See [Gradebook](/staff/gradebook#per-section-release) ([#809](https://github.com/pawtograder/platform/pull/809))
+- **`is_released` and `assignment_released` expression functions** — Score expressions can now check whether a gradebook column or assignment grade is visible to the student. Use `is_released(gradebook_columns("slug"))` for normal columns and `assignment_released("assignment-slug")` for assignment grades. See [Gradebook](/staff/gradebook#is_releasedgradebook_columnsslug) ([#809](https://github.com/pawtograder/platform/pull/809))
+
+#### Lab sections
+- **Section time zones for meetings and lab deadlines** — Lab sections and class sections can now have their own time zone, so an Oakland lab in a Boston course can end at 5 p.m. Pacific. Set the time zone in the Create/Edit Lab Section dialog or via the clock icon on the class sections table. Lab-based assignment deadlines, the assignment form preview, and calendar exports all use the section's zone. See [Lab Sections](/staff/lab-sections#section-time-zones) ([#1529](https://github.com/pawtograder/platform/pull/1529))
+
+#### Office hours
+- **Queue schedules linked to Integrations** — The create and edit queue dialogs now explain where a queue's schedule comes from and link directly to **Course Settings → Integrations → Calendar**. The "Discord" menu item in Course Settings is renamed to **Integrations** ([#1528](https://github.com/pawtograder/platform/pull/1528))
+- **Per-queue help request notification overrides** — Staff can now set a different help request notification setting for individual queues from Notification Settings. This makes it easy to mute a high-volume lab queue while keeping notifications on for a smaller instructor queue. See [Queue Configuration](/staff/office-hours/queue-configuration#per-queue-notification-overrides) ([#1528](https://github.com/pawtograder/platform/pull/1528))
+- **Regrade request notifications default to All** — Staff who have linked Discord but never chose a regrade request notification setting now receive regrade comment notifications. Discord does not post regrade request comments, so the previous Discord-based default left those staff with no notifications ([#1528](https://github.com/pawtograder/platform/pull/1528))
+
 ## August 2026
 
 ### August 19, 2026
