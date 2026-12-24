@@ -308,6 +308,22 @@ extensions on an assignment with self-reviews, reset the review deadlines
 in bulk rather than trying to reason the drift back by hand — see below.
 </Warning>
 
+## Re-grading commits pushed before the new deadline
+
+When you extend an assignment's deadline — either by editing the due date in the assignment editor or by granting a due date exception — Pawtograder checks whether any students pushed commits after their old deadline but before their new one that were never graded. If it finds any, it prompts you to review them.
+
+Nothing is graded or promoted automatically. The prompt opens the **Re-grade late commits** review page, where you can:
+
+1. **Grade** each candidate commit as a preview. The grading workflow runs in the background and produces a score that is not yet the student's active submission.
+2. **Promote** a preview to make it the student's active submission. Pawtograder compares the preview score to the current grade and asks for confirmation before replacing hand-graded work or lowering a score. The student is notified when a commit is promoted.
+3. **Skip** a commit to leave the student's current submission in place.
+
+The review page is accessible at any time from the assignment's **Dashboard** tab, which shows a banner when a review is open. Promoting a commit is blocked if the student pushed a newer submission after the candidate commit.
+
+<Note>
+Re-grading late commits is available only for autograded assignments and is instructor-only. A TA who can grant extensions cannot open a review.
+</Note>
+
 ## Bulk review-due-date updates
 
 The **Grading Assignments** page lets you adjust *grading* and
