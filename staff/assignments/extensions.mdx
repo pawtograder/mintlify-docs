@@ -308,6 +308,36 @@ extensions on an assignment with self-reviews, reset the review deadlines
 in bulk rather than trying to reason the drift back by hand — see below.
 </Warning>
 
+## Re-grading commits pushed before the new deadline
+
+When you extend a deadline — either by editing the assignment's due date or by granting a per-student exception — Pawtograder scans for commits that were pushed after the old deadline but before the new one and were never graded as on-time submissions. If any are found, a prompt appears offering to open the **Re-grade late commits** review page.
+
+<Note>
+This feature applies only to autograded assignments. Late tokens that students spend themselves do not trigger the prompt.
+</Note>
+
+### How the review works
+
+The review page lists each student or group with a qualifying commit. Nothing changes a real grade until you explicitly promote a commit.
+
+1. **Grade** — starts a preview grading run for that commit. The run is invisible to the student. While it runs, the row shows "grading…" or "waiting for a runner…".
+2. **Promote** — makes the preview the student's active submission and notifies the student. Promote is blocked when:
+   - The student pushed a newer submission after the candidate commit.
+   - The active submission has hand grading (completed, released, or with comments or individual adjustments). Pawtograder names what would be lost and asks you to confirm before proceeding. Hand grading is not carried over to the promoted submission.
+   - The scores changed since the page loaded (a compare-and-swap prevents stale promotions).
+3. **Skip** — marks the commit as skipped without grading it.
+
+**Grade all ungraded** starts preview runs for every pending commit in one operation. It stops early if the review was superseded by a later deadline change.
+
+When you are done, click **Finish review** to close the batch, or **Dismiss** to close it without marking it complete.
+
+### Entry points
+
+- **Assignment editor** — after saving a later due date, the editor asks whether to review late commits and links to the review page.
+- **Due date exceptions page** — after granting or extending an exception (singly or in bulk), the page runs the same scan for the affected students and shows the prompt when qualifying commits are found.
+
+The review page is at `manage/assignments/<id>/regrade-late-commits`. The assignment dashboard also shows a banner when an open review exists.
+
 ## Bulk review-due-date updates
 
 The **Grading Assignments** page lets you adjust *grading* and
