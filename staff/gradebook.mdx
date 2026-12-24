@@ -30,6 +30,31 @@ The **"released"** status in the gradebook determines whether students can see a
 
 For columns that are automatically calculated by Pawtograder (via an expression), students always see the current calculation *based only on what they can see*. For example, a column defined as the average of all homeworks shows each student the average of the homework columns you have released to them.
 
+### Per-section release
+
+For manually-entered and imported columns, you can release grades to a subset of students without releasing the whole column. This is useful when different lab sections submit at different times.
+
+**From the column header menu**, two additional items appear for normal (non-calculated, non-staff-only) columns:
+
+- **Release visible students (N)** — releases the column for the students currently shown after any row filters (for example, a section or lab section filter).
+- **Unrelease visible students (N)** — unreleases for the same filtered set.
+
+**From the release details dialog** — click the lock icon in a column header, or choose **Release details…** from the column menu, to open a breakdown showing how many students in each class section and lab section have their grade released. From this dialog you can release or unrelease by section, or release/unrelease all students at once.
+
+The column header badge reflects the per-student state:
+
+| Badge | Meaning |
+| --- | --- |
+| Open lock (green) | Released to all students |
+| Closed lock (orange) | Not released to any student |
+| Info icon (red) | Mixed — some students can see their grade, others cannot |
+
+Clicking the lock or info icon opens the release details dialog.
+
+<Note>
+Per-section release applies only to normal (manual or imported) columns. Calculated columns derive their visibility from their dependencies, and staff-only columns use the permanent atomic release path.
+</Note>
+
 ### Staff-Only Columns
 
 When creating or editing a column, you can check **Staff-only column (hidden from students until you release it)**. These columns are hidden from students until you release them. While unreleased, students cannot see the column definition or their grades.
