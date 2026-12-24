@@ -46,6 +46,28 @@ Unreleasing a column clears the students' public score, but only for manually-en
 
 Staff-only columns are useful for internal grading calculations, curve adjustments, bonus calculations, or draft grade formulas you want to finalize before sharing with students.
 
+### Per-section release
+
+For normal (manually-entered or imported) columns, you can release or unrelease grades for a subset of students without touching the rest of the class. This is useful when different lab sections submit at different times.
+
+**Release visible students** and **Unrelease visible students** in the column header menu act on the students currently shown after any row filters — for example, after filtering by a class section or lab section. The count in parentheses shows how many students are in the current view.
+
+**Release details…** opens a dialog that shows the overall released/unreleased count and a per-section breakdown. From there you can release or unrelease all students, the current filtered view, or one class or lab section at a time.
+
+<Note>
+Per-section release applies only to normal (manual or imported) columns. Calculated columns derive their visibility from their dependencies, and staff-only columns use the permanent atomic release path.
+</Note>
+
+The column header badge reflects the per-student state:
+
+| Badge | Meaning |
+| --- | --- |
+| Open lock (green) | Released to all students |
+| Closed lock (orange) | Not released to any student |
+| Info icon (red) | Mixed — some students can see their grade, others cannot. Click to open release details. |
+
+A cell with an eye-off marker indicates that the student cannot yet see that grade (the cell is not released to them). Calculated columns do not show this marker; their header badge reports their visibility instead.
+
 ### Automatic Recalculation of Dependent Columns
 
 When you release or unrelease a gradebook column, Pawtograder automatically enqueues recalculation for all columns that depend on it. This ensures that calculated columns (those using expressions) always reflect the current visibility state and scores of their source columns. For example, if you have a "Final Grade" column that references "Homework Average," releasing the homework average will trigger the final grade to recalculate for all students, ensuring they see accurate totals based on what's now visible to them.
