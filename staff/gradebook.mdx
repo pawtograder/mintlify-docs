@@ -236,6 +236,26 @@ Only `*` expands a pattern into an array. Dependency validation in the editor us
 
 Returns the student's total score for one review round on the assignment, not the assignment's point value. The second argument selects the round and defaults to `"grading-review"`. The valid rounds are `self-review`, `grading-review`, `meta-grading-review`, and `code-walk`.
 
+#### `assignment_released("assignment-slug"[, "review-round"])`
+
+Returns `true` when the student can see the assignment's grade for the given round (defaults to `"grading-review"`). Use this alongside `assignments()` to branch on whether a grade has been released yet. Takes a literal slug — no glob patterns.
+
+`assignment_released` is `false` for a student with no submission, because there is no review to release. So `case_when([assignment_released("hw-1"), assignments("hw-1"); true, 100])` keeps a non-submitter at 100 indefinitely. To give non-submitters 0 once grades are out, add a normal column (for example `hw-1-graded`) and release it when the reviews are released:
+
+```javascript
+case_when([
+  assignment_released("hw-1"), assignments("hw-1");
+  is_released(gradebook_columns("hw-1-graded")), 0;
+  true, 100
+])
+```
+
+#### `is_released(gradebook_columns("slug"))`
+
+Returns `true` when a normal (manual or imported) column's cell is released to the student. For a glob pattern it is `true` only if every matching cell is released.
+
+`is_released` is always `false` for calculated columns (assignment-backed ones included) and staff-only columns, because their private `released` flag is bookkeeping rather than what the student sees. The expression editor shows a warning when the argument matches such a column. Use `assignment_released()` for assignment grades.
+
 As with `gradebook_columns`, a slug containing `*` returns an array. Unlike `gradebook_columns`, the values are plain numbers rather than objects, so they work with `sum` but not with `mean` or `drop_lowest`, both of which need a `max_score` per entry.
 
 ```javascript
