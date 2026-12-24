@@ -222,6 +222,29 @@ hw_score = gradebook_columns("hw-01").score
 Only `*` expands a pattern into an array. Dependency validation in the editor uses full glob matching, so a pattern like `hw-0?` resolves and saves without complaint, but at evaluation time it is treated as one literal slug and matches nothing.
 </Warning>
 
+#### `is_released(gradebook_columns("slug"))`
+
+Returns `true` when a normal (manual or imported) column's cell is released to the student. For an array of columns (from a glob pattern), it is `true` only when every cell is released. Always `false` for calculated columns (including assignment-backed ones) and staff-only columns — use `assignment_released` for assignment grades.
+
+```javascript
+# Show the grade only once it is released; otherwise show 100 as a placeholder
+case_when([is_released(gradebook_columns("quiz-1")), gradebook_columns("quiz-1"); true, 100])
+```
+
+#### `assignment_released("assignment-slug"[, "review-round"])`
+
+Returns `true` when the student can see the assignment's grade for the given review round (defaults to `"grading-review"`). Use this instead of `is_released` for assignment grades. Takes an exact slug — no glob patterns.
+
+`assignment_released` is `false` for a student with no submission. To give non-submitters 0 once grades are out, add a normal column (for example `hw-1-graded`) that you release when the reviews are released:
+
+```javascript
+case_when([
+  assignment_released("hw-1"), assignments("hw-1");
+  is_released(gradebook_columns("hw-1-graded")), 0;
+  true, 100
+])
+```
+
 #### `assignments("assignment-slug"[, "review-round"])`
 
 Returns the student's total score for one review round on the assignment, not the assignment's point value. The second argument selects the round and defaults to `"grading-review"`. The valid rounds are `self-review`, `grading-review`, `meta-grading-review`, and `code-walk`.
