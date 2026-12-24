@@ -6,6 +6,33 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 24, 2026
+
+#### Office hours
+- **Queue schedules linked to Integrations, per-queue notification overrides** — The create and edit queue dialogs now explain where queue schedules come from and link directly to the Calendar section of **Course Settings → Integrations**. Staff can override their help request notification setting per queue — muting a busy queue while keeping notifications on for others — from **Notification Settings → Per-queue overrides**. Regrade request notifications now default to All regardless of Discord status, since Discord does not post regrade comments. The **Discord** menu entry in Course Settings is now labelled **Integrations** ([#1528](https://github.com/pawtograder/platform/pull/1528))
+
+#### Gradebook
+- **Per-section grade release** — Normal (manual or imported) gradebook columns can now be released to a subset of students. Use **Release visible students (N)** from the column menu to release only the students currently shown after a row filter, or open **Release details…** for a per-section breakdown with release and unrelease actions. A column released to some students but not all shows a mixed-release indicator in its header. Calculated columns now show a release status icon indicating whether students see the same value as staff, based on the release state of the assignments and columns they depend on ([#809](https://github.com/pawtograder/platform/pull/809))
+- **`is_released` and `assignment_released` expression functions** — Score expressions can now check whether a gradebook column cell or an assignment's review grade is released to the student, enabling conditional grade calculations that change once grades are published ([#809](https://github.com/pawtograder/platform/pull/809))
+
+#### Assignments
+- **Compact Assignment Home with setup/readiness drawer** — The instructor Assignment Home page has a new compact header card showing the lifecycle badge, schedule, and repository links alongside a readiness pill. Clicking the pill opens a slide-over drawer with full repository setup details, the Ready for students checklist, and retry controls. Setup issues surface inline with direct Retry and View details buttons ([#1534](https://github.com/pawtograder/platform/pull/1534))
+
+### December 23, 2026
+
+#### Lab sections
+- **Per-section time zones** — Lab and class sections can now have their own time zone, for courses that run labs on multiple campuses. Lab-based assignment deadlines are computed in the section's own time zone, and calendar exports use it for meeting times. Set a section's time zone from the lab section editor or the class sections table ([#1529](https://github.com/pawtograder/platform/pull/1529))
+
+#### Self-review
+- **Accurate self-review due dates and submitted status** — The student Assignments dashboard now shows the correct self-review due date (from the review assignment record, accounting for extensions and `release_at` settings) and reliably marks group self-reviews as Submitted once any group member completes them. The self-review notice on the assignment page shows a **Self Review Submitted** state with a View link once submitted, instead of continuing to show the due date. Rubric descriptions are now shown by default when completing a self-review. Staff viewing a student's self-review rubric see a read-only lock banner and must click through a confirmation dialog before editing ([#1519](https://github.com/pawtograder/platform/pull/1519))
+
+### December 21, 2026
+
+#### Surveys
+- **Closed survey handling, overdue label, and past-due editing** — Students who try to submit or autosave after a survey is closed see a **This survey is closed** banner and the form locks read-only. The responses view now shows **Overdue** (not **Closed**) for a published survey past its soft due date; **Closed** appears only after you explicitly close the survey. Editing an already-published survey past its due date is now allowed. Survey versions increment automatically when a published survey is edited ([#1512](https://github.com/pawtograder/platform/pull/1512))
+
 ## August 2026
 
 ### August 19, 2026
