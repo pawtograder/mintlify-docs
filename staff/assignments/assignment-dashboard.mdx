@@ -18,11 +18,37 @@ sidebar. Assignment Home has two tabs: **Dashboard** and **Grading assigned to
 me**. Dashboard opens by default, unless you have submissions assigned to you for
 grading, in which case **Grading assigned to me** opens first.
 
-Above the tabs, the page header lists the assignment's **Released** and **Due**
-dates, its **Handout repo**, and its **Grader repo**. Courses with the
-[**suggested due date** feature flag](/staff/feature-flags#suggested-due-dates)
-enabled also see a **Suggested due** date, on assignments that have one — the pattern used for mastery or standards
-grading.
+### Assignment overview card
+
+Above the tabs, a compact summary card shows:
+
+- A lifecycle badge: **Scheduled** (before the release date), **Open**, or **Past due**
+- An optional **Forgejo** badge for Forgejo-hosted assignments
+- The assignment's **Released**, optional **Suggested due**, and **Due** dates inline
+- Right-aligned assignment actions: **Export Grades** and **Download All** (instructor-only), and **Create submission** for assignments with no repository mode
+
+For repository-backed assignments, a second row shows:
+
+- **Handout** and **Solution** repository links (short repo name with a tooltip showing the full `org/repo`, and an external link icon)
+- A **readiness pill** summarizing whether the assignment is ready for students
+
+#### Readiness pill
+
+The readiness pill shows one of these states:
+
+| State | Meaning |
+| --- | --- |
+| **Ready for students N/N** | All required setup checks passed. |
+| **Setting up…** | Repositories are being created in the background. |
+| **Retrying setup** | A previous attempt failed and setup is being retried automatically. |
+| **Setup incomplete** | Some readiness checks have not passed yet. |
+| **Setup failed** | Automatic retries have stopped; manual retry is needed. |
+| **No graded parts** | `pawtograder.yml` has no graded parts configured yet. |
+| **Readiness unavailable** | The readiness check could not be loaded; use **Refresh**. |
+
+Clicking the pill opens a **Repository setup & readiness** drawer with full details: staff repository cards (job attempt counts, timestamps, error logs, and **Retry** buttons), the grouped **Ready for students** checklist, and a **Refresh status** button.
+
+When setup is in progress, failed, or missing graded parts, a compact inline alert appears inside the header card with direct **Retry** and **View details** buttons. On assignment sub-tabs (Edit, Autograder, Rubric, etc.), a separate alert banner links back to **Assignment Home** to inspect and retry.
 
 <Note>
 For a course-wide view across every assignment, use the
