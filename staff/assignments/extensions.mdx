@@ -308,6 +308,42 @@ extensions on an assignment with self-reviews, reset the review deadlines
 in bulk rather than trying to reason the drift back by hand — see below.
 </Warning>
 
+## Re-grading commits after a deadline extension
+
+When you extend an assignment's deadline — either by editing the due date or by granting a per-student exception — Pawtograder checks whether any commits were pushed after the old deadline but before the new one and were never graded. If it finds any, it prompts you to review them.
+
+### How it works
+
+The review is instructor-only and applies only to autograded assignments. Nothing is changed automatically.
+
+**Two entry points:**
+
+1. **Assignment editor (class-wide).** After you save a later due date, the editor asks "Re-grade commits pushed before the new deadline?" and links to the review page.
+2. **Due date exceptions page (per student or group).** After you grant or extend an exception, the page runs the same scan for those students or groups and shows the same prompt when it finds commits.
+
+Late tokens that students spend on their own do not trigger the prompt.
+
+### The review page
+
+The review page lists each student or group with a candidate commit — the latest push that fell in the window between the old and new deadline. For each row you can:
+
+- **Grade** — runs the autograder on that commit as a hidden preview. The student cannot see it yet.
+- **Promote** — makes the preview the student's active submission and notifies them. The student's previous submission and its hand grading stay viewable but are no longer active.
+- **Skip** — marks the commit as reviewed without promoting it.
+
+Promote is blocked when:
+- The student pushed a newer submission after the candidate commit.
+- The active submission has hand grading (completed or released reviews, comments, or individual adjustments). The page names what would be lost and asks you to confirm.
+- The preview's autograder run has not finished yet.
+
+Hand grading is **not** carried over to the promoted submission. File and line comments are anchored to the old submission's files and cannot be remapped automatically.
+
+### Finishing the review
+
+Use **Finish review** once you have graded and decided on every row. **Dismiss** closes the review without promoting anything. If you extend the deadline again before finishing, the new review carries over any unresolved candidates from the old one.
+
+The **Assignment Dashboard** shows a banner when an open review is waiting for your attention.
+
 ## Bulk review-due-date updates
 
 The **Grading Assignments** page lets you adjust *grading* and
