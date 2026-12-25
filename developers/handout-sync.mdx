@@ -1,0 +1,170 @@
+---
+title: "Handout Sync"
+description: "How Pawtograder synchronizes handout changes from the template repository into student repositories"
+icon: "git-branch"
+---
+
+# Handout Sync
+
+When an instructor pushes a change to the assignment's handout (template)
+repository, Pawtograder propagates that change to every student repository
+through the **handout sync** pipeline. This page describes how the pipeline
+works, how to monitor it, and how to operate it.
+
+## Overview
+
+Each sync job takes a student repository and the handout repository as
+inputs and produces a pull request on the student repository that merges
+the handout changes while preserving the student's own work. The job:
+
+1. Fetches the student repository and the handout template.
+2. Computes a diff between the previous handout commit and the new one.
+3. Classifies each changed file as a handout file (owned by the
+   instructor) or a student file (owned by the student).
+4. Merges handout-owned changes into the student's branch, using
+   `git merge-file` for files that both sides have modified.
+5. Opens a pull request on the student repository with the result, or
+   merges it automatically if there are no conflicts.
+
+## Sync engines
+
+Pawtograder supports two sync engines, selectable per deployment via the
+`system_settings` row `handout_sync_engine`:
+
+| Engine | Value | Description |
+| --- | --- | --- |
+| REST | `rest` | Uses the GitHub REST API to read and write file contents. Suitable for small repositories. |
+| Git | `git` | Uses a dedicated `handout-sync-worker` pod that runs `git` directly. Handles large repositories and binary files correctly. |
+
+The active engine is set in the database:
+
+```sql
+UPDATE system_settings
+SET value = '{"engine": "git", "shadow": false}'
+WHERE key = 'handout_sync_engine';
+NOTIFY pgrst, 'reload schema';
+```
+
+Setting `"shadow": true` while `"engine": "rest"` runs both engines in
+parallel: the REST engine handles the sync normally, and the git engine
+runs in shadow mode (read-only, no push) so you can compare results
+before cutting over.
+
+<Warning>
+A Helm rollback does not reset `handout_sync_engine`. If you roll back
+to a release that does not include the `handout-sync-worker` while the
+engine is set to `git`, queued syncs will stall. Before rolling back,
+switch the engine to `rest` and wait for the queue to drain. See the
+runbook in `charts/pawtograder/runbooks/rollback.md`.
+</Warning>
+
+## The handout-sync-worker
+
+The git engine runs as a separate Kubernetes `Deployment`,
+`handout-sync-worker`, which is off by default. Enable it in the Helm
+values:
+
+```yaml
+handoutSyncWorker:
+  enabled: true
+  concurrency: 2          # parallel jobs per pod
+  maxRepoKib: 2097152     # 2 GiB per repository
+```
+
+The worker polls the `handout_sync` pgmq queue, processes jobs with a
+per-job deadline, and dead-letters messages that exceed the retry cap to
+`handout_sync_dlq`.
+
+### Resource requirements
+
+Each in-flight job needs up to `2 × maxRepoKib` of ephemeral storage
+(one clone of the student repository and one of the template). The
+worker's `/work` volume is sized automatically from `concurrency`,
+`maxRepoKib`, and `workEvictPercent` (default 60). The default values
+produce a 20 Gi volume request.
+
+### Health and metrics
+
+The worker exposes:
+
+- `/healthz` — liveness probe. Returns 503 if every concurrency slot is
+  permanently fenced (all jobs have stalled and the pod should restart).
+- `/metrics` — Prometheus metrics under the `pawtograder_handout_sync_`
+  prefix.
+
+| Metric | Type | Description |
+| --- | --- | --- |
+| `pawtograder_handout_sync_jobs_total` | counter | Jobs by `kind` and `outcome` |
+| `pawtograder_handout_sync_job_duration_seconds` | histogram | End-to-end job duration |
+| `pawtograder_handout_sync_git_duration_seconds` | histogram | Time spent in git operations |
+| `pawtograder_handout_sync_in_flight` | gauge | Currently running jobs |
+| `pawtograder_handout_sync_heartbeats_total` | counter | Lease renewals |
+| `pawtograder_handout_sync_work_bytes` | gauge | Bytes used under `/work` |
+| `pawtograder_handout_sync_work_limit_bytes` | gauge | `/work` eviction threshold |
+
+Queue depth and age are reported by the existing
+`pawtograder_queue_depth` and `pawtograder_queue_oldest_message_seconds`
+metrics (labels `handout_sync` and `handout_sync_dlq`). See
+[Monitoring](/developers/monitoring).
+
+### Alerts
+
+Three alert rules fire on the handout sync queue:
+
+| Alert | Condition |
+| --- | --- |
+| `PawtograderHandoutSyncQueueAging` (warning) | Oldest message older than 30 minutes |
+| `PawtograderHandoutSyncQueueAging` (critical) | Oldest message older than 90 minutes |
+| `PawtograderHandoutSyncDLQGrowing` | Dead-letter queue growing |
+| `PawtograderHandoutSyncWorkDiskHigh` | `/work` usage above eviction threshold |
+
+## File classification
+
+The sync engine classifies each file in the diff as one of:
+
+| Classification | Meaning |
+| --- | --- |
+| `handout_only` | File exists only in the handout; written to the student repo. |
+| `student_only` | File exists only in the student repo; left alone. |
+| `handout_modified` | Handout changed the file; merged into the student's version. |
+| `student_modified` | Student changed the file; handout change is skipped. |
+| `both_modified` | Both sides changed the file; `git merge-file` is attempted. |
+| `binary` | Binary file; content differs are skipped, handout version wins. |
+
+Files under `.github/workflows/` that the student has modified are
+treated as `student_modified` and are never overwritten by the handout,
+so a student's workflow customizations are preserved.
+
+## Conflict handling
+
+When `git merge-file` produces a conflict, the file is marked
+`content_differs` and the pull request is opened with the conflict
+markers in place. The student must resolve the conflict before merging.
+The PR description lists all files with conflicts.
+
+If the merge produces no changes at all (the student's repository
+already contains the handout's content), the job reports `no_changes`
+and no pull request is opened.
+
+## Switching engines
+
+To switch from REST to git:
+
+1. Enable the `handout-sync-worker` in Helm values and deploy.
+2. Verify the worker is healthy (`kubectl get pods`, `/healthz`).
+3. Optionally run in shadow mode first to compare results:
+   ```sql
+   UPDATE system_settings
+   SET value = '{"engine": "rest", "shadow": true}'
+   WHERE key = 'handout_sync_engine';
+   ```
+4. Review shadow results in `handout_sync_shadow_results`.
+5. Cut over:
+   ```sql
+   UPDATE system_settings
+   SET value = '{"engine": "git", "shadow": false}'
+   WHERE key = 'handout_sync_engine';
+   ```
+
+To switch back to REST, set the engine to `rest` and wait for the
+`handout_sync` queue to drain before disabling the worker pod.

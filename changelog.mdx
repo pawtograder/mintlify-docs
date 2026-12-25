@@ -6,6 +6,45 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 25, 2026
+
+#### Assignments
+- **Course grading profiles, auto-assignment, and grading reminders** — Instructors can define named grading profiles at the course level and apply them to individual assignments. A profile can enable automatic grader assignment as submissions arrive and configure reminder email schedules for graders with outstanding work. See [Assignment Configuration](/staff/assignments/configuration#grading-profile) ([#1530](https://github.com/pawtograder/platform/pull/1530))
+- **Self-review status and pending manual grading flag** — The assignment submissions table now shows each student's self-review status (Completed, In Progress, Not Started, Not Yet Available) and flags submissions that have autograder results but no hand-grading activity yet. See [Grading Status](/staff/assignments/grading-status) ([#1532](https://github.com/pawtograder/platform/pull/1532))
+- **Groups-only assignments enforce group submission** — Assignments set to **Group Submissions Only** no longer create individual repositories. Students must join a group before a repository is provisioned, and solo submissions are blocked. See [Groups](/staff/assignments/groups) ([#1537](https://github.com/pawtograder/platform/pull/1537))
+
+### December 24, 2026
+
+#### Assignments
+- **Re-grade late commits after a deadline extension** — When an instructor grants a deadline extension after the original due date, Pawtograder automatically re-grades any commits the student pushed in the newly eligible window. No manual re-grade trigger is needed. See [Extensions](/staff/assignments/extensions#re-grading-after-a-deadline-extension) ([#815](https://github.com/pawtograder/platform/pull/815))
+
+#### Groups
+- **Manage Groups stays current after publishes and outside changes** — The Manage Groups page now updates in real time when another staff member publishes changes or a student joins or leaves a group, without losing any staged local changes. See [Groups](/staff/assignments/groups) ([#1531](https://github.com/pawtograder/platform/pull/1531))
+
+#### Office Hours
+- **Queue schedules linked to Integrations, per-queue help notifications** — Queue schedules are now managed from **Course Settings → Integrations**. Each queue can also have its own Discord help-notification channel, set from the queue's Edit dialog. See [Queue Configuration](/staff/office-hours/queue-configuration) ([#1528](https://github.com/pawtograder/platform/pull/1528))
+
+### December 23, 2026
+
+#### Assignments
+- **Overhauled instructor Assignment Home** — The assignment home page now uses a compact header with a status chip and a **Setup** drawer that checks handout repo, grader repo, autograder configuration, and common misconfiguration issues before release. See [Assignment Dashboard](/staff/assignments/assignment-dashboard) ([#1534](https://github.com/pawtograder/platform/pull/1534))
+
+#### Gradebook
+- **Per-section grade release** — Manually-entered and staff-only gradebook columns can now be released to one class or lab section at a time, so each section sees their results as soon as their grading is done. See [Gradebook](/staff/gradebook#per-section-grade-release) ([#809](https://github.com/pawtograder/platform/pull/809))
+
+#### Sections
+- **Section time zones for meetings and lab deadlines** — Each lab section can now have its own time zone. Meeting times and lab-based assignment deadlines for students in that section are computed in the section's time zone rather than the course time zone. See [Lab Sections](/staff/lab-sections) ([#1529](https://github.com/pawtograder/platform/pull/1529))
+
+#### Accessibility
+- **WCAG AA fixes on student pages** — Remaining WCAG 2.1 AA failures on student-facing pages have been resolved and are now gated in CI ([#1527](https://github.com/pawtograder/platform/pull/1527))
+
+### December 22, 2026
+
+#### Infrastructure
+- **Git-based handout sync engine** — A new `handout-sync-worker` Kubernetes deployment handles handout synchronization using `git` directly instead of the GitHub REST API. This correctly handles large repositories, binary files, and repositories over 5 MB. The engine is switchable per deployment and supports a shadow mode for safe cutover. See [Handout Sync](/developers/handout-sync) ([#1185](https://github.com/pawtograder/platform/pull/1185))
+
 ## August 2026
 
 ### August 19, 2026

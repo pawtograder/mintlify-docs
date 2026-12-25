@@ -308,6 +308,25 @@ extensions on an assignment with self-reviews, reset the review deadlines
 in bulk rather than trying to reason the drift back by hand — see below.
 </Warning>
 
+## Re-grading after a deadline extension
+
+When you grant a deadline extension after the original due date has
+passed, Pawtograder automatically re-grades any commits the student
+pushed between the original deadline and the new one. Those commits
+were previously treated as late and not graded; extending the deadline
+retroactively makes them eligible, and the autograder re-runs on the
+most recent eligible commit.
+
+This means you do not need to manually trigger a re-grade after
+granting a late extension. The re-grade runs in the background and
+the submission page updates once it completes.
+
+<Note>
+Re-grading only applies to commits that fall within the newly extended
+window. Commits pushed after the new deadline are still rejected as
+late.
+</Note>
+
 ## Bulk review-due-date updates
 
 The **Grading Assignments** page lets you adjust *grading* and

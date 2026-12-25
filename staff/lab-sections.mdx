@@ -46,7 +46,7 @@ tell you which one you are on. Look at the buttons instead: the roster has
 
 ## Creating a section
 
-On the editor, click **Create Lab Section** to open the dialog. It has six fields:
+On the editor, click **Create Lab Section** to open the dialog. It has seven fields:
 
 <Frame>
   <img src="/images/staff/lab-section-dialog-1787313949500.png" alt="The Create Lab Section dialog with fields for Name, Day of Week, Start Time, End Time, Lab Facilitators, Room Location and Description, and Cancel and Create buttons" />
@@ -55,6 +55,7 @@ On the editor, click **Create Lab Section** to open the dialog. It has six field
 - **Name** is required. The dialog suggests a form like `Lab Section A`.
 - **Day of Week** is required, and offers Monday through Sunday. It defaults to Monday.
 - **Start Time** is required and defaults to 10:00. **End Time** is optional, defaults to 11:00, and must be later than the start time.
+- **Time zone** — each section can have its own time zone, independent of the course's configured time zone. Meeting times and lab-based assignment deadlines for students in that section are computed in the section's time zone. If no time zone is set, the section inherits the course time zone.
 - **Lab Facilitators** is required, and at least one must be selected. The list offers every instructor and grader in the course, with their role shown after the name.
 - **Room Location** is optional.
 - **Description** is optional, and appears under the section name in the table.
@@ -188,7 +189,7 @@ Pawtograder computes the deadline per student:
 
 1. Find the student's lab section. If they have none, they get the assignment's plain due date.
 2. Within that section, find the most recent meeting that is not cancelled and whose end time falls at or before the assignment's due date. If no meeting qualifies, the student gets the plain due date.
-3. Add the **Minutes due after lab meeting** offset to that meeting's end time, in the course time zone.
+3. Add the **Minutes due after lab meeting** offset to that meeting's end time, in the **section's time zone** (or the course time zone if the section has none set).
 
 Late token and extension calculations run on top of this result, so an extension
 is added to the lab-based deadline rather than to the original due date.
