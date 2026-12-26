@@ -318,3 +318,35 @@ whatever is there, one rubric per call, optionally limited to reviews that
 are not yet complete. See
 [Bulk Actions](/staff/assignments/bulk-actions#bulk-review-due-date-updates)
 for the procedure.
+
+## Re-grading late commits after a deadline extension
+
+When you extend an assignment's due date (either class-wide in the assignment editor, or per-student via due date exceptions), Pawtograder scans for commits that were pushed after the old deadline but before the new one and were never graded. If any are found, you are prompted to review them.
+
+### How the review works
+
+The review page (accessible from the assignment dashboard banner or the prompt) lists each student or group with a candidate commit. For each candidate you can:
+
+1. **Grade** — dispatches the grading workflow on that commit as a staged preview. The preview is graded but does not become the student's active submission.
+2. **Promote** — makes the preview the student's active submission and notifies the student. Nothing changes until you explicitly promote.
+3. **Skip** — marks the candidate as skipped without grading it.
+
+You can also click **Grade all ungraded** to start previews for every pending candidate at once.
+
+### Promote safeguards
+
+Promote is blocked or requires confirmation when:
+
+- **A newer submission exists**: the student pushed a commit after the candidate commit. The page shows when the current submission was pushed and disables Promote.
+- **The active submission has hand grading**: the grading review is completed or released, has comments, a tweak, or individual adjustments. The page names what would be lost and requires explicit confirmation before promoting.
+- **The page's data is out of date**: if the active submission or its review changed since the page loaded, Promote returns an "active changed" warning and nothing is promoted. Review the updated comparison and promote again if you still want that commit.
+
+Hand grading is not carried over to the promoted submission. The old submission keeps its grading and remains viewable.
+
+### Finishing the review
+
+Once you have reviewed all candidates, click **Finish review** to close the batch. If you extend the deadline again before finishing, the new review supersedes the old one and carries its unresolved candidates forward.
+
+<Note>
+The re-grade flow applies only to autograded assignments. Late tokens that students spend on their own do not trigger the prompt.
+</Note>

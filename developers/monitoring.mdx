@@ -98,14 +98,32 @@ Each gauge family is reset only after its query succeeds, so a transient RPC fai
 | `pawtograder_discord_queue_size` | Discord async worker |
 | `pawtograder_discord_dlq_size` | Discord async worker dead letter queue |
 | `pawtograder_notification_emails_queue_size` | Notification emails |
+| `pawtograder_handout_sync_queue_size` | Handout sync (git-based engine) |
+| `pawtograder_handout_sync_dlq_size` | Handout sync dead letter queue |
 
-All eight are gauges with no labels, sourced from the `get_async_queue_sizes` RPC.
+All are gauges with no labels, sourced from the `get_async_queue_sizes` RPC.
 
-`pawtograder_queue_oldest_message_seconds{queue}` reports the age of the oldest message per queue, including messages deferred by retry backoff. The `queue` label takes one of: `async_calls`, `async_calls_dlq`, `async_calls_low_priority`, `gradebook_row_recalculate`, `gradebook_row_recalculate_dlq`, `discord_async_calls`, `discord_async_calls_dlq`, `notification_emails`.
+`pawtograder_queue_oldest_message_seconds{queue}` reports the age of the oldest message per queue, including messages deferred by retry backoff. The `queue` label takes one of: `async_calls`, `async_calls_dlq`, `async_calls_low_priority`, `gradebook_row_recalculate`, `gradebook_row_recalculate_dlq`, `discord_async_calls`, `discord_async_calls_dlq`, `notification_emails`, `handout_sync`, `handout_sync_dlq`.
 
 <Tip>
 Prefer age over depth for alerting. Depth alone cannot distinguish a healthy busy queue from a stalled one, and depth thresholds need retuning every term.
 </Tip>
+
+### Handout sync worker metrics
+
+The git-based handout sync worker (`handout-sync-worker`) exposes its own Prometheus metrics at `/metrics` on its dedicated service port. These are scraped separately from the main edge function metrics.
+
+| Metric | Type | Description |
+| --- | --- | --- |
+| `pawtograder_handout_sync_jobs_total` | counter | Jobs by kind and outcome |
+| `pawtograder_handout_sync_job_duration_seconds` | histogram | Per-job duration |
+| `pawtograder_handout_sync_git_duration_seconds` | histogram | Per-git-operation duration |
+| `pawtograder_handout_sync_heartbeats_total` | counter | Heartbeat renewals |
+| `pawtograder_handout_sync_in_flight` | gauge | Currently running jobs |
+| `pawtograder_handout_sync_work_bytes` | gauge | Disk used by in-flight jobs |
+| `pawtograder_handout_sync_work_limit_bytes` | gauge | Disk limit for the worker |
+
+Two alert rules cover the handout sync queue: `PawtograderHandoutSyncQueueAging` (warning at 30 minutes, critical at 90 minutes) and `PawtograderHandoutSyncDLQGrowing`. A third alert, `PawtograderHandoutSyncWorkDiskHigh`, fires when the worker's disk usage exceeds the eviction threshold.
 
 ### Circuit breakers
 
