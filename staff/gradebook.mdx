@@ -71,10 +71,46 @@ The chevron in each column header opens a menu with:
 - **Edit Column**: open the column editor (name, maximum score, score expression, render expression, and staff-only)
 - **Move Left**, **Move Right**
 - **Release Column**, **Unrelease Column**: shown only for manually-entered columns and for staff-only columns
+- **Release visible students (N)** / **Unrelease visible students (N)**: release or unrelease the grade for the students currently visible after any row filters (for example, a section filter). Only available for normal (manual or imported) columns.
+- **Release details…**: opens a dialog showing how many students can see their grade, broken down by class section and lab section, with per-section release and unrelease buttons.
 - **Convert Missing to 0**: shown only for manually-entered columns and for columns whose score expression starts with `assignments(`
 - **Delete Column**
 
 Column and section filter dropdowns carry **Select all** and **Select none** buttons for faster multi-select filtering.
+
+### Per-section grade release
+
+For normal (manual or imported) gradebook columns, you can release grades to a subset of students rather than the whole class at once. This is useful when you want to release grades section by section.
+
+Use the **Release visible students** action in the column menu to release grades for the students currently shown after any row filters. Apply a section filter first to target a specific class or lab section.
+
+The **Release details…** dialog shows the full release breakdown: how many students can see their grade overall, and a per-section table with release and unrelease buttons for each class section and lab section.
+
+### Release status indicators
+
+Column headers show a release status icon:
+
+- **Open lock (green)**: all students can see their grade.
+- **Closed lock (orange)**: no students can see their grade yet.
+- **Info icon (red)**: mixed — some students can see their grade and others cannot. Click the icon to open the Release details dialog.
+
+For calculated columns, the header shows whether students see the same value as staff, based on whether the column's dependencies (other gradebook columns and assignment grades) are released.
+
+### Release-aware expressions
+
+Two expression functions let you branch on release state:
+
+- **`is_released(gradebook_columns("slug"))`**: returns `true` when a normal (manual or imported) column's cell is released to the student. Always `false` for calculated columns (including assignment-backed ones) and staff-only columns. For an array of columns, returns `true` only if every cell is released.
+- **`assignment_released("assignment-slug", round?)`**: returns `true` when the student can see the assignment's grade for the given review round (defaults to `grading-review`). Use this instead of `is_released` for assignment grades. Returns `false` for a student with no submission.
+
+Example: show the assignment score once released, otherwise show a default of 100:
+```javascript
+case_when([assignment_released("hw-1"), assignments("hw-1"); true, 100])
+```
+
+<Warning>
+`is_released` is always `false` for calculated columns and staff-only columns. The expression editor shows a warning (not an error) when you use it on such a column. Use `assignment_released` for assignment grades.
+</Warning>
 
 ## Manual Grade Entry
 
