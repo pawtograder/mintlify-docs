@@ -308,6 +308,49 @@ extensions on an assignment with self-reviews, reset the review deadlines
 in bulk rather than trying to reason the drift back by hand — see below.
 </Warning>
 
+## Re-grading late commits after a deadline extension
+
+When you extend an assignment's deadline — either by editing the due date in the assignment editor or by granting a per-student exception — Pawtograder scans for commits that were pushed after the old deadline but before the new one and were never graded. If any are found, a prompt appears asking whether you want to review them.
+
+Clicking **Review late commits** opens the **Re-grade late commits** page for the assignment. Nothing is graded or promoted automatically; the page gives you full control.
+
+### The review page
+
+The review page lists each student or group that pushed a qualifying commit. For each row you can:
+
+- **Grade**: dispatch a preview grading run for that commit. The run creates a staged submission that students cannot see. The page polls for the result and shows the score once grading finishes.
+- **Retry grading**: re-run grading if the first attempt failed.
+- **Cancel preview**: cancel a queued preview run that has not started yet.
+- **Promote**: make the previewed commit the student's active submission and notify the student. Promote is disabled while a retry is running or while the active submission was pushed after the candidate commit.
+- **Skip**: mark the commit as skipped without grading it.
+
+**Grade all ungraded** starts preview runs for every pending, ungraded row in sequence.
+
+### Promote confirmation
+
+Promote asks for confirmation when:
+
+- The active submission has hand grading (completed or released review, comments, tweaks, or individual adjustments). The confirmation names what will be lost — hand grading is not carried over to the promoted submission.
+- The new score is lower than the current score.
+
+### Constraints
+
+Promote is refused when:
+
+- The active submission was pushed **after** the candidate commit. The page shows a "newer than this commit" badge and disables Promote for that row.
+- The scores or review state changed since the page last loaded (`active_changed`). Confirm again with the updated numbers.
+- The preview's feedback is not finished yet.
+
+### Student notification
+
+When a commit is promoted, the student receives a notification and email with the autograder score of the promoted submission and the score of the submission it replaced. Hand grading is not included in the notification.
+
+### Finishing the review
+
+Click **Finish review** to close the review session once you have processed all rows. Click **Dismiss** to close it without marking it complete. A later deadline extension on the same assignment opens a new review that carries over any unresolved commits from the previous one.
+
+The assignment dashboard shows a banner linking to the open review whenever one exists.
+
 ## Bulk review-due-date updates
 
 The **Grading Assignments** page lets you adjust *grading* and
