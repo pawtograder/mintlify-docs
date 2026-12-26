@@ -259,6 +259,43 @@ assignments("project-1", "self-review")
 sum(assignments("project-*"))
 ```
 
+#### `is_released(gradebook_columns("slug"))`
+
+Returns `true` when the student can see the gradebook column value — that is, when the column is a normal (manual or imported) column that has been released to this student. Always `false` for calculated columns (including assignment-backed ones) and staff-only columns.
+
+For an array (from a glob pattern), returns `true` only if every element is released.
+
+Use `assignment_released` instead for checking whether an assignment's grading review is released.
+
+```javascript
+# Give 0 once a "hw-1-graded" marker column is released, otherwise 100
+case_when([
+  assignment_released("hw-1"), assignments("hw-1");
+  is_released(gradebook_columns("hw-1-graded")), 0;
+  true, 100
+])
+```
+
+<Warning>
+`is_released` is always `false` for calculated columns. The expression editor shows a warning (not an error) when its argument matches a calculated or staff-only column. Use `assignment_released` for assignment grades.
+</Warning>
+
+#### `assignment_released("assignment-slug"[, "review-round"])`
+
+Returns `true` when the student can see the assignment's grade for the given review round (defaults to `"grading-review"`). Takes an exact slug — no glob patterns.
+
+`false` for a student with no submission, because there is no review to release. To give non-submitters 0 once grades are out, add a normal column (for example `hw-1-graded`) and release it when the reviews are released:
+
+```javascript
+case_when([
+  assignment_released("hw-1"), assignments("hw-1");
+  is_released(gradebook_columns("hw-1-graded")), 0;
+  true, 100
+])
+```
+
+Release the `hw-1-graded` column after the reviews are released so students who are still unreleased when the switch is released also get 0.
+
 ### Array Processing Functions
 
 #### `countif(array, predicate)`
