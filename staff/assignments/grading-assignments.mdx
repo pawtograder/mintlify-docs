@@ -227,6 +227,53 @@ Use the **Bulk edit grading due dates** or **Bulk edit self-review due dates** b
 
 The system updates all review assignments for the selected rubric that match your criteria, showing you how many rows were affected. Grading reviews and self-reviews are edited separately for clarity.
 
+## Grading automation
+
+Pawtograder can automatically distribute grading reviews after each student's effective due date passes, and send reminder emails to graders before and after review deadlines.
+
+### Grading profiles
+
+A **grading profile** is a reusable set of grading settings — assignee pool, optional grader subset, and review due date offset — that you can link to multiple assignments. Manage profiles under **Course Settings → Grading Automation → Grading Profiles** (requires `manage_review_assignments`).
+
+Each profile specifies:
+
+- **Assignee pool**: who receives reviews — graders, instructors, instructors and graders, lab leaders, or group mentors.
+- **Grader subset** (optional): limit distribution to specific staff within the pool.
+- **Review due date offset**: how many hours after the student's effective deadline graders have to complete the review.
+
+Marking a profile as **Course Default** causes newly created assignments to adopt it automatically. Editing a profile updates all future auto-assignment runs on linked assignments without changing existing review assignments.
+
+Deleting a profile that is linked to assignments disables auto-assignment on those assignments and records an error message on each policy.
+
+### Per-assignment auto-assignment
+
+Open an assignment's **Reviews → Auto-Assignment** tab to configure automatic grading distribution for that assignment. You can:
+
+- Link the assignment to a course grading profile, or configure a custom policy for this assignment only.
+- Enable or disable auto-assignment with a toggle.
+- Exclude the assignment from course-wide grading reminders.
+- View the **Automation Status** panel showing the last run time, assigned and active submission counts, and any error from the last run.
+- Click **Run Auto-Assign Now** to trigger an immediate run (requires the policy to be saved and enabled, and the assignment to have at least one rubric check).
+
+Auto-assignment runs automatically every five minutes for enabled assignments whose students have passed their effective due date. It respects lab-section deadlines, student extensions, grading conflicts, and late submissions. When a student resubmits after an extension, the review due date is pushed forward automatically.
+
+If you manually unassign a review, that submission is **tombstoned** and will not be re-assigned automatically. The Automation Status panel shows the count of tombstoned submissions. Click **Resume auto-assignment** to clear the tombstones and allow those submissions to be assigned again.
+
+### Grading reminders
+
+Configure course-wide reminder emails under **Course Settings → Grading Automation → Grading Reminders**.
+
+Two types of reminders are available:
+
+- **Before-due reminders**: sends each grader a digest of incomplete reviews due within a configurable lead window (1–336 hours). Each grader receives one email per reminder cycle.
+- **Overdue reminders**: sends a recurring digest of all overdue reviews at a configurable interval (1–672 hours), with an optional grace period.
+
+For both types you can set a **CC** (none, all active instructors, or selected course staff) and an optional **Reply-To** address.
+
+The **Current Course Status** panel shows how many graders and reviews are currently due soon or overdue, and when the last reminder batch was sent.
+
+Individual assignments can be excluded from course reminders using the **Exclude this assignment from course grading reminders** checkbox on the Auto-Assignment tab.
+
 ## Tracking Progress
 
 Use the [Grading Status](/staff/assignments/grading-status) view to
