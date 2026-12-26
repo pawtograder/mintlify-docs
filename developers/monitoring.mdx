@@ -109,6 +109,22 @@ All are gauges with no labels, sourced from the `get_async_queue_sizes` RPC.
 Prefer age over depth for alerting. Depth alone cannot distinguish a healthy busy queue from a stalled one, and depth thresholds need retuning every term.
 </Tip>
 
+### Handout sync worker metrics
+
+The git-based handout sync worker (`handout-sync-worker`) exposes its own Prometheus metrics at `/metrics` on its dedicated service port. These are scraped separately from the main edge function metrics.
+
+| Metric | Type | Description |
+| --- | --- | --- |
+| `pawtograder_handout_sync_jobs_total` | counter | Jobs by kind and outcome |
+| `pawtograder_handout_sync_job_duration_seconds` | histogram | Per-job duration |
+| `pawtograder_handout_sync_git_duration_seconds` | histogram | Per-git-operation duration |
+| `pawtograder_handout_sync_heartbeats_total` | counter | Heartbeat renewals |
+| `pawtograder_handout_sync_in_flight` | gauge | Currently running jobs |
+| `pawtograder_handout_sync_work_bytes` | gauge | Disk used by in-flight jobs |
+| `pawtograder_handout_sync_work_limit_bytes` | gauge | Disk limit for the worker |
+
+Two alert rules cover the handout sync queue: `PawtograderHandoutSyncQueueAging` (warning at 30 minutes, critical at 90 minutes) and `PawtograderHandoutSyncDLQGrowing`. A third alert, `PawtograderHandoutSyncWorkDiskHigh`, fires when the worker's disk usage exceeds the eviction threshold.
+
 ### Circuit breakers
 
 `pawtograder_circuit_breaker_open{scope,key,state}` is `1` when a breaker is open and `0` when it is closed, one series per breaker returned by the `get_circuit_breaker_statuses` RPC.
