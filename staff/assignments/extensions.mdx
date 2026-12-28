@@ -240,36 +240,46 @@ extensions, so an extension granted before the review exists carries its
 deadline with it. No manual action is required.
 
 An extension granted *after* the self-review already exists also moves it:
-granting the exception shifts that student's review assignments for the
-assignment by the same interval. Note it shifts them whether or not the
-review has already been completed.
+granting the exception shifts that student's incomplete self-review deadline
+to match their new final due date plus the offset. Self-review deadlines
+only ever move *later* — removing or reducing an extension does not shorten
+an existing self-review deadline.
 
 <Note>
 The two ways a self-review deadline moves do not behave the same way, and
 it is worth knowing which one you are using.
 
 - **Granting a due-date exception** (a late token, a manual extension)
-  shifts the student's review assignments **even if the review is already
-  complete**, and **regardless of review round** — so it moves that
-  student's *grading*-round review assignments for the assignment too, not
-  only the self-review.
-- **Editing the assignment's own due date** shifts only *self-review*
-  review assignments, and only ones that are **not yet completed**.
+  recomputes the student's self-review deadline to match their new final
+  due date plus the offset. It does **not** move grading-round review
+  assignments.
+- **Editing the assignment's own due date** shifts all incomplete
+  self-review assignments by the change in each student's effective
+  deadline. Completed self-reviews are not moved.
 </Note>
+
+### Submission readiness and self-review creation
+
+A self-review is not created until the student's submission is ready for
+review. Pawtograder waits until the submission's files have landed (for
+push-direct and pull-request submissions), the submission is not a refused
+push, and any exam scan is finalized. This means a student who pushes just
+before the deadline may have their self-review created a few minutes after
+the deadline, with the window starting from when the files landed rather
+than the deadline itself.
 
 ### Assignments with an explicit self-review release time
 
 Setting **Release self-evaluation at** changes the review's initial
 schedule. If the assignment is due at X, the explicit release time is Y,
 and **Hours due after this assignment** is K, the review is initially
-released at Y and due at Y + K. That initial calculation does not use the
-assignment's due date or any per-student due-date exceptions.
+released at Y and due at Y + K plus any non-negative extensions the student
+has. That initial calculation does not use the assignment's due date.
 
 With early submission disabled, the review normally does not exist until
 Y. Changing the assignment's due date from X to X + D before Y therefore
-leaves the initial self-review deadline at Y + K. A due-date exception
-granted before Y has the same result. To change that initial deadline,
-adjust Y or K before the review is created.
+leaves the initial self-review deadline at Y + K. To change that initial
+deadline, adjust Y or K before the review is created.
 
 <Warning>
 The explicit release remains Y even if an extension moves the assignment's
@@ -277,14 +287,10 @@ due date later than Y. In that case the self-review can be released before
 the extended assignment deadline.
 </Warning>
 
-Once the review assignment exists, Y does not permanently pin its stored
-deadline. Later changes use the same triggers described above:
-
-- A positive due-date exception shifts that student's existing review
-  assignments, regardless of review round or completion status.
-- Editing the assignment's own due date shifts its existing incomplete
-  self-review assignments by the same interval. For example, changing X to
-  X + D after Y moves an incomplete self-review from Y + K to Y + K + D.
+Once the review assignment exists, extensions still move it: a positive
+extension shifts the self-review deadline by the extension length. The
+assignment's own due date changing does **not** move a release-time
+self-review.
 
 Changing K after a review assignment exists does not recalculate that
 row's deadline. Use the bulk review due-date update to set existing rows to
@@ -294,18 +300,6 @@ the intended absolute time.
 An exception of zero or negative length does not shift anything. Only an
 extension that adds time moves an existing review deadline, so gifted
 tokens and corrective adjustments leave it where it is.
-</Warning>
-
-<Warning>
-A self-review deadline moves **when an extension is first granted**, and
-each further extension moves it again by its own length. Editing or
-deleting an extension afterwards does not move it back: the shift that was
-already applied stays applied, while the student's assignment deadline is
-recomputed from whatever extensions remain. So the moment anyone edits or
-deletes an exception, the two drift apart, and a review deadline can end
-up earlier or later than the extension history implies. If you have edited
-extensions on an assignment with self-reviews, reset the review deadlines
-in bulk rather than trying to reason the drift back by hand — see below.
 </Warning>
 
 ## Bulk review-due-date updates
@@ -318,3 +312,39 @@ whatever is there, one rubric per call, optionally limited to reviews that
 are not yet complete. See
 [Bulk Actions](/staff/assignments/bulk-actions#bulk-review-due-date-updates)
 for the procedure.
+
+## Re-grading late commits after a deadline extension
+
+When you extend an assignment's deadline — either by editing the due date or by granting a per-student exception — Pawtograder checks whether any students pushed commits after their old deadline and before their new one that were never graded. If it finds any, it prompts you to review them.
+
+### How it works
+
+1. After you save a later due date or grant an extension, Pawtograder scans each student's repository for commits pushed in the newly opened window.
+2. If any are found, a prompt appears asking whether you want to review them. Clicking **Review late commits** opens the review page.
+3. On the review page, each candidate commit is listed with the student's name, the commit SHA, when it was pushed, and the current grade.
+4. Click **Grade** to start a preview grading run for that commit. The run is invisible to students and does not change their active submission.
+5. Once grading finishes, the **New score** column shows the preview result. Click **Promote** to make that commit the student's active submission and notify them.
+
+### Promote behavior
+
+Promoting a commit:
+
+- Makes it the student's active submission.
+- Notifies the student with their old and new autograder scores.
+- Starts the grading review with an empty, unreleased rubric — any hand grading from the old submission is not carried over.
+
+Promote is blocked when:
+
+- The student pushed a newer commit after the candidate (the active submission was pushed later).
+- The active submission has hand grading that has been completed or released. You are asked to confirm before replacing it.
+- The scores changed since the page loaded. Confirm again with the updated numbers.
+
+### Finishing the review
+
+Click **Finish review** when you are done. This closes the review and removes the banner from the assignment dashboard. Click **Dismiss** to close it without marking it finished.
+
+If you extend the deadline again before finishing the first review, the new review carries over any unresolved commits from the old one.
+
+<Note>
+Only autograded assignments have a grading workflow to re-run, so the review page is only offered for those. The prompt also only appears for instructors; graders who can grant extensions do not see it.
+</Note>

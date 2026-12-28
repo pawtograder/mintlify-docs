@@ -1,0 +1,123 @@
+---
+title: "Grading Automation"
+description: "Automatically assign grading reviews after deadlines, reuse grading profiles across assignments, and send reminder emails to graders"
+icon: "robot"
+---
+
+# Grading Automation
+
+Pawtograder can automatically assign grading reviews to staff after each student's effective deadline passes, send reminder emails before and after review due dates, and let you save reusable grading configurations as named profiles. All of these features are managed from **Course Settings → Grading Automation**.
+
+<Note>
+**Grading Automation** requires the `manage_review_assignments` capability. Instructors hold it by default. Graders can be given it through a custom role.
+</Note>
+
+## Course Grading Profiles
+
+A **grading profile** is a saved configuration that specifies who grades submissions and when reviews are due. Profiles let you define a configuration once — for example, "Homework: graders, due 72 hours after the student's deadline" — and link it to multiple assignments instead of configuring each one separately.
+
+### Creating a profile
+
+From **Course Settings → Grading Automation → Grading Profiles**, click **New Profile**. Each profile has:
+
+| Field | Description |
+| --- | --- |
+| **Profile name** | A label for the profile, such as "Homework" or "Lab Checkoff". |
+| **Description** | An optional note about when to use this profile. |
+| **Mark as course default** | When checked, newly created assignments automatically adopt this profile. Only one profile can be the course default at a time. |
+| **Assignee pool** | Who receives grading assignments: **Graders (TAs)**, **Instructors**, **Instructors and graders**, **Lab leaders**, or **Group mentors**. |
+| **Limit to specific graders** | Optionally restrict the pool to named staff members. Leave empty to include everyone eligible in the pool. |
+| **Review due date offset** | How many hours after the student's effective deadline graders have to complete the review. |
+
+Editing a profile updates all future auto-assignment runs on linked assignments without changing existing review assignments.
+
+Deleting a profile that is linked to assignments disables auto-assignment on those assignments and records an error message on each policy, so you can see which assignments need attention.
+
+### Linking a profile to an assignment
+
+Open the assignment's **Reviews** page and click the **Auto-Assignment** tab. Under **Configuration source**, choose **Use a course grading profile** and select the profile from the dropdown. The profile's current settings are shown for reference. Click **Save Policy** to apply.
+
+## Per-Assignment Auto-Assignment
+
+Each assignment can have its own auto-assignment policy, either linked to a course grading profile or configured with custom settings.
+
+### Enabling auto-assignment
+
+On the assignment's **Reviews → Auto-Assignment** tab:
+
+1. Toggle **Automatically assign grading reviews after deadline** on.
+2. Choose **Use a course grading profile** or **Custom policy for this assignment**.
+3. For a custom policy, set the **Assignee pool**, an optional **Limit to specific graders**, and the **Review due date offset**.
+4. Optionally check **Exclude this assignment from course grading reminders** if you do not want reminder emails sent for this assignment.
+5. Click **Save Policy**.
+
+Once enabled, the engine runs every five minutes and assigns reviews to eligible staff for each student whose effective deadline has passed. It respects:
+
+- **Lab-section deadlines** — students in different lab sections get their reviews assigned at different times.
+- **Due-date extensions** — a student with an extension is not assigned until their extended deadline passes.
+- **Grading conflicts** — staff with a declared conflict are never assigned a submission they are conflicted with.
+- **Submission readiness** — a submission that is still syncing, has no files, was rejected, or has an unfinalized exam scan is skipped until it is ready.
+- **Tombstones** — if you manually unassign a submission, the engine does not reassign it automatically. Use **Resume auto-assignment** on the Auto-Assignment tab to clear the tombstone.
+
+### Automation status
+
+The **Automation Status** panel on the Auto-Assignment tab shows:
+
+- The assignment's deadline and whether it has passed.
+- Whether the grading rubric has checks (required for auto-assignment to run).
+- How many active submissions are assigned versus total.
+- How many submissions were manually unassigned (tombstoned).
+- How many incomplete reviews are assigned to disabled staff members.
+- The last run time and its result.
+- Any error from the last run.
+
+### Running auto-assignment manually
+
+Click **Run Auto-Assign Now** to trigger the engine immediately for this assignment. The button is disabled while there are unsaved policy changes, while the rubric has no checks, or while the policy is disabled.
+
+### Manually unassigned submissions
+
+When you delete a review assignment that was created by auto-assignment, the engine records a **tombstone** so it does not recreate the assignment on the next run. The tombstone covers the student's current submission and any future resubmissions.
+
+To let the engine assign those submissions again, click **Resume auto-assignment** on the Auto-Assignment tab. This clears all tombstones for the assignment.
+
+## Grading Reminders
+
+Pawtograder can send reminder emails to graders before and after review due dates. Reminders are configured at the course level from **Course Settings → Grading Automation → Grading Reminders**.
+
+### Before-due reminders
+
+A **before-due reminder** sends each grader a digest of their incomplete reviews that are due within a configurable window. Configure:
+
+- **Remind before due date (hours)** — how far in advance to send the reminder (1–336 hours, up to 14 days).
+- **CC on before-due reminders** — who to copy: **None**, **All active course instructors**, or **Selected course staff**.
+
+Each grader receives at most one before-due digest per reminder interval. The digest lists each assignment with the number of incomplete reviews and the earliest due date.
+
+### Overdue reminders
+
+An **overdue reminder** sends each grader a recurring digest of their incomplete reviews that are past their due date. Configure:
+
+- **Repeat reminder every (hours)** — how often to resend (1–672 hours, up to 28 days).
+- **Grace period after review due date (hours)** — how long after the due date before the first overdue reminder is sent (0–168 hours).
+- **CC on overdue reminders** — same options as before-due reminders.
+
+### Reply-To and CC recipients
+
+Both reminder types share a **Reply-To** setting and a **Selected course staff** CC list. The Reply-To can be set to any active instructor or grader in the course; leaving it blank uses the default Pawtograder sender. The CC list is used when either reminder type is set to **Selected course staff**.
+
+### Current course status
+
+The **Current Course Status** panel shows how many graders have reviews due soon and how many have overdue reviews, along with the last time reminders were checked and sent. It also flags any incomplete reviews assigned to disabled staff members, who will not receive reminders.
+
+### Excluding an assignment
+
+To prevent reminders from covering a specific assignment, check **Exclude this assignment from course grading reminders** on that assignment's **Reviews → Auto-Assignment** tab.
+
+## How auto-assignment and bulk assign interact
+
+Auto-assignment and the manual **Bulk Assign Grading** tool share the same advisory lock per assignment, so they cannot run at the same time. If you click **Run Auto-Assign Now** while a bulk assignment is in progress, the run waits; if you start a bulk assignment while the engine is running, it waits too.
+
+When you use **Bulk Assign Grading** to assign a submission that auto-assignment had already assigned to a different grader, the bulk assignment replaces the auto-assigned one without recording a tombstone. The engine will not reassign that submission on the next run.
+
+If you use **Bulk Assign Grading** to assign a submission that auto-assignment had not yet assigned, the engine skips it on the next run (it is already assigned).
