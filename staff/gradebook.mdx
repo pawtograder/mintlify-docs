@@ -246,6 +246,48 @@ Only `*` expands a pattern into an array. Dependency validation in the editor us
 
 Returns the student's total score for one review round on the assignment, not the assignment's point value. The second argument selects the round and defaults to `"grading-review"`. The valid rounds are `self-review`, `grading-review`, `meta-grading-review`, and `code-walk`.
 
+#### `is_released(value)`
+
+Returns `true` when a normal (manual or imported) column's cell is released to the student. Use it to branch on whether a grade is visible:
+
+```javascript
+case_when([
+  is_released(gradebook_columns("quiz-1")), gradebook_columns("quiz-1");
+  true, 0
+])
+```
+
+`is_released` is always `false` for calculated columns (including assignment-backed ones) and staff-only columns. For an assignment's grade, use `assignment_released` instead. For an array of columns (a glob), it is `true` only if every cell is released.
+
+<Warning>
+`is_released` on a calculated or staff-only column is always false. The expression builder shows a warning when you use it on such a column.
+</Warning>
+
+#### `assignment_released("assignment-slug"[, "review-round"])`
+
+Returns `true` when the student can see the assignment's grade for the given review round (defaults to `"grading-review"`). Use it alongside `assignments()` to branch on whether a grade is released:
+
+```javascript
+case_when([
+  assignment_released("hw-1"), assignments("hw-1");
+  true, 100
+])
+```
+
+This keeps a non-submitter at 100 for good, because `assignment_released` is `false` for a student with no submission (there is no review to release).
+
+To give non-submitters 0 once grades are out, add a normal column (for example `hw-1-graded`) and release it when the reviews are released:
+
+```javascript
+case_when([
+  assignment_released("hw-1"), assignments("hw-1");
+  is_released(gradebook_columns("hw-1-graded")), 0;
+  true, 100
+])
+```
+
+Takes an exact slug, not a glob.
+
 As with `gradebook_columns`, a slug containing `*` returns an array. Unlike `gradebook_columns`, the values are plain numbers rather than objects, so they work with `sum` but not with `mean` or `drop_lowest`, both of which need a `max_score` per entry.
 
 ```javascript
