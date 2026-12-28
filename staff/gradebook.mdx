@@ -462,6 +462,84 @@ customLabel(100 * score / max_score, [
 `customLabel` returns the value from the first row whose threshold the input meets or exceeds, so list thresholds from highest to lowest. If no row matches, it returns the literal string `Error`.
 </Warning>
 
+## Grading Ladders and Categorical Scales
+
+Pawtograder supports specifications grading, mastery/skills grading, band-based grading, and multi-threshold letter-grade tables through **grading policies** and **categorical scales**.
+
+### Categorical scales
+
+A **categorical scale** maps numeric scores to named labels. For example, a skill column might use `2 = Meets Expectations`, `1 = Approaching Expectations`, `0 = Not Approaching`. Students see the label as a colored pill instead of a raw number.
+
+To add a scale to a column, open **Edit Column** and expand **Display & grading policy**. You can:
+
+- Pick a preset (Binary, 3-level code walk, 4-level exam, 3-level skills)
+- Import from an existing `customLabel(...)` render expression
+- Add rows manually (score, label, short label, tone)
+
+The **tone** controls the pill color: `success` (green), `warning` (yellow), `danger` (red), `info` (blue), `neutral` (gray).
+
+When a column has a scale, students see the label in their gradebook and in What-If mode they pick a label instead of typing a number.
+
+### Column lifecycle settings
+
+The **Display & grading policy** section of the column editor also controls:
+
+| Setting | Effect |
+| --- | --- |
+| **Show the maximum score** | Uncheck to hide `/max` when the label is the grade (e.g. show `Meets` not `Meets (2/2)`) |
+| **Optional for completeness** | A blank score here never makes a calculated column incomplete |
+| **Closed** (`is_locked`) | Scores are final; a blank counts as missing in the grade ladder |
+| **Closes at** | Auto-closes on this date; blank scores count as missing once reached |
+| **Pin order** | Pinned columns appear first in the student gradebook summary strip |
+
+### Grading policy (grade ladder)
+
+A **grading policy** declares your letter tiers, requirements, modifiers (bonuses, rescues, caps), and retake budgets. It is read-only: it never changes stored scores, but it powers student prescriptions, instructor triage, and the Student Progress Inspector.
+
+To configure a grading policy, click **Grading Policy** in the gradebook toolbar. The dialog has three tabs:
+
+- **Display & Visibility** — choose which student summary cards appear, the default projection mode, and which frozen standing columns appear in the instructor table.
+- **Triage Filters** — customize the filter chips that appear above the instructor table.
+- **Policy & Ladder JSON** — edit the policy as JSON, with live validation and starter templates (CS 4130 Band, CS 2000 Skills + Bonuses, CS 2100 Thresholds + Lecture Bump).
+
+When a grading policy is active, the student gradebook shows:
+
+- A **Standing Summary** strip at the top (highest reachable grade, current band, pinned columns)
+- A **Modifiers bar** (bonuses, rescues, caps with their current state; click to simulate)
+- A **Grade Ladder** listing every tier from best to worst with what is still needed
+- A **Topic × Milestone matrix** for recurring assessments (when topics and groups are configured)
+
+The instructor table gains:
+
+- **Triage filter chips** (Cannot reach top grade, Relies on bonus, Capped, Missing work, etc.) with live counts
+- **Pinned standing columns** frozen next to Student Name
+- A **Student Progress Inspector** (click a student's name) showing their ladder evaluation, items needing attention, and a preview of their student view
+
+### Release-aware expressions
+
+Two functions let calculated columns branch on whether grades are visible to students:
+
+- **`is_released(gradebook_columns("slug"))`** — true when a normal (manual or imported) column's cell is released to the student. Always false for calculated and staff-only columns.
+- **`assignment_released("assignment-slug"[, "round"])`** — true when the student can see the assignment's grade for the given review round (defaults to `grading-review`). False for a student with no submission.
+
+Example: show the assignment score once grades are out, otherwise 100 (full credit):
+
+```javascript
+case_when([assignment_released("hw-1"), assignments("hw-1"); true, 100])
+```
+
+<Warning>
+`is_released` is always false for calculated columns (assignment-backed ones included) and staff-only columns. Use `assignment_released` for assignment grades. The expression editor warns you when the argument matches such a column.
+</Warning>
+
+### Grading policy export
+
+When a grading policy is configured, the **Export Grades** dialog offers **Include grading policy summary**, which appends four columns to the CSV: `Policy Earned`, `Policy Highest Reachable`, `Policy Without Bonuses`, and `Policy Flags`. The CLI's `gradebook export --include-policy` does the same.
+
+### Configuration history
+
+Every change to the grading policy, columns (scales, locking, pinning, expressions), groups, and topics is logged. Click **Config History** in the gradebook toolbar to browse the audit trail, filter by scope, and inspect field-level diffs.
+
 ## Exporting Grades
 
 You can export gradebook data to CSV for external analysis or record-keeping. The export is built in the browser from data already loaded, so it downloads immediately.
