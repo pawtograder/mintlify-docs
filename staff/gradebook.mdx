@@ -257,6 +257,14 @@ assignments("project-1", "self-review")
 sum(assignments("project-*"))
 ```
 
+#### `assignment_released("assignment-slug"[, "review-round"])`
+
+Returns `true` when the student can see the assignment's grade for the given review round (defaults to `"grading-review"`). Use this alongside `assignments()` to build expressions that behave differently before and after grades are released. `assignment_released` is `false` for a student with no submission. Use literal slugs (no glob).
+
+#### `is_released(value)`
+
+Returns `true` when a normal (manually-entered or imported) gradebook column's cell is released to the student. For an array of columns (from a glob), returns `true` only if every cell is released. Always `false` for calculated columns (including assignment-backed ones) and staff-only columns — use `assignment_released` for assignment grades instead. The expression editor shows a warning when `is_released` is called on a calculated or staff-only column.
+
 ### Array Processing Functions
 
 #### `countif(array, predicate)`
