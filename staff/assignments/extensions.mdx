@@ -312,3 +312,39 @@ whatever is there, one rubric per call, optionally limited to reviews that
 are not yet complete. See
 [Bulk Actions](/staff/assignments/bulk-actions#bulk-review-due-date-updates)
 for the procedure.
+
+## Re-grading late commits after a deadline extension
+
+When you extend an assignment's deadline — either by editing the due date or by granting a per-student exception — Pawtograder checks whether any students pushed commits after their old deadline and before their new one that were never graded. If it finds any, it prompts you to review them.
+
+### How it works
+
+1. After you save a later due date or grant an extension, Pawtograder scans each student's repository for commits pushed in the newly opened window.
+2. If any are found, a prompt appears asking whether you want to review them. Clicking **Review late commits** opens the review page.
+3. On the review page, each candidate commit is listed with the student's name, the commit SHA, when it was pushed, and the current grade.
+4. Click **Grade** to start a preview grading run for that commit. The run is invisible to students and does not change their active submission.
+5. Once grading finishes, the **New score** column shows the preview result. Click **Promote** to make that commit the student's active submission and notify them.
+
+### Promote behavior
+
+Promoting a commit:
+
+- Makes it the student's active submission.
+- Notifies the student with their old and new autograder scores.
+- Starts the grading review with an empty, unreleased rubric — any hand grading from the old submission is not carried over.
+
+Promote is blocked when:
+
+- The student pushed a newer commit after the candidate (the active submission was pushed later).
+- The active submission has hand grading that has been completed or released. You are asked to confirm before replacing it.
+- The scores changed since the page loaded. Confirm again with the updated numbers.
+
+### Finishing the review
+
+Click **Finish review** when you are done. This closes the review and removes the banner from the assignment dashboard. Click **Dismiss** to close it without marking it finished.
+
+If you extend the deadline again before finishing the first review, the new review carries over any unresolved commits from the old one.
+
+<Note>
+Only autograded assignments have a grading workflow to re-run, so the review page is only offered for those. The prompt also only appears for instructors; graders who can grant extensions do not see it.
+</Note>
