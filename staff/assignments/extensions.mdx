@@ -318,3 +318,34 @@ whatever is there, one rubric per call, optionally limited to reviews that
 are not yet complete. See
 [Bulk Actions](/staff/assignments/bulk-actions#bulk-review-due-date-updates)
 for the procedure.
+
+## Re-grading late commits after a deadline extension
+
+When you extend an assignment's deadline — either by editing the due date on the assignment or by granting a per-student or per-group due date exception — Pawtograder checks whether any commits were pushed after the old deadline but before the new one and were never graded. If it finds any, it prompts you to review them.
+
+### How it works
+
+1. After you save a later due date or grant an extension, Pawtograder scans the affected repositories for commits pushed inside the newly opened window.
+2. If any are found, a prompt appears asking whether you want to review them. Clicking **Review late commits** opens the **Re-grade late commits** page for the assignment.
+3. On that page, each candidate commit is listed with the student or group name, the commit SHA and message, when it was pushed, the current grade, and a **Grade** button.
+4. Clicking **Grade** dispatches a grading workflow for that commit as a **preview** — a staged, inactive submission that students cannot see. The page polls for the result and shows the preview score once grading finishes.
+5. Once you have a preview score, a **Promote** button appears. Clicking it makes the preview the student's active submission and notifies the student. Nothing changes a real grade until you click Promote.
+6. You can also click **Skip** to mark a commit as not worth promoting, or **Grade all ungraded** to start previews for every pending commit at once.
+7. When you are done, click **Finish review** to close the review session, or **Dismiss** to close it without marking it complete.
+
+### Promote safeguards
+
+Promote refuses in several situations:
+
+- **Newer submission**: the student's current active submission was pushed after the candidate commit. The page shows when the current submission was pushed and disables Promote.
+- **Hand grading present**: the active submission's grading review is completed, released, has comments, has a tweak, or has individual adjustments for group members. The page names what would be lost and asks you to confirm before proceeding. Hand grading is not carried over to the promoted submission.
+- **Scores changed**: the comparison the page showed is out of date (the active submission or preview changed since the page loaded). Promote returns an "active changed" message; review the updated comparison and promote again if you still want the commit.
+- **Preview not finished**: the preview's feedback has not been fully recorded yet. Promote is disabled until the preview is marked graded.
+
+### Notes
+
+- The re-grade review is instructor-only. Graders cannot open or act on it.
+- Only autograded assignments have a grading workflow to re-run, so the prompt only appears for those.
+- Late tokens spent on a push that a class-wide extension makes on time are not refunded.
+- If you extend the deadline again before finishing the first review, the new review supersedes the old one and carries its unresolved commits forward.
+- The **Assignment Dashboard** shows a banner when an open re-grade review exists for the assignment, with a direct link to the review page.
