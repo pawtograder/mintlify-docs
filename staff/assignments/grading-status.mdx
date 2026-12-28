@@ -17,14 +17,12 @@ view.
 
 On the assignment's **Dashboard** tab, the grading panel reports:
 
-- **Graded** and **Released**, each as a count out of the total number
-  of submissions.
-- **Not submitted**, shown when at least one enrolled student has no
-  active submission.
+- **Graded** and **Released**, each as a count out of the total number of submissions.
+- **Not submitted**, shown when at least one enrolled student has no active submission.
 
-The panel also carries the assignment-wide grading actions:
-**Finalize grading**, plus **Release all** and **Unrelease all** for
-instructors. See [Bulk Actions](/staff/assignments/bulk-actions).
+The submissions table also shows a **Self-review** status column (when self-review is enabled) and flags submissions that have pending manual grading — for example, a submission that passed the autograder but whose required files were missing and was activated with a score of 0 for hand grading.
+
+The panel also carries the assignment-wide grading actions: **Finalize grading**, plus **Release all** and **Unrelease all** for instructors. See [Bulk Actions](/staff/assignments/bulk-actions).
 
 ## Per-TA Grading Progress Dashboard
 
@@ -47,6 +45,18 @@ with nothing assigned appear. The table has no row links, no sorting
 controls, and no other filters. The same dashboard is also served at
 the assignment's `/grading-progress` route, which is not linked from
 the assignment navigation.
+
+## Submission readiness
+
+Before a review can be assigned, the submission must be **ready for grading**. A submission is not ready when:
+
+- File ingestion is still in progress (`ingestion_pending`)
+- An upload or pull-request submission has no files yet
+- A push-direct submission was rejected (e.g. after the deadline)
+- A manual submission has an unfinalized exam scan
+- The submitter has a newer submission still syncing that will become active when it finishes
+
+The **Bulk Assign Grading** and **Reassign** pages check readiness before drafting assignments and hide submissions that are not ready. The **Assign Review** dialog does the same. If a submission becomes unready after a draft is prepared (for example, a newer push starts syncing), the draft is removed and you are notified.
 
 ## Review states
 

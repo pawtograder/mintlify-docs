@@ -6,6 +6,30 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 28, 2026
+
+#### Gradebook
+- **Grade ladders, modifiers, and categorical scales** — Gradebooks now support configurable grading policies: letter-grade ladders with per-tier requirements, bonus/rescue/cap modifiers, retake budgets, and scheduled column close dates (`closes_at`). Students see a prescriptive breakdown of what they still need for each grade, a standing summary strip, a modifier bar with What-If simulation, and a Topic × Milestone matrix for recurring assessments. Instructors get a triage bar with live counts, pinned standing columns, a Student Progress Inspector, and a Grading Policy JSON editor with built-in templates for band, specifications, and threshold grading. New expression functions `is_released(...)` and `assignment_released(...)` let calculated columns branch on whether a grade is visible to the student. See [Gradebook](/staff/gradebook) ([#1495](https://github.com/pawtograder/platform/pull/1495))
+- **Per-student and per-section grade release** — Normal (manual or imported) gradebook columns can now be released to a subset of students. The column menu offers **Release visible students** and **Unrelease visible students** (acting on the current row filter), and a **Release details…** dialog shows a per-section breakdown with release/unrelease controls. The column header badge reflects the actual per-student state (all released, none released, or mixed). See [Gradebook](/staff/gradebook) ([#809](https://github.com/pawtograder/platform/pull/809))
+
+#### Deadlines and extensions
+- **Group deadlines and group late tokens** — A group's effective deadline is now the latest of its active members' individual deadlines plus any group-level exceptions. Group late tokens charge every member's course allowance; a group member cannot spend an individual token on a group assignment. See [Extensions](/staff/assignments/extensions) ([#1545](https://github.com/pawtograder/platform/pull/1545))
+- **Early finalization** — Students can finalize their submission early when the assignment allows it. Once finalized, no further pushes are accepted. Instructors can reopen a finalized student or group by granting a positive extension. See [Extensions](/staff/assignments/extensions) ([#1545](https://github.com/pawtograder/platform/pull/1545))
+
+#### Self-review
+- **Self-review deadlines stay in sync** — Self-review deadlines are now recomputed from the current final coding deadline whenever an extension is granted, edited, or deleted, or when the assignment's due date changes. The sync always moves a deadline later only, never shortens it. For group assignments, the group's self-review deadline follows the latest member's deadline. See [Extensions](/staff/assignments/extensions) ([#1546](https://github.com/pawtograder/platform/pull/1546))
+
+#### Submissions
+- **Submission ingestion leases and deferred activation** — File ingestion now runs under a short, renewable lease. A new submission becomes active only once its files have landed, so a rejected or crashed ingest never displaces a graded submission. The PR panel shows sync status and offers a **Retry file sync** button on the newest pending version. The **Bulk Assign** and **Reassign** pages check submission readiness before drafting assignments and hide submissions that are not ready. See [Grading Status](/staff/assignments/grading-status) ([#1544](https://github.com/pawtograder/platform/pull/1544))
+
+#### Grading automation
+- **Course grading profiles, auto-assignment, and grading reminders** — Instructors can create reusable course grading profiles (assignee pool, grader subset, review due offset) and link assignments to them. The assignment's **Reviews → Auto-Assignment** tab enables automatic review assignment after each student's effective due date passes, with a five-minute schedule, tombstones for manually unassigned submissions, and a **Run Auto-Assign Now** button. Course-wide before-due and overdue grading reminder emails are configured under **Course Settings → Grading Automation → Grading Reminders**. See [Assigning Grading Tasks](/staff/assignments/grading-assignments) ([#1530](https://github.com/pawtograder/platform/pull/1530))
+
+#### Sections
+- **Lab section time zones for deadlines** — Lab-scheduled assignment deadlines are now read in each lab section's own time zone, so a student in a Los Angeles lab and a student in a Boston lab get the correct deadline for their section even when the course is in a different time zone ([#1529](https://github.com/pawtograder/platform/pull/1529))
+
 ## August 2026
 
 ### August 19, 2026
