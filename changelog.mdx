@@ -6,6 +6,36 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 28, 2026
+
+#### Gradebook
+- **Grading ladders, modifiers, and categorical scales** — Instructors can now configure specifications grading, mastery/skills grading, band-based grading, and multi-threshold letter-grade tables through grading policies and categorical scales. A grading policy declares letter tiers, requirements, modifiers (bonuses, rescues, caps), and retake budgets. Students see a standing summary strip, a modifiers bar, and a prescriptive grade ladder. The instructor table gains triage filter chips, pinned standing columns, and a Student Progress Inspector. Categorical scales map numeric scores to named labels (e.g. Meets Expectations, Approaching, Not Approaching) shown as colored pills. New expression functions `is_released()` and `assignment_released()` let calculated columns branch on grade visibility. See [Gradebook](/staff/gradebook) ([#1495](https://github.com/pawtograder/platform/pull/1495))
+- **Per-section grade release** — Normal (manual or imported) gradebook columns can now be released to a subset of students — for example, one lab section at a time — without releasing the whole column. The column header menu gains **Release visible students**, **Unrelease visible students**, and **Release details…** actions. The release details dialog shows a per-section breakdown with per-section release and unrelease buttons. See [Gradebook](/staff/gradebook) ([#809](https://github.com/pawtograder/platform/pull/809))
+
+#### Assignments
+- **Self-review due dates stay in sync with the coding deadline** — When you grant or edit a due-date exception, or change the assignment's due date, self-review deadlines are automatically recalculated to match. You no longer need to manually adjust self-review deadlines after granting extensions. See [Extensions](/staff/assignments/extensions) ([#1546](https://github.com/pawtograder/platform/pull/1546))
+- **Re-grade late commits after a deadline extension** — When you extend an assignment's deadline, Pawtograder checks for commits pushed after the old deadline that were never graded and offers to review them. Each commit can be graded as a preview and promoted to the student's active submission. See [Extensions](/staff/assignments/extensions#re-grading-late-commits-after-a-deadline-extension) ([#815](https://github.com/pawtograder/platform/pull/815))
+- **Self-review status column on Assignment Home** — The submissions table on Assignment Home now shows a **Self Review** column (when self-review is enabled) with each student's current status: Completed, In Progress, Late, Pending, or — (not assigned). The column can be filtered and sorted. When a Self Review filter is active, bulk release and unrelease check every member's status before acting. See [Grading Assignments](/staff/assignments/grading-assignments#self-review-status-column) ([#1532](https://github.com/pawtograder/platform/pull/1532))
+- **Manual grading pending indicator** — Students see "Manual grading pending" in the assignment list, assignment page, and Grade tab while waiting for a hand-grading total to be released. Staff see a "Provisional" badge on unreleased totals. ([#1532](https://github.com/pawtograder/platform/pull/1532))
+- **Overhauled Assignment Home header** — The assignment header is now a compact summary card with a lifecycle badge, schedule metadata, repository links, and a readiness pill that opens a setup details drawer. The drawer shows repository job status, error logs, retry controls, and the full readiness checklist. See [Assignment Dashboard](/staff/assignments/assignment-dashboard) ([#1534](https://github.com/pawtograder/platform/pull/1534))
+- **Groups-only assignments enforce group submissions** — Assignments configured for groups only no longer create individual repositories or accept individual submissions. ([#1537](https://github.com/pawtograder/platform/pull/1537))
+
+#### Grading automation
+- **Course grading profiles and auto-assignment** — Instructors can create reusable grading profiles (assignee pool, grader subset, review due date offset) and link assignments to them. Auto-assignment runs every five minutes after each student's effective due date passes. A new **Auto-Assignment** tab on the Manage Review Assignments page shows automation status and lets you run it manually. See [Grading Assignments](/staff/assignments/grading-assignments#auto-assignment) ([#1530](https://github.com/pawtograder/platform/pull/1530))
+- **Grading reminders** — Course-wide before-due and overdue grading reminders can be configured under **Course Settings → Grading Automation → Grading Reminders**. Each reminder type supports configurable lead times, repeat intervals, grace periods, and CC/Reply-To options. ([#1530](https://github.com/pawtograder/platform/pull/1530))
+
+#### Office hours
+- **Queue schedules linked to Integrations** — The **Discord** entry in Course Settings is now called **Integrations** and includes both the Discord server and the Calendar section. Queue schedules come from the office hours calendar; an event appears on a queue's schedule when its title ends with the queue name in parentheses. The create and edit queue dialogs link directly to the Calendar section. See [Queue Configuration](/staff/office-hours/queue-configuration) ([#1528](https://github.com/pawtograder/platform/pull/1528))
+- **Per-queue help request notification overrides** — Staff can now set a different notification level for individual queues, overriding the class-wide setting. Regrade request notifications now default to All regardless of Discord status. See [Queue Configuration](/staff/office-hours/queue-configuration#help-request-notification-settings) ([#1528](https://github.com/pawtograder/platform/pull/1528))
+
+#### Submissions
+- **Submission ingestion leases and deferred activation** — Pull request submissions now use short-lived ingestion leases so two deliveries of the same webhook never write the same submission at once. A new submission becomes active only once its files have landed, and never displaces a graded submission while still syncing. The PR panel shows sync status and offers a "Retry file sync" button. Readiness gating prevents review assignment on submissions that are still syncing, have no files, or were rejected. ([#1544](https://github.com/pawtograder/platform/pull/1544))
+
+#### Lab sections
+- **Section time zones** — Lab and class sections can now have their own time zone, for courses that run labs on multiple campuses. Lab-based assignment deadlines are computed in the section's time zone. Meeting times in calendar exports and the ICS feed use the section's time zone. See [Lab Sections](/staff/lab-sections) ([#1529](https://github.com/pawtograder/platform/pull/1529))
+
 ## August 2026
 
 ### August 19, 2026

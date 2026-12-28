@@ -26,6 +26,44 @@ Pawtograder will automatically ensure that graders do not grade assignments that
   <img src="/images/staff/assignments/grading-assignments-1756052760269.png" alt="Grading Conflicts Dashboard showing declared conflicts and reasons" />
 </Frame>
 
+## Auto-Assignment
+
+The **Auto-Assignment** tab on the **Manage Review Assignments** page (visible to holders of the `manage_review_assignments` capability) lets you configure automatic grading assignment after each student's effective due date passes.
+
+### Setting up auto-assignment
+
+You can link an assignment to a **course grading profile** (a reusable configuration shared across assignments) or configure a **custom policy** for this assignment only.
+
+A policy specifies:
+
+- **Assignee pool**: Graders, Instructors, Instructors and graders, Lab leaders, or Group mentors
+- **Grader subset** (optional): limit to specific staff members
+- **Review due date offset**: how many hours after the student's effective deadline the review is due
+- **Exclude from reminders**: opt this assignment out of course-wide grading reminders
+
+Once enabled and saved, the engine runs every five minutes. It respects lab-section due dates, student extensions, grading conflicts, and late submissions. You can also click **Run Auto-Assign Now** to trigger it immediately.
+
+### Automation status
+
+The right panel shows:
+
+- The assignment deadline and whether it has passed
+- Grading rubric status (ready or empty)
+- Assigned vs. active submission counts
+- Manually unassigned submissions (tombstones) — use **Resume auto-assignment** to clear them
+- Disabled grader reviews that need manual reassignment
+- Last run time and result
+
+### Tombstones
+
+When you manually delete a review assignment that was created by automation, Pawtograder records a **tombstone** so the engine does not re-assign that submission. The tombstone covers later resubmissions by the same student or group. Use **Resume auto-assignment** on the status panel to clear tombstones and let the engine assign again.
+
+### Course grading profiles
+
+Reusable grading profiles are managed under **Course Settings → Grading Automation → Grading Profiles**. Each profile has a name, assignee pool, optional grader subset, and review due date offset. Marking a profile as **Course Default** causes newly created assignments to adopt it automatically.
+
+Profiles are **live-linked**: editing a profile updates future auto-assignment runs on all linked assignments without touching existing review assignments.
+
 ## Bulk Assign Grading
 
 Pawtograder's **Bulk Assign Grading** feature (from an Assignment's "Grading Assignments" page) allows instructors to assign grading tasks to staff in bulk. When reassigning a rubric part to a TA who already completed grading a different rubric part for the same submission, the system automatically clears the completion timestamp so the new work appears in their pending work list.
@@ -226,6 +264,26 @@ Use the **Bulk edit grading due dates** or **Bulk edit self-review due dates** b
 4. Click **Apply to matching rows**.
 
 The system updates all review assignments for the selected rubric that match your criteria, showing you how many rows were affected. Grading reviews and self-reviews are edited separately for clarity.
+
+## Self-Review Status Column
+
+When an assignment has self-review enabled, the submissions table on Assignment Home shows a **Self Review** column. It displays each student's current self-review status:
+
+| Status | Meaning |
+| --- | --- |
+| **Completed** | The student has completed their self-review |
+| **In Progress** | The student has started but not finished |
+| **Late** | The self-review is past its due date and not completed |
+| **Pending** | The self-review has been assigned but not started |
+| **—** | No self-review has been assigned to this student |
+
+The column can be shown or hidden with the **Self Review** checkbox in the column visibility controls. Hiding the column clears any active Self Review filter or sort.
+
+Statuses refresh automatically about every two minutes while the tab is visible, and immediately when you return to the tab.
+
+### Filtering releases by self-review status
+
+When the Self Review column is visible and you apply a filter to it, the **Release** and **Unrelease** bulk actions check every member of each selected submission against the filter before acting. If any member's status is outside the filter, nothing is released and a toast names who did not match (including group partners). This lets you release grades only to students who have completed their self-review.
 
 ## Tracking Progress
 
