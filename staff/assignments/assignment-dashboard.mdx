@@ -106,13 +106,31 @@ anyway** action, which creates a placeholder submission for them.
 Most column headers both sort and filter. **Toggle Column Visibility**
 above the table shows or hides the Group, Class Section,
 [Lab Section](/staff/lab-sections), Late Due Date, Submission Date, Grader,
-Checker, Grading Complete, and Placeholder columns.
+Checker, Grading Complete, Self Review, and Placeholder columns.
 
 Selecting rows reveals **Release N selected submissions** and **Unrelease N
 selected submissions** for instructors. As with **Release all**, releasing a
 selection that contains incomplete reviews prompts for confirmation first. There
 is no bulk mark-complete action; **Finalize grading** is the only way to complete
 reviews in bulk, and it covers the whole assignment.
+
+### Self Review column
+
+When an assignment has self-review enabled, a **Self Review** column appears in the submissions table. It shows each student's current self-review status:
+
+- **Completed** — the student has completed their self-review.
+- **In Progress** — the student has started but not finished.
+- **Late** — the self-review is past its due date and not completed.
+- **Pending** — the self-review has been assigned but not started.
+- **—** (dash) — no self-review has been assigned to this student yet.
+
+The column can be sorted and filtered. Use the **Self Review** filter to select only students with a particular status, then use **Release** or **Unrelease** to act on that subset. When a Self Review filter is active, the release call checks every member of each selected submission against the filter in the database — if a group partner's status is outside the filter, nothing is released and the toast names who did not match.
+
+Statuses refresh automatically about every two minutes while the tab is visible, and immediately when you return to the tab. Hide the column with its checkbox to stop the refreshes.
+
+### Provisional totals
+
+For assignments with hand grading (a grading rubric with checks), the total score shown in the submissions table is marked **Provisional** when the grading review is not yet released. This reminds staff that the live total includes full credit on deduct-from-total criteria that nobody has graded yet, and that students see only their autograder score and "Manual grading pending" until the review is released.
 
 ## Exporting data
 
