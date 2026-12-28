@@ -111,6 +111,26 @@ The corollary is that **only the acting student's balance is checked.** A teamma
 
 A group member cannot spend an individual late token on a group assignment — only a group-scoped token applies. If a student pushes to their individual repository after joining a group, the push is rejected before any token is spent.
 
+## Early finalization
+
+Students can finalize their submission early when the assignment has self-review enabled with **Allow early finalization**. Once a student finalizes, their submission is locked: no further pushes, uploads, or pull-request versions are accepted, and their own late tokens cannot reopen it.
+
+### What finalization does
+
+- The student's deadline is set to the moment they finalized.
+- Their self-review is created immediately (if it does not already exist) and becomes due at the finalization time plus the self-review offset.
+- Every subsequent push or upload attempt is rejected with a clear message.
+
+### Reopening a finalized submission
+
+An instructor (or any staff member with `grant_extensions`) can reopen a finalized student or group by granting a **positive** extension after the finalization. The extension must be entered by someone who is not the student or a group member — a student's own late token never reopens a finalization.
+
+Once reopened, the student can submit again until the new deadline. If they finalize again, the self-review is reused (not duplicated).
+
+### Group finalization
+
+Any active group member can finalize on behalf of the whole group. The finalization is recorded against the group, not the individual, so it locks every member's submission. Reopening requires a positive group-level or individual exception from a staff member.
+
 ## Granting a manual extension
 
 From **Manage Due Date Exceptions**, click **Adjust Due Date** on the
