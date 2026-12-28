@@ -18,11 +18,40 @@ sidebar. Assignment Home has two tabs: **Dashboard** and **Grading assigned to
 me**. Dashboard opens by default, unless you have submissions assigned to you for
 grading, in which case **Grading assigned to me** opens first.
 
-Above the tabs, the page header lists the assignment's **Released** and **Due**
-dates, its **Handout repo**, and its **Grader repo**. Courses with the
-[**suggested due date** feature flag](/staff/feature-flags#suggested-due-dates)
-enabled also see a **Suggested due** date, on assignments that have one — the pattern used for mastery or standards
-grading.
+## Assignment Home header card
+
+Above the tabs, a compact summary card shows:
+
+- A **lifecycle badge** (Scheduled, Open, or Past due) and an optional **Forgejo** badge
+- The assignment's **Released**, optional **Suggested due**, and **Due** dates
+- **Export Grades** and **Download All Submissions** controls (instructor-only)
+- For repo-backed assignments: **Handout** and **Solution** repository links, and a **readiness pill**
+
+### Repository setup and readiness
+
+The readiness pill summarizes whether the assignment is ready for students. Click it to open the **Repository setup & readiness** drawer, which shows:
+
+- **Staff repositories**: the handout and solution repository cards with job attempt counts, timestamps, error logs, and **Retry** buttons
+- **Ready for students**: the checklist of readiness checks (handout revision recorded, grading workflow hash, solution repository, pawtograder.yml, grader revision, starter-code fingerprints)
+- A **Refresh status** button
+
+The pill label and color reflect the current state:
+
+| Label | Meaning |
+| --- | --- |
+| **Ready for students** (green) | All required checks pass |
+| **Setting up…** (blue) | Repositories are being created in the background |
+| **Retrying setup** (orange) | A previous attempt failed; setup is being retried |
+| **Setup incomplete** (orange) | Some readiness checks have not passed |
+| **No graded parts** (orange) | `pawtograder.yml` has no graded parts yet |
+| **Setup failed** (red) | Automatic retries have stopped |
+| **Readiness unavailable** (orange) | Could not load readiness checks |
+
+When setup is in progress, failed, or missing graded parts, an inline alert bar appears inside the header card with direct **Retry** and **View details** buttons.
+
+<Note>
+The alert bar is suppressed on Assignment Home itself — the header card already surfaces status and retry controls. The same alert appears on assignment sub-tabs (Edit, Autograder, Rubric, Reviews, etc.) with a link back to Assignment Home.
+</Note>
 
 <Note>
 For a course-wide view across every assignment, use the
