@@ -1,114 +1,102 @@
 ---
 title: "Course Settings"
-description: "Index of the 14 Course Settings menu entries, plus the course time zone and the class late token policy"
+description: "Index of the 18 Course Settings menu entries, plus the course time zone, late token policy, grading conflicts, and course Gemini API key"
 icon: "gear"
 ---
 
 # Course Settings
 
-**Course Settings** is a menu, not a page. Its trigger is a button with no link:
-clicking it opens the menu and the address in your browser does not change. Every
-course-wide setting lives on one of the menu's 14 entries, so this page is an
-index — find the entry you want below, then follow the link for the details.
+**Course Settings** is a menu, not a page. Its trigger is a button with no link: clicking it opens the menu and the address in your browser does not change. Every course-wide setting lives on one of the menu's 18 entries, so this page is an index — find the entry you want below, then follow the link for the details.
 
 <Frame>
-  <img src="/images/staff/course-settings-menu-1787281367482.png" alt="Course navigation with the Course Settings menu open, listing Discord, Enrollments, LMS (LTI) Sync, Feature flags, GitHub Templates, Lab Sections, Flashcard Decks, Discussion Topics, Discussion Engagement, Grading Conflicts, Due Date Extensions, Audit Log, Emailer, and Workflow Runs" />
+  <img src="/images/staff/course-settings-menu-1787281367482.png" alt="Course navigation with the Course Settings menu open, showing course-wide settings entries" />
 </Frame>
 
-## The 14 entries
+## The 18 entries
 
 Routes are relative to `/course/<course_id>/`.
 
-| Entry | Route | What it does | Documentation |
-| --- | --- | --- | --- |
-| **Discord** | `manage/discord` | Connects the course to a Discord server, so help requests and regrade requests post automatically to Discord channels. Also holds the **Calendar Integration** section, which auto-syncs every 5 minutes. | Not yet documented |
-| **Enrollments** | `manage/course/enrollments` | The course roster table, plus a panel of university Student Information System (SIS) section links. | Not yet documented |
-| **LMS (LTI) Sync** | `manage/course/lti` | Syncs rosters from your LMS and pushes assignment grades back over LTI 1.3. | Not yet documented |
-| **Feature flags** | `manage/course/feature-flags` | Turns course features on or off. Navigation, dashboards, and student tools follow these flags. | [Feature flags](/staff/feature-flags) |
-| **GitHub Templates** | `manage/course/github` | Overrides the handout and solution (grader) template repositories used when creating new assignment repos. Blank fields inherit your GitHub org's default, then the Pawtograder default. | Not yet documented |
-| **Lab Sections** | `manage/course/lab-roster` | Shows which students are in each lab section, with a CSV export. Instructors get a **Manage lab sections** button that opens the lab section editor at `manage/course/lab-sections`. | [Lab sections](/staff/lab-sections) |
-| **Flashcard Decks** | `manage/course/flashcard-decks` | Creates and manages flashcard decks for student practice, with per-deck, per-card, and per-student analytics. | [Flashcard decks](/staff/flashcard-decks) |
-| **Discussion Topics** | `manage/discussion-topics` | Manages the topics students use to categorize discussion posts. | Not yet documented; [Discussion Board](/staff/discussion) covers how topics appear on the board |
-| **Discussion Engagement** | `manage/discussion-engagement` | Tracks student participation and karma on the discussion board, with an export. | [Discussion Board](/staff/discussion) |
-| **Grading Conflicts** | `manage/course/grading-conflicts` | Records conflicts of interest so staff are not assigned submissions they should not grade. | [Grading Assignments](/staff/assignments/grading-assignments) |
-| **Due Date Extensions** | `manage/course/due-date-extensions` | Three tabs: **Assignment Exceptions** (the class-wide late token allotment, every due-date exception in the course, and **Gift Tokens**), **Student Extensions** (a student-wide extension across the course's assignments), and **Roster Tokens** (each student's token balance). Extensions for one assignment are usually granted from that assignment's own **Manage Due Date Exceptions** page. | [Extensions](/staff/assignments/extensions) |
-| **Audit Log** | `manage/course/audit` | Records actions taken on assignments, due date exceptions, groups, discussion threads, and other course resources. | [Audit log](/staff/audit-log) |
-| **Emailer** | `manage/course/emails` | Composes email to the whole class or a subset, with a preview step before sending. | [Emailer](/staff/emails) |
-| **Workflow Runs** | `manage/workflow-runs` | Monitors GitHub Actions workflows, execution statistics, and grading errors across student submissions. | [Workflow runs](/staff/workflow-runs) |
+| Entry | Route | Who sees it | What it does | Documentation |
+| --- | --- | --- | --- | --- |
+| **Integrations** | `manage/discord` | All staff | Connects the course to a Discord server (for help requests and regrade alerts) and holds the **Calendar** integration (auto-syncs every 5 minutes, including office hours queue schedules). | [Queue Configuration](/staff/office-hours/queue-configuration) |
+| **Enrollments** | `manage/course/enrollments` | Instructors; graders with **Manage enrollments** | The course roster table (including GitHub status and **Forgejo Username** when Cloud Workspaces is on), plus university SIS section links. | [Staff & Roles](/staff/staff-roles) |
+| **Staff & Roles** | `manage/course/roles` | Instructors only | Customize the default **Grader** role, create custom TA roles, choose their 19 capabilities, and assign graders to roles. | [Staff & Roles](/staff/staff-roles) |
+| **LMS (LTI) Sync** | `manage/course/lti` | Instructors only | Syncs rosters from your LMS and pushes assignment grades back over LTI 1.3. | Not yet documented |
+| **Feature flags** | `manage/course/feature-flags` | Instructors only | Turns the 20 course feature flags on or off, including Paper exams, Cloud workspaces (with default repository host), Gradebook groups/topics, and Office Hours flags. | [Feature flags](/staff/feature-flags) |
+| **Gemini API Key** | `manage/course/gemini-api-key` | Instructors only | Stores, replaces, or removes a course-owned Gemini API key in Vault. | [Course Gemini API key](#gemini-api-key) |
+| **GitHub Templates** | `manage/course/github` | Instructors only | Overrides the handout and solution (grader) template repositories used when creating new GitHub assignment repos. Blank fields inherit your GitHub org's default, then the Pawtograder default. | Not yet documented |
+| **Class Sections** | `manage/course/class-sections` | All staff *(edits require **Manage enrollments**)* | Lists class sections, lets staff rename display names, and sets per-section **Time Zone** overrides that persist across SIS syncs. | [Lab sections](/staff/lab-sections) |
+| **Lab Sections** | `manage/course/lab-roster` | All staff *(edits require **Manage enrollments**)* | Shows which students are in each lab section with a CSV export. Staff with **Manage enrollments** get a **Manage lab sections** button opening `manage/course/lab-sections` (with per-section time zones). | [Lab sections](/staff/lab-sections) |
+| **Flashcard Decks** | `manage/course/flashcard-decks` | All staff *(edits require **Manage flashcard decks**)* | Creates and manages flashcard decks for student practice, with per-deck, per-card, and per-student analytics. | [Flashcard decks](/staff/flashcard-decks) |
+| **Discussion Topics** | `manage/discussion-topics` | Instructors only *(when `discussion` is on)* | Manages the topics students use to categorize discussion posts. | [Discussion Board](/staff/discussion) |
+| **Discussion Engagement** | `manage/discussion-engagement` | All staff *(when `discussion` is on)* | Tracks student participation and karma on the discussion board, with an export. | [Discussion Board](/staff/discussion) |
+| **Grading Conflicts** | `manage/course/grading-conflicts` | All staff | Records conflicts of interest so staff are not assigned submissions they should not grade. | [Grading Assignments](/staff/assignments/grading-assignments) |
+| **Grading Automation** | `manage/course/grading-automation` | Instructors; graders with **Manage grading assignments** | Configures reusable course **Grading Profiles** (assignee pools, due-date offsets, course default) and course-wide **Grading Reminders** (before-due and overdue digests). | [Grading Automation](/staff/assignments/grading-assignments#grading-automation) |
+| **Due Date Extensions** | `manage/course/due-date-extensions` | Instructors; graders with **Manage due date exceptions** *(on by default)* | Three tabs: **Assignment Exceptions** (class-wide late token allotment, all course exceptions, and **Gift Tokens**), **Student Extensions** (student-wide extensions), and **Roster Tokens** (each student's balance). **Class Late Token Settings** and **Gift Tokens** stay instructor-only. | [Extensions](/staff/assignments/extensions) |
+| **Audit Log** | `manage/course/audit` | Instructors only | Records actions taken on assignments, due date exceptions, groups, discussion threads, and other course resources. | [Audit log](/staff/audit-log) |
+| **Emailer** | `manage/course/emails` | Instructors; graders with **Send announcements** | Composes email to the whole class or a subset, with a preview step before sending. | [Emailer](/staff/emails) |
+| **Workflow Runs** | `manage/workflow-runs` | Instructors only | Monitors GitHub Actions workflows, execution statistics, and grading errors across student submissions. | [Workflow runs](/staff/workflow-runs) |
 
 <Note>
-Two entries do not match the route they open, which matters if you are reading
-URLs or bookmarking pages. **Lab Sections** opens `manage/course/lab-roster`, and
-**Emailer** opens `manage/course/emails`.
+Three entries do not match the route segment they open, which matters if you are reading URLs or bookmarking pages: **Integrations** opens `manage/discord`, **Lab Sections** opens `manage/course/lab-roster`, and **Emailer** opens `manage/course/emails`.
 </Note>
 
-**Discussion Topics** and **Discussion Engagement** appear only when the
-`discussion` feature flag is on for your course. Turn it on under
-**Course Settings → Feature flags**.
+**Discussion Topics** and **Discussion Engagement** appear only when the `discussion` feature flag is on for your course. Turn it on under **Course Settings → Feature flags**.
 
 ### What graders see
 
-A grader's menu is a subset of an instructor's. Graders see five entries:
-**Discord**, **Lab Sections**, **Flashcard Decks**, **Discussion Engagement**,
-and **Grading Conflicts**. The other nine — **Enrollments**, **LMS (LTI) Sync**,
-**Feature flags**, **GitHub Templates**, **Discussion Topics**, **Due Date
-Extensions**, **Audit Log**, **Emailer**, and **Workflow Runs** — are
-instructor-only.
+A grader's menu is tailored to the capabilities granted by their staff role (configured under [**Course Settings → Staff & Roles**](/staff/staff-roles)):
 
-On **Grading Conflicts**, a grader sees only their own conflicts and is told to
-contact an instructor about anyone else's. Instructors see the whole class.
+- **Always visible to graders:** **Integrations**, **Class Sections**, **Lab Sections**, **Flashcard Decks**, **Discussion Engagement** (when Discussion is enabled), and **Grading Conflicts**.
+- **Visible when granted by the grader's role:** **Due Date Extensions** (**Manage due date exceptions**, enabled by default on the **Grader** role), **Enrollments** (**Manage enrollments**), **Grading Automation** (**Manage grading assignments**), and **Emailer** (**Send announcements**).
+- **Instructor-only:** **Staff & Roles**, **LMS (LTI) Sync**, **Feature flags**, **Gemini API Key**, **GitHub Templates**, **Discussion Topics**, **Audit Log**, and **Workflow Runs**.
+
+On **Grading Conflicts**, a grader sees only their own conflicts unless their role includes **Manage grading assignments**, in which case they can view all class conflicts.
 
 ## Course time zone
 
-Each course has its own time zone, and every date and time rendered inside the
-course uses it: due dates, deadlines, countdowns, date pickers, and timestamps.
+Each course has its own time zone, and every date and time rendered inside the course uses it by default: due dates, deadlines, countdowns, date pickers, and timestamps. Individual class and lab sections can override the time zone for section meetings and lab-based deadlines — see [Lab Sections](/staff/lab-sections).
 
-The course time zone is **not editable from the course interface**. There is no
-time zone field on any Course Settings entry. If your course needs a different
-time zone, ask a Pawtograder administrator to change it. When a course has no
-time zone configured, Pawtograder falls back to `America/New_York`.
+The course time zone itself is **not editable from the course interface**. If your course needs a different default time zone, ask a Pawtograder administrator to change it. When a course has no time zone configured, Pawtograder falls back to `America/New_York`.
 
-Each viewer can switch their own display to their browser's local time zone
-through **Time Zone Settings** in the user menu, and Pawtograder offers the
-choice automatically on your first visit if the two time zones differ. The
-preference is stored per browser in `localStorage`.
+Each viewer can switch their own display to their browser's local time zone through **Time Zone Settings** in the user menu, and Pawtograder offers the choice automatically on your first visit if the two time zones differ. The preference is stored per browser in `localStorage`.
 
 <Note>
-Switching your display to your browser's local time zone affects only your own
-browser. It does not change the course's configured time zone or what anyone else
-sees.
+Switching your display to your browser's local time zone affects only your own browser. It does not change the course's configured time zone or what anyone else sees.
 </Note>
 
 ## Class late token policy
 
-The class-wide late token allotment lives under **Course Settings → Due Date
-Extensions → Assignment Exceptions**, in the **Class Late Token Settings** card.
-Set **Late Tokens Per Student**, described in the form as "Number of late tokens
-each student receives for the entire class".
+The class-wide late token allotment lives under **Course Settings → Due Date Extensions → Assignment Exceptions**, in the **Class Late Token Settings** card. Set **Late Tokens Per Student**, described in the form as "Number of late tokens each student receives for the entire class".
 
-How many of those tokens a student may spend on a single assignment is set per
-assignment, as **Max late tokens** on the assignment form. Each token extends the
-deadline by 24 hours.
+How many of those tokens a student may spend on a single assignment is set per assignment, as **Most late tokens per student** under **Other settings → Late work** on the assignment form. Each token extends the deadline by 24 hours.
 
-An allotment of 0 turns late tokens off for the whole course, whatever each
-assignment allows. To confirm students actually have tokens, see
-[Extensions → Checking your setup](/staff/assignments/extensions#checking-your-setup).
+An allotment of 0 turns late tokens off for the whole course, whatever each assignment allows. To confirm students actually have tokens, see [Extensions → Checking your setup](/staff/assignments/extensions#checking-your-setup).
 
-The same entry's **Student Extensions** tab is where you grant one student a
-blanket extension across the course's assignments — see
-[Extensions → Granting a student-wide extension](/staff/assignments/extensions#granting-a-student-wide-extension).
+The same entry's **Student Extensions** tab is where you grant one student a blanket extension across the course's assignments — see [Extensions → Granting a student-wide extension](/staff/assignments/extensions#granting-a-student-wide-extension).
 
-See [Extensions](/staff/assignments/extensions) for the rest of the late token
-and extension settings, including gifted tokens, and
-[Late Tokens and Extensions](/students/assignments/late-tokens-and-extensions)
-for how students spend them.
+See [Extensions](/staff/assignments/extensions) for the rest of the late token and extension settings, including gifted tokens and group late tokens, and [Late Tokens and Extensions](/students/assignments/late-tokens-and-extensions) for how students spend them.
 
 ## Grading conflicts
 
-Course staff declare conflicts of interest so that they are not asked to grade
-submissions where a conflict exists. Add one with **Add Conflict** under
-**Course Settings → Grading Conflicts**. Graders can enter their own conflicts;
-instructors can review and enter conflicts for everyone in the class.
+Course staff declare conflicts of interest so that they are not asked to grade submissions where a conflict exists. Add one with **Add Conflict** under **Course Settings → Grading Conflicts**. Graders can enter their own conflicts; instructors (and graders with **Manage grading assignments**) can review conflicts for everyone in the class.
 
-See [Grading Assignments](/staff/assignments/grading-assignments) for how
-conflicts affect grader assignment.
+See [Grading Assignments](/staff/assignments/grading-assignments) for how conflicts affect manual and automatic grader assignment.
+
+## Course Gemini API key {#gemini-api-key}
+
+Instructors can store a course-owned Gemini API key under **Course Settings → Gemini API Key** (encrypted in Supabase Vault).
+
+<Info>
+**Current status:** Saving a course Gemini API key stores it securely for future course-scoped features, but **nothing in Pawtograder reads the stored course key yet**. Saving a key does **not** validate it with Google and does **not** turn on AI grading. Paper Exam OCR and Auto-extract currently use the deployment's configured API key.
+</Info>
+
+<Frame>
+  <img src="/images/staff/gemini-api-key.png" alt="Course Settings Gemini API key page showing Setup Enabled, Key Not configured, the masked Gemini API key input field, and the Save key button" />
+</Frame>
+
+- **Enable saving or replacing a key:** Turn on **Gemini API key setup** under **Course Settings → Feature flags** (default Off). Even when setup is disabled, **Course Settings → Gemini API Key** stays visible to instructors so you can check whether a key is stored and remove it.
+- **Check status:** The status card shows **Setup** (`Enabled` or `Disabled`) and **Key** (`Configured (not validated)` or `Not configured`). If the status check cannot complete, a warning banner with **Retry** explains that an unavailable status does not mean no key is stored.
+- **Save or replace a key:** Paste the key into the password field (**Gemini API key** / **New Gemini API key**) and click **Save key** (or **Replace key** to rotate it in place). Leading and trailing spaces are trimmed automatically.
+- **Write-only storage:** Once saved, the key cannot be viewed again through Pawtograder by any instructor or student.
+- **Remove a key:** Click **Remove key** and confirm **Remove the stored key?**. Removing a key deletes Pawtograder's encrypted copy (deleting a course also removes its stored key, while archiving preserves it), but does **not** revoke the key in Google Cloud or Google AI Studio — revoke it there if needed.

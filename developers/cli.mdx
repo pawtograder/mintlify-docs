@@ -6,7 +6,7 @@ icon: "terminal"
 
 # Pawtograder CLI
 
-The Pawtograder CLI runs course operations from a terminal. It copies assignments between terms, imports and exports rubrics, ingests grading data, performs bulk student-repository maintenance, allocates grading work, and exports course data for analysis. Every command posts to a single `cli` edge function on your deployment and authenticates with an API token.
+The Pawtograder CLI runs course operations from a terminal. It copies assignments between terms, imports and exports rubrics, manages gradebooks (columns, groups, topics, cells, policies, schemas, and recalculations), uploads and finalizes paper exam scan batches, ingests grading data, performs bulk student-repository maintenance, allocates grading work, and exports course data for analysis. Every command posts to a single `cli` edge function on your deployment and authenticates with an API token.
 
 This page is the complete reference. If you are course staff looking for the handful of tasks you run most often, start with the [CLI page for course staff](/staff/cli).
 
@@ -74,9 +74,13 @@ The CLI parses arguments in strict mode. A flag that the command you typed does 
 
 `--json` prints the raw JSON response instead of the formatted table or plan, and silences every progress message, so stdout is pure JSON that you can pipe into `jq`. Error text still goes to stderr.
 
-These eleven commands accept `--json`: `classes list`, `assignments list`, `flashcards list`, `rubrics list`, `rubrics import`, `submissions list`, `help-requests list`, `discussions list`, `reviews list`, `reviews assign`, and `repos list`.
+The following commands accept `--json`:
 
-Every other command rejects it, including `classes show`, `assignments show`, `rubrics export`, and all three export commands.
+- **Core commands**: `classes list`, `assignments list`, `flashcards list`, `rubrics list`, `rubrics import`, `submissions list`, `help-requests list`, `discussions list`, `reviews list`, `reviews assign`, and `repos list`.
+- **`gradebook`**: every `gradebook` subcommand **except** `gradebook export` (which already streams CSV, JSON, or NDJSON via `--format`).
+- **`exams`**: every `exams` subcommand **except** `exams scans upload` (`exams list`, `exams questions`, `exams scans process`, `exams scans status`, and `exams scans finalize`).
+
+Every other command rejects `--json`, including `classes show`, `assignments show`, `rubrics export`, `gradebook export`, `exams scans upload`, and the three data export commands under [Exporting student data](#exporting-student-data).
 
 ## Authentication
 
@@ -742,6 +746,358 @@ pawtograder repos copy-after-source-due \
 
 Per-repository failures are reported and set the exit code to 1 after the run finishes.
 
+## gradebook
+
+Manage gradebook metadata, course feature flags, columns, groups, topics, cell scores, grading policies, declarative schemas, audit history, and background recalculations.
+
+Every `gradebook` command requires `-c`/`--class` (class ID, slug, or name). Every `gradebook` command except `gradebook export` accepts `--json`.
+
+<Note>
+**Shared confirmation and wait flags:**
+- Destructive or irreversible `gradebook` actions (`columns delete`, `columns unrelease`, `columns release --release-instructor-only`, `columns convert-missing`, `groups delete`, `topics delete`, `cells set --all-students`, `policy clear`, and destructive `schema apply` plans) require `-y`/`--yes` (aliased `--confirm`) unless `--dry-run` is set.
+- Mutating commands that enqueue asynchronous recalculations (`import`, `columns create|update|release|convert-missing`, `topics create|set-attempt|remove-attempt|set-standing`, `cells set`, `schema apply`, `recalc trigger`) accept `--wait` (default `false`) and `--wait-timeout <seconds>` (default `180`).
+</Note>
+
+### gradebook info
+
+Shows gradebook settings, expression prefix length, grading policy summary, gradebook feature flags, column/group/topic counts, and pending recalculation status.
+
+```bash
+pawtograder gradebook info -c cs3500-spring-2026 [--json]
+```
+
+### gradebook update
+
+Updates gradebook metadata, shared MathJS `expression_prefix`, or `final_grade_column`.
+
+```bash
+pawtograder gradebook update \
+  -c cs3500-spring-2026 \
+  --expression-prefix-file helpers.mathjs \
+  --dry-run
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `--name` | none | New gradebook name. |
+| `--description` | none | New gradebook description. |
+| `--expression-prefix` | none | Inline shared MathJS expression prefix. |
+| `--expression-prefix-file` | none | Read shared expression prefix from file (cannot combine with `--expression-prefix`). |
+| `--clear-expression-prefix` | `false` | Clear `expression_prefix` to `null`. |
+| `--final-grade-column` | none | Column ID or slug for `final_grade_column`. |
+| `--clear-final-grade-column` | `false` | Clear `final_grade_column`. |
+| `--dry-run` | `false` | Preview changes without writing. |
+| `--json` | `false` | Emit raw JSON response. |
+
+### gradebook features
+
+Inspects or toggles gradebook course feature flags (`gradebook-column-groups`, `gradebook-topics`, `gradebook-what-if`). Passing neither `--enable` nor `--disable` lists current states. Writes are instructor-only.
+
+```bash
+pawtograder gradebook features -c cs3500-spring-2026
+pawtograder gradebook features -c cs3500-spring-2026 --enable gradebook-column-groups --dry-run
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `--enable` | none | Feature to enable: `gradebook-column-groups`, `gradebook-topics`, or `gradebook-what-if`. |
+| `--disable` | none | Feature to disable (cannot combine with `--enable`). |
+| `--dry-run` | `false` | Preview toggle (including auto-group plan on first enable). |
+| `--json` | `false` | Emit raw JSON response. |
+
+### gradebook export
+
+Streams gradebook contents to CSV, JSON, or NDJSON with bounded memory. Does not accept `--json` (use `--format json` or `--format ndjson`). When `-o` is provided, writes atomically to a `0600` temporary file and renames only after the stream's completion marker arrives.
+
+```bash
+pawtograder gradebook export \
+  -c cs3500-spring-2026 \
+  --format csv \
+  --render-expressions \
+  --include-policy \
+  -o grades.csv
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `-o`, `--output` | stdout | Output file path. |
+| `--format` | `csv` | Output format: `csv`, `json`, or `ndjson`. |
+| `--columns` | all | Column ID(s), slug(s), or glob(s) (repeatable or comma-separated). |
+| `--group` | none | Restrict to columns in this group (ID or name). |
+| `--topic` | none | Restrict to columns in this topic (ID or name). |
+| `--student` | all | Restrict to student(s) by email, SID, or profile UUID. |
+| `--section` | none | Restrict to class or lab section name/ID. |
+| `--view` | `private` | Gradebook view: `private` (staff) or `public` (student). |
+| `--include-dropped` | `false` | Include dropped/disabled students. |
+| `--include-metadata` | `false` | Include full cell metadata (score, override, flags, note, incomplete values) in JSON/NDJSON. |
+| `--render-expressions` | `false` | Evaluate render expressions and categorical scale labels server-side. |
+| `--include-policy` | `false` | Append grading policy summary columns (`Policy Earned`, `Policy Highest Reachable`, `Policy Without Bonuses`, `Policy Flags`). |
+
+### gradebook import
+
+Bulk-imports scores or full cell attributes from CSV, JSON, or NDJSON in chunks.
+
+```bash
+pawtograder gradebook import \
+  -c cs3500-spring-2026 \
+  -f grades.csv \
+  --map "Midterm=midterm-1" \
+  --dry-run
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `-f`, `--file` | required | Path to CSV, JSON, or NDJSON file. |
+| `--format` | auto-detected | Force input format: `csv`, `json`, or `ndjson`. |
+| `--id-column` | auto-detect | CSV header name or 0-based index for student IDs. |
+| `--id-type` | auto-detect | Student identifier type for CSV: `email`, `sid`, or `student_id`. |
+| `--map` | none | Map CSV header to column slug/ID or `ignore`, e.g. `--map 'Midterm=midterm-1'` (repeatable). |
+| `--create-missing-columns` | `false` | Create new manual columns for unmapped CSV headers. |
+| `--default-max-score` | `100` | Default `max_score` for newly created CSV columns. |
+| `--clear-blanks` | `false` | Treat blank CSV cells as `null` instead of skipping them. |
+| `--include-dropped` | `false` | Allow matching dropped students in roster. |
+| `--chunk-size` | `1000` | Cells per bulk chunk (`1` to `2500`). |
+| `--allow-unmatched` | `false` | Continue when some students or columns do not match. |
+| `--dry-run` | `false` | Validate and report server-side diff counts without writing. |
+| `--wait`, `--wait-timeout` | `false`, `180` | Wait for recalculation to settle after writing. |
+| `--json` | `false` | Emit raw JSON response. |
+
+### gradebook history
+
+Queries audited gradebook configuration changes (grading policy, columns, groups, and topics).
+
+```bash
+pawtograder gradebook history -c cs3500-spring-2026 --scope policy --limit 25
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `--scope` | `all` | Scope filter: `all`, `policy`, `columns`, `groups`, or `topics`. |
+| `--search` | none | Filter by slug, name, field, or staff actor. |
+| `--limit` | `50` | Maximum rows to return (up to `200`). |
+| `--before` | none | Cursor ISO timestamp from previous page. |
+| `--before-id` | none | Cursor audit row ID for tie-breaking pagination. |
+| `--json` | `false` | Emit raw JSON response. |
+
+### gradebook columns
+
+Manage individual gradebook columns, expressions, ordering, release state, and close state.
+
+- **`gradebook columns list`**: lists columns in display order. Flags: `-c`, `--group`, `--topic`, `--columns`, `--released`, `--calculated`, `--instructor-only`, `--locked`, `--pinned`, `--scaled`, `--optional`, `--stats` (include aggregate cell stats), `--json`.
+- **`gradebook columns get <column>`**: shows full metadata, scale, expressions, dependents, and cell statistics for a column (ID, slug, or exact name). Flags: `-c`, `--json`.
+- **`gradebook columns create`**: creates a manual or calculated column. Flags: `-c`, `--name` (required), `--slug` (required), `--max-score`, `--description`, `--score-expression` / `--score-expression-file`, `--render-expression` / `--render-expression-file`, `--released` (`false`), `--instructor-only` (`false`, cannot combine with `--released`), `--show-max-score` (`true`), `--show-calculated-ranges` (`false`), `--scale` / `--scale-file`, `--optional-for-completeness` (`false`), `--pin-order`, `--locked` (`false`), `--closes-at` (ISO-8601), `--group`, `--topic`, `--attempt`, `--sort-order`, `--dry-run`, `--wait`, `--wait-timeout`, `--json`.
+- **`gradebook columns update <column>`**: updates metadata, expressions, scale, pin order, or close state. Flags: `-c`, `--name`, `--description`, `--max-score`, `--score-expression` / `--score-expression-file` / `--clear-score-expression`, `--render-expression` / `--render-expression-file` / `--clear-render-expression`, `--instructor-only`, `--show-max-score`, `--show-calculated-ranges`, `--scale` / `--scale-file` / `--clear-scale`, `--optional-for-completeness`, `--pin-order` / `--unpin`, `--locked`, `--closes-at` / `--clear-closes-at`, `--dry-run`, `--wait`, `--wait-timeout`, `--json`.
+- **`gradebook columns delete <columns..>`**: deletes one or more columns by ID, slug, or glob. Flags: `-c`, `--force` (allow deleting referenced columns or `final_grade_column`), `--dry-run`, `-y`/`--yes`, `--json`.
+- **`gradebook columns release <columns..>`**: releases columns to students. Flags: `-c`, `--release-instructor-only` (permanently converts instructor-only columns to student-visible; requires `--yes`), `--dry-run`, `-y`/`--yes`, `--wait`, `--wait-timeout`, `--json`.
+- **`gradebook columns unrelease <columns..>`**: hides released columns from students. Flags: `-c`, `--dry-run`, `-y`/`--yes`, `--json`.
+- **`gradebook columns lock <columns..>`** and **`gradebook columns unlock <columns..>`**: sets or clears the manual closed/locked flag on columns (note: clearing a manual lock does not remove a past `closes_at` timestamp; use `columns update --clear-closes-at`). Flags: `-c`, `--dry-run`, `--json`.
+- **`gradebook columns reorder`**: sets explicit column order with automatic group compaction. Flags: `-c`, `--order` (slugs/IDs), `--file` (one slug/ID per line), `--strict` (fail if any column is omitted), `--dry-run`, `--json`.
+- **`gradebook columns move <column>`**: moves a single column using `--left`, `--right`, `--before <col>`, or `--after <col>`. Flags: `-c`, `--dry-run`, `--json`.
+- **`gradebook columns auto-layout`**: arranges columns naturally by slug, places calculated columns after their dependencies, and compacts groups. Flags: `-c`, `--dry-run`, `--json`.
+- **`gradebook columns convert-missing <columns..>`**: converts missing/blank scores to `0` and enqueues dependent recalculation. Flags: `-c`, `--dry-run`, `-y`/`--yes`, `--wait`, `--wait-timeout`, `--json`.
+- **`gradebook columns validate-expression`** (alias **`test-expression`**): read-only validator and test runner for score expressions, render expressions, expression prefixes, and categorical scales.
+
+| Flag (`validate-expression` / `test-expression`) | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `--column` | none | Existing column for cycle checks or default expression. |
+| `--score-expression` / `--score-expression-file` | none | Score expression to validate. |
+| `--render-expression` / `--render-expression-file` | none | Render expression to validate. |
+| `--expression-prefix` / `--expression-prefix-file` | none | Draft gradebook `expression_prefix` to test helpers. |
+| `--scale` / `--scale-file` | none | Inline JSON or JSON/YAML file categorical scale to validate and preview. |
+| `--score` | none | Literal numeric score to test render expression or scale directly. |
+| `--max-score` | none | Override `max_score` for render expression preview. |
+| `--view` | `private` | Evaluate using `private` (staff) or `public` (student) view. |
+| `--trace` | `false` | Print line-by-line intermediate statement values. |
+| `--override` | none | Synthetic cell value `<slug>=<val>` (repeatable; supports numbers, `missing`, `excused`, `null`, `override:<n>`, `not_droppable:<n>`). |
+| `--inputs-file` | none | YAML/JSON file mapping column slugs to synthetic input values. |
+| `--cases` | none | YAML/JSON file of test cases (`[{ name, inputs, assignments?, expect_score?, expect_rendered?, tolerance? }]`). |
+| `--student` | none | Evaluate against specific roster student(s) by email, SID, or UUID. |
+| `--sample` | none | Evaluate against `N` sample active students (max `25`). |
+| `--json` | `false` | Emit raw JSON response (exits 1 if invalid or any case fails). |
+
+### gradebook groups
+
+Manage stored column groups (see [Column Groups](/staff/gradebook#column-groups)).
+
+- **`gradebook groups list`**: lists groups, summary columns, collapsed modes, and member columns (`-c`, `--json`).
+- **`gradebook groups create`**: creates a group with initial columns (`-c`, `--name` required, `--columns` required, `--summary-column`, `--collapsed-mode` in `auto|summary_column|counts|latest`, `--dry-run`, `--json`).
+- **`gradebook groups rename <group>`**: renames a group (`-c`, `--name` required, `--dry-run`, `--json`).
+- **`gradebook groups update <group>`**: updates group name, `--summary-column` / `--clear-summary-column`, or `--collapsed-mode` (`auto|summary_column|counts|latest`) (`-c`, `--dry-run`, `--json`).
+- **`gradebook groups delete <group>`**: deletes a group without deleting columns or grades (`-c`, `--dry-run`, `-y`/`--yes`, `--json`).
+- **`gradebook groups add-columns <group>`** (alias **`set-columns <group>`**): moves columns into a group (`-c`, `--columns` required, `--dry-run`, `--json`).
+- **`gradebook groups remove-columns`**: removes columns from their group; empty groups auto-delete (`-c`, `--columns` required, `--dry-run`, `--json`).
+- **`gradebook groups auto-group`**: previews (`--dry-run`) or applies automatic slug-prefix grouping (`-c`, `--dry-run`, `--json`).
+
+### gradebook topics
+
+Manage topics, attempt links, and standing rules (see [Topics](/staff/gradebook#topics)).
+
+- **`gradebook topics list`**: lists topics, standing columns, rules, and attempts (`-c`, `--json`).
+- **`gradebook topics create`**: creates a topic (`-c`, `--name` required, `--attempts` as `<slug>` or `<slug>:<attempt_number>`, `--standing-column`, `--standing-rule` in `best|latest`, `--dry-run`, `--wait`, `--wait-timeout`, `--json`).
+- **`gradebook topics rename <topic>`**: renames a topic (`-c`, `--name` required, `--dry-run`, `--json`).
+- **`gradebook topics delete <topic>`**: deletes a topic while keeping all columns (`-c`, `--dry-run`, `-y`/`--yes`, `--json`).
+- **`gradebook topics set-attempt <topic>`**: assigns a column as an attempt (`-c`, `--column` required, `--attempt`, `--dry-run`, `--wait`, `--wait-timeout`, `--json`).
+- **`gradebook topics remove-attempt`**: detaches a column from its topic (`-c`, `--column` required, `--dry-run`, `--wait`, `--wait-timeout`, `--json`).
+- **`gradebook topics set-standing <topic>`**: sets or clears the standing column and rule (`-c`, `--column`, `--rule` in `best|latest|custom`, `--clear`, `--dry-run`, `--wait`, `--wait-timeout`, `--json`).
+- **`gradebook topics suggest`**: previews inferred topics (`-o`/`--output <file>` writes suggestion JSON for conflict resolution) or applies suggestions (`--apply` or `--apply-file <file>`) (`-c`, `--json`).
+
+### gradebook cells
+
+Inspect and update individual or filtered gradebook cells, including per-student release.
+
+- **`gradebook cells list`**: queries cells with keyset pagination. Flags: `-c`, `--columns`, `--student`, `--section`, `--missing`, `--excused`, `--overridden`, `--released`, `--view` (`private|public`, default `private`), `--include-dropped`, `--limit` (`200`, `1`–`1000`), `--cursor`, `--json`.
+- **`gradebook cells set`**: updates scores, overrides, notes, or flags on one student, a list of students, or all students in a column.
+
+| Flag (`gradebook cells set`) | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `--column` | required | Target column ID, slug, or exact name. |
+| `--student` | none | Target student(s) by email, SID, or profile UUID (repeatable). |
+| `--all-students` | `false` | Apply to every active student in the class (requires `--yes`). |
+| `--only-missing` | `false` | Restrict targets to cells currently flagged missing. |
+| `--include-dropped` | `false` | Include dropped students when using `--all-students`. |
+| `--score` / `--clear-score` | none | Set numeric score or clear to `null`. |
+| `--score-override` / `--clear-override` | none | Set numeric `score_override` or clear to `null`. |
+| `--auto-route` | `true` | Route `--score` to `score_override` on calculated columns. |
+| `--note` / `--clear-note` | none | Set or clear `score_override_note`. |
+| `--missing`, `--excused`, `--droppable` | none | Set boolean cell flags (`true|false`). |
+| `--released` | none | Set per-student cell-level release flag (`true|false`). |
+| `--dry-run` | `false` | Preview diff counts without writing. |
+| `-y`, `--yes` | `false` | Required with `--all-students` unless `--dry-run`. |
+| `--wait`, `--wait-timeout` | `false`, `180` | Wait for recalculation to settle. |
+| `--json` | `false` | Emit raw JSON response. |
+
+### gradebook policy
+
+Inspect, validate, test, set, or clear the gradebook's [grading policy](/staff/gradebook-policies#grading-policy).
+
+- **`gradebook policy get`**: prints or saves the stored policy. Flags: `-c`, `-o`/`--output`, `--format` (`json|yaml`, default `json`), `--json`.
+- **`gradebook policy validate`**: read-only schema check against live gradebook columns (exits 1 if invalid). Flags: `-c`, `-f`/`--file` (required), `--json`.
+- **`gradebook policy test`**: evaluates a draft (or stored) policy against real students and/or synthetic scenarios (read-only; exits 1 if invalid or any assertion fails). Flags: `-c`, `-f`/`--file`, `--samples` (YAML/JSON scenarios `[{ name, cells, expect? }]`), `--columns-file` (draft column definitions or schema YAML), `--student`, `--sample` (up to `50`), `--override <slug>=<val>`, `--projection-mode` (`assume_available|base_only`), `--now` (ISO timestamp for `binding_from` retake budgets), `--tiers` (print per-tier prescriptions), `--json`.
+- **`gradebook policy set`**: validates and saves a JSON/YAML policy file. Flags: `-c`, `-f`/`--file` (required), `--dry-run`, `--json`.
+- **`gradebook policy clear`**: removes the stored grading policy. Flags: `-c`, `--dry-run`, `-y`/`--yes`, `--json`.
+
+### gradebook schema
+
+Declarative YAML/JSON workflow for syncing the entire gradebook structure (settings, feature flags, columns, scales, groups, topics, display order, and grading policy).
+
+- **`gradebook schema export`**: exports the current structure. Flags: `-c`, `-o`/`--output`, `--format` (`yaml|json`, default `yaml`), `--json`.
+- **`gradebook schema simulate`**: read-only end-to-end simulation of a draft (or live) schema across synthetic and/or real students (exits 1 if invalid or any assertion fails). Flags: `-c`, `-f`/`--file`, `--samples`, `--student`, `--sample` (max `25`), `--view` (`private|public`, default `private`), `--trace`, `--trace-columns`, `--columns`, `--projection-mode` (`assume_available|base_only`), `--now`, `--json`.
+- **`gradebook schema apply`**: computes a diff plan and applies changes with no-op suppression. Flags: `-c`, `-f`/`--file` (required), `--prune` (delete extra non-assignment columns, groups, and topics absent from the schema), `--dry-run`, `-y`/`--yes` (required for destructive plans), `--wait`, `--wait-timeout`, `--json`.
+
+### gradebook recalc
+
+Inspect, manually trigger, or wait for asynchronous background gradebook recalculations.
+
+- **`gradebook recalc status`**: shows dirty/recalculating/pending counts (`-c`, `--student`, `--json`).
+- **`gradebook recalc trigger`**: enqueues recalculation for `--student` or `--all` (`-c`, `--student`, `--all`, `--include-dropped`, `--dry-run`, `--wait`, `--wait-timeout`, `--json`).
+- **`gradebook recalc wait`**: blocks until pending recalculations settle or timeout (`-c`, `--student`, `--timeout` default `180` seconds, `--interval` default `1000` ms, `--json`; exits 1 on timeout).
+
+## exams
+
+List paper exams and question rubric mappings, and upload, process, inspect, and finalize scanned exam PDFs. Requires the **Paper exams** feature flag enabled for the class (see [Paper Exams](/staff/assignments/paper-exams)).
+
+### exams list
+
+Lists paper exams in a class along with page count, delivery mode, and batch count.
+
+```bash
+pawtograder exams list -c cs3500-spring-2026 [--json]
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `--json` | `false` | Emit raw JSON response. |
+
+### exams questions
+
+Lists an exam's questions with point values, answer types, and grading rubric check IDs.
+
+```bash
+pawtograder exams questions -c cs3500-spring-2026 -a midterm-1 [--json]
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `-a`, `--assignment` | required | Assignment ID or slug. |
+| `--json` | `false` | Emit raw JSON response. |
+
+### exams scans upload
+
+Rasterizes a scanned PDF locally and uploads every page into a new scan batch. Does not accept `--json`.
+
+```bash
+pawtograder exams scans upload \
+  -c cs3500-spring-2026 \
+  -a midterm-1 \
+  -f midterm-scans.pdf \
+  --pages-per-exam 8
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `-a`, `--assignment` | required | Assignment ID or slug. |
+| `-f`, `--file` | required | Path to scanned PDF. |
+| `--pages-per-exam` | required | Pages per student exam (must match the exam template). |
+
+If an upload fails partway, the batch is marked incomplete and cannot be processed—upload the PDF again as a new batch.
+
+### exams scans process
+
+Enqueues OCR and automatic student name matching for an uploaded batch.
+
+```bash
+pawtograder exams scans process -c cs3500-spring-2026 -b 12 [--json]
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `-b`, `--batch` | required | Scan batch ID returned by `exams scans upload`. |
+| `--json` | `false` | Emit raw JSON response. |
+
+### exams scans status
+
+Reports batch status, uploaded page progress, match breakdown (`confirmed`, `suggested`, `unmatched`, `skipped`), and created submission count.
+
+```bash
+pawtograder exams scans status -c cs3500-spring-2026 -b 12 [--json]
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `-b`, `--batch` | required | Scan batch ID. |
+| `--json` | `false` | Emit raw JSON response. |
+
+### exams scans finalize
+
+Creates student submissions for all confirmed exam matches in a batch. Review and confirm matches on the exam's **Scan & Match** page in the web app before finalizing.
+
+```bash
+# Preview student-to-page mapping first
+pawtograder exams scans finalize -c cs3500-spring-2026 -b 12 --dry-run
+
+# Create submissions
+pawtograder exams scans finalize -c cs3500-spring-2026 -b 12
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `-c`, `--class` | required | Class ID, slug, or name. |
+| `-b`, `--batch` | required | Scan batch ID. |
+| `--dry-run` | `false` | Print which pages map to which student's submission without creating anything. |
+| `--json` | `false` | Emit raw JSON response. |
+
 ## Exporting student data
 
 Three commands write course data to disk: `assessment export`, `submissions export`, and `assessment deanonymize`. All three are gated by the same `--identity` contract, and all three can write student personal data. Read this section before running any of them.
@@ -968,12 +1324,15 @@ Validation before any request: omitting `--i-understand-pii` gives `--i-understa
 
 ## Who can run what
 
-Issuing any token requires an instructor or grader role in at least one class. Beyond that, every command checks your role in the class you named. Two commands are stricter than the rest:
+Issuing any token requires an instructor or grader role in at least one class. Beyond that, every command checks your role and capabilities in the class you named:
 
 | Command | Scope | Who can run it |
 |---|---|---|
 | `assessment deanonymize` | `cli:read` | Instructors in that class only |
 | `help-requests close` | `cli:write` | Instructors in that class only |
+| `gradebook features` (`--enable` / `--disable`) and feature-flag changes in `gradebook schema apply` | `cli:write` | Instructors in that class only |
+| All other `gradebook *` commands | `cli:read` for reads, `cli:write` for writes | Staff in that class with the **Manage gradebook** capability (`manage_gradebook`; see [Staff Roles](/staff/staff-roles)) |
+| `exams *` | `cli:read` for reads, `cli:write` for writes | Instructors or staff in that class (requires the **Paper exams** feature flag enabled on the course) |
 | Everything else | `cli:read` for reads, `cli:write` for writes | Instructors or graders in that class |
 
 `admin` is deliberately not a CLI role. A site administrator with no instructor or grader role in a class cannot run CLI commands against it.

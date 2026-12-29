@@ -1,0 +1,252 @@
+---
+title: "Grading Policies, Ladders & Scales"
+description: "Configure categorical scales, grade ladders, bonuses and caps, instructor triage filters, and prescriptive student progress views"
+icon: "stairs"
+---
+
+# Grading Policies, Ladders & Scales
+
+Beyond raw point totals and [MathJS expressions](/staff/gradebook#expression-syntax), Pawtograder supports specifications-based, standards-based, and hybrid grading models. You can attach categorical scales and close dates to individual columns, define a declarative grade ladder with bonuses, rescues, and caps, filter students with live triage chips, inspect prescriptive per-student progress, and audit every configuration change.
+
+## Categorical Scales
+
+Each column's display and grading lifecycle settings live inside **Add Column** or **Edit Column** under the collapsible **Display & grading policy** section.
+
+### Configuring a Categorical Scale
+
+A **Categorical scale** maps numeric scores to human-readable labels, optional short labels, and color tones—ideal for mastery grading, code walks, or rubric bands where numbers alone are hard to interpret.
+
+- **Starter presets**: pick a built-in preset to populate rows immediately:
+  - `Binary: Met / Not met`
+  - `3-level code walk`
+  - `4-level exam`
+  - `3-level skills`
+- **From render expression**: if a column already uses a `customLabel(...)` render expression, click **From render expression** to convert its breakpoints directly into categorical scale rows.
+- **Custom rows**: define any number of rows with:
+  - **Score**: numeric threshold
+  - **Label**: full display label shown in student views and full-label mode
+  - **Short**: compact badge label for dense instructor tables
+  - **Tone**: badge color (`success`, `warning`, `danger`, `info`, or `neutral`)
+- **Live preview pills**: preview how each level renders as you edit.
+
+When displaying a score, Pawtograder matches an exact score first; otherwise it selects the highest scale threshold that is less than or equal to (`<=`) the student's score.
+
+### Column Lifecycle and Display Controls
+
+Also inside **Display & grading policy**:
+
+| Setting | Purpose |
+| --- | --- |
+| **Show the maximum score** | Controls whether `/max` is displayed next to scores (default on). Turn off for categorical scales or band counts where a maximum denominator is misleading. |
+| **Optional** | Marks the column optional for completeness so blank cells never flag dependent calculated columns as incomplete. |
+| **Closed** | Marks the column closed for grading policy calculations. Once closed, blank cells count as **missing** rather than upcoming work. |
+| **Closes at (optional)** | Sets an automatic close timestamp. A column is effectively closed whenever **Closed** is checked **or** the current time is past **Closes at**. |
+| **Pin order** | Freezes the column under **Pinned** on the left side of the instructor table and displays it as a KPI card in the student **Standing summary**. Lower numbers appear first. |
+
+<Tip>
+Use **Closes at (optional)** on weekly labs, quizzes, or milestones so that missed items automatically transition from "upcoming" to "missing" in the grade ladder as soon as their deadline passes—without needing to manually toggle **Closed** each week.
+</Tip>
+
+## Grading Policy
+
+A grading policy defines your course's letter-grade ladder, modifiers (bonuses, rescues, and caps), display preferences, and instructor triage filters.
+
+Click **Grading Policy** in the gradebook footer (or **Configure** on the Triage bar) to open the policy dialog. Editing the grading policy requires the **Manage gradebook** capability (see [Staff Roles](/staff/staff-roles)).
+
+<Note>
+Grading policies are **read-only projections**—they power the instructor standing columns, triage bar, Student Progress Inspector, and student grade ladder without altering any stored column scores. To store a policy outcome in a gradebook column (for example, for final grade submission), create a calculated column using [`grading_policy(mode?)`](/staff/gradebook#expression-syntax) paired with [`grading_policy_label(score)`](/staff/gradebook#built-in-display-helpers).
+</Note>
+
+The **Grading Policy** dialog has three tabs: **Display & Visibility**, **Policy & Ladder JSON**, and **Triage Filters**.
+
+<Tabs>
+<Tab title="Display & Visibility">
+Control what students see and how the instructor gradebook table renders policy data:
+
+- **Default student projection**: choose whether students start with **Include open bonuses & rescues** or **Earned only (without open bonuses)**.
+- **Student standing summary**: toggle which summary indicators students see at the top of their gradebook:
+  - **Show "Highest reachable" grade**
+  - **Show "Current standing" once items close**
+  - **Show "Earned so far" / band summary**
+- **Instructor table styling**:
+  - **Cell style**: `Colored pills`, `Tinted cells`, or `Plain text`
+  - **Scale pill labels**: `Short labels` or `Full labels`
+  - **Row style**: `Subtle borders`, `Zebra stripes`, or `Clean`
+  - **Show compact scale distribution counts in column headers**
+- **Standing columns** (frozen on the left of the instructor table): toggle **Highest reachable**, **Without bonuses**, **Earned so far**, and **Next step**.
+</Tab>
+
+<Tab title="Policy & Ladder JSON">
+Define your grading ladder and modifiers in JSON (`version: 1`). You can start from one of three built-in starter templates:
+
+- **CS 4130 Band Template**
+- **CS 2000 Skills + Bonuses Template**
+- **CS 2100 Thresholds + Lecture Bump Template**
+
+Live validation checks your JSON as you edit and warns you whenever a column slug or glob pattern matches no columns in your gradebook.
+
+#### Top-Level Structure
+
+- `version`: must be `1`
+- `fallback_grade`: grade assigned when a student does not satisfy any tier (defaults to `"F"`)
+- `tiers`: ordered list of grade tiers from **best to worst** (for example, `A`, `A-`, `B+`, …, `D`). Each tier specifies the requirements a student must satisfy to reach it.
+- `shared_retake_budgets`: optional shared retake limits across groups of columns or topics
+- `modifiers`: optional list of bonuses, rescues, and caps applied on top of base tiers
+
+#### Requirement Kinds
+
+Each tier requirement uses one of four kinds:
+
+| Kind | What it checks | Key options |
+| --- | --- | --- |
+| `count_at_least` | At least *N* matching columns meet a score threshold | Column slugs/globs, threshold, minimum count |
+| `count_at_most` | At most *N* matching columns fall within a score range | Column slugs/globs, threshold, maximum count, optional `shared_groups` |
+| `weighted_avg_at_least` | Weighted average across matching columns meets a minimum | Column slugs/globs, minimum average, optional equal-weight `drop_lowest`, optional `rounding` |
+| `weighted_sum_at_least` | Weighted sum across matching columns meets a minimum | Column slugs/globs, minimum sum, optional `when` condition |
+
+#### Modifiers
+
+Modifiers adjust a student's base tier upward or downward:
+
+| Modifier kind | Behavior | Notes |
+| --- | --- | --- |
+| `bonus_step` | Steps a student's grade up along the ladder when earned | Never lifts a student off `fallback_grade` |
+| `bonus_dimension` | Grants extra credit along a specific requirement dimension | Useful for applying bonus completions toward a count requirement |
+| `rescue` | Forgives or rescues a shortfall when a condition is met | Supports optional `eligible_when` condition |
+| `cap` | Caps a student's maximum reachable grade when a condition triggers | Supports `warn_within` (defaults to `1`) to warn students approaching a cap |
+
+```json
+{
+  "version": 1,
+  "fallback_grade": "F",
+  "tiers": [
+    {
+      "grade": "A",
+      "requirements": [
+        {
+          "kind": "count_at_least",
+          "columns": ["skill-*"],
+          "threshold": 2,
+          "count": 10
+        },
+        {
+          "kind": "weighted_avg_at_least",
+          "columns": ["hw-*"],
+          "min": 85,
+          "drop_lowest": 1
+        }
+      ]
+    },
+    {
+      "grade": "B",
+      "requirements": [
+        {
+          "kind": "count_at_least",
+          "columns": ["skill-*"],
+          "threshold": 2,
+          "count": 8
+        },
+        {
+          "kind": "weighted_avg_at_least",
+          "columns": ["hw-*"],
+          "min": 75,
+          "drop_lowest": 1
+        }
+      ]
+    }
+  ],
+  "modifiers": [
+    {
+      "kind": "bonus_step",
+      "label": "Lab Participation Bonus",
+      "steps": 1,
+      "requirement": {
+        "kind": "count_at_least",
+        "columns": ["lab-*"],
+        "threshold": 1,
+        "count": 10
+      }
+    }
+  ]
+}
+```
+</Tab>
+
+<Tab title="Triage Filters">
+Configure which filter chips appear in the instructor triage bar above the gradebook table. See [Triage Filters](#triage-filters) below.
+</Tab>
+</Tabs>
+
+<Tip>
+You can validate and test draft policies against real students or synthetic scenarios from the command line using `pawtograder gradebook policy validate` and `pawtograder gradebook policy test` before saving. See the [Staff CLI guide](/staff/cli#manage-the-gradebook).
+</Tip>
+
+## Triage Filters
+
+When a grading policy is configured, a **Triage bar** appears above the instructor gradebook table (automatically hidden while grades are masked). It displays live student counts on each filter chip so you can immediately isolate students who need outreach or follow-up.
+
+<Frame>
+  <img src="/images/staff/gradebook-triage-and-scales.png" alt="Instructor gradebook showing the Triage bar with live student count chips and Cannot reach tier dropdown, frozen Standing and Pinned columns with Highest reachable and Next step pills, Class Section column, mixed release indicators with eye-off icons, colored Met and Not met scale pills, and collapsed group Status counts" />
+</Frame>
+
+On the triage bar you can:
+
+- Click any filter chip to filter the table to matching students
+- Use the inline **Cannot reach tier…** dropdown to filter to students who can no longer reach a specific grade tier
+- Click **Configure** to open the **Triage Filters** tab of the **Grading Policy** dialog
+
+### Configuring Triage Chips
+
+In **Grading Policy → Triage Filters**, you can:
+
+- Toggle any of the built-in triage chips:
+  - `cannot_reach_top` — students who can no longer reach the top tier
+  - `relies_on_bonus` — students whose highest reachable grade depends on earning a bonus
+  - `capped` — students currently affected by a cap modifier
+  - `bonus_missed` — students who can no longer earn an available bonus
+  - `rescue_eligible` — students currently eligible for a rescue modifier
+  - `has_unmet` — students with unmet or needs-work items
+  - `needs_followup` — students flagged for follow-up
+  - `missing_work` — students with missing closed work
+- Click **Reset to automatic** to restore the default set of chips derived from your policy
+- Add custom filter chips using the starter buttons:
+  - **+ Column count**
+  - **+ Cannot reach tier**
+  - **+ Grade threshold**
+  - **+ Bonus / cap state**
+
+## Student Progress Inspector
+
+Click any student's name—or any cell in their frozen standing columns—to open the **Student Progress Inspector** dialog. It provides two tabs:
+
+### Progress Tab
+
+Gives staff a structured diagnostic view of the student's standing under the current grading policy:
+
+- **Highest reachable** and **Confirmed reachable** summary
+- Active and open **Bonuses**, **Rescues**, and **Caps**
+- Prescriptions for both the student's **Target** tier and the **Next tier down**, spelling out exactly what work is needed to keep or reach each grade
+- **Items needing attention**, grouped into:
+  - **Unmet / needs work**
+  - **Needs follow-up**
+  - **Missing**
+
+### Preview Student View Tab
+
+Renders the full [student gradebook](/students/gradebook) experience for that student using **staff-visible scores**—including unreleased grades and staff-only columns—so you can see how the student's standing, ladder, and cards will look once grades are released.
+
+You can also run live **What-If simulations** inside **Preview Student View** to advise a student during office hours or check edge cases in your policy. This works independently of the **Student gradebook What-If** course feature flag, so staff can always simulate scenarios even when What-If is turned off for students.
+
+## Config History
+
+Every change to your gradebook's grading policy, columns, groups, and topics is recorded in an audit log.
+
+Click **Config History** in the gradebook footer to open **Gradebook configuration history**:
+
+- **Scope filters**: filter entries by **All**, **Grading Policy**, **Columns**, **Groups**, or **Topics**
+- **Search**: filter by column slug, name, changed field, or staff member
+- **Before/after diffs**: inspect what changed on each entry
+- **Expandable JSON snapshots**: view the full configuration state for any change
+- **Pagination**: browse older configuration changes across the term
+
+You can also query this audit log from the command line with `pawtograder gradebook history`. See the [CLI reference](/developers/cli#gradebook-history).

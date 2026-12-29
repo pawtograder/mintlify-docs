@@ -6,7 +6,225 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 28, 2026
+
+#### Assignments
+- **Rebuilt New and Edit Assignment form** — Reorganized around **"What will students turn in?"** with eight assignment kinds, a live **What will happen** / **Status** side panel, and collapsible **Other settings** summaries. See [Assignment Configuration](/staff/assignments/configuration) ([#1539](https://github.com/pawtograder/platform/pull/1539))
+- **Group deadlines, group late tokens, and early finalization** — A group's effective deadline is now the latest of all active members' individual deadlines plus group exceptions, groups can spend shared late tokens, and students or groups with early finalization enabled can lock in their submission early (with instructor reopen controls). See [Extensions](/staff/assignments/extensions) and [Late Tokens and Extensions](/students/assignments/late-tokens-and-extensions) ([#1545](https://github.com/pawtograder/platform/pull/1545))
+- **Self-review due dates stay in sync** — Self-review due dates automatically move forward when the coding due date or student extensions change, while leaving finalized students' deadlines intact. See [Self-Review](/students/assignments/self-review) ([#1546](https://github.com/pawtograder/platform/pull/1546))
+- **Submission ingestion reliability** — Deferred activation and readiness gating prevent half-ingested submissions from becoming active prematurely ([#1544](https://github.com/pawtograder/platform/pull/1544))
+
+#### Gradebook
+- **Gradebook ladders, modifiers, and categorical scales** — Define categorical scales, column close timestamps, pinned columns, mastery grade ladders, bonuses/rescues/caps, instructor triage filters, a **Student Progress Inspector** with interactive **Preview Student View**, and audited **Config History**. See [Grading Policies, Ladders & Scales](/staff/gradebook-policies) and [Student Gradebook](/students/gradebook) ([#1495](https://github.com/pawtograder/platform/pull/1495))
+
+### December 25, 2026
+
+#### Grading
+- **Course grading profiles, auto-assignment, and grading reminders** — Configure reusable course **Grading Profiles** and before-due/overdue **Grading Reminders** under **Course Settings → Grading Automation**, and enable automatic review assignment per assignment. See [Grading Automation](/staff/assignments/grading-assignments#grading-automation) ([#1530](https://github.com/pawtograder/platform/pull/1530))
+
+### December 24, 2026
+
+#### Assignments and grading
+- **Re-grade late commits after a deadline extension** — Extending a deadline or granting extensions scans for ungraded commits pushed before the new deadline, lets instructors run safe preview grades, and promotes winning commits with overwrite warnings. See [Re-Grading Late Commits](/staff/assignments/extensions#re-grading-late-commits) ([#815](https://github.com/pawtograder/platform/pull/815))
+- **Self-review status and pending manual grading flags** — Assignment tables now include a filterable **Self Review** column (with atomic filtered bulk release), students see **Manual grading pending** labels until hand grading is released, and staff see **Provisional** badges on unreleased totals. See [Assignment Dashboard](/staff/assignments/assignment-dashboard) ([#1532](https://github.com/pawtograder/platform/pull/1532))
+
+#### Bug fixes
+- **Groups-only assignments and Manage Groups freshness** — Stopped creating individual repositories on groups-only assignments, enforced group submissions, stopped queueing repositories when an assignment has no source, and kept **Manage Groups** current after publishes and outside changes ([#1537](https://github.com/pawtograder/platform/pull/1537), [#1538](https://github.com/pawtograder/platform/pull/1538), [#1531](https://github.com/pawtograder/platform/pull/1531))
+
+### December 23, 2026
+
+#### Assignments
+- **Redesigned Instructor Assignment Home** — Compact assignment header with inline **Handout** and **Solution** setup badges and a slide-over **Repository setup & readiness** drawer. See [Assignment Dashboard](/staff/assignments/assignment-dashboard#repository-setup-and-readiness) ([#1534](https://github.com/pawtograder/platform/pull/1534))
+
+#### Gradebook
+- **Per-section grade release** — Release or unrelease manual gradebook columns by class section, lab section, or currently visible filtered rows from **Release details…**. See [Per-Section Grade Release](/staff/gradebook#per-section-grade-release) ([#809](https://github.com/pawtograder/platform/pull/809))
+
+#### Office hours and notifications
+- **Integrations settings, queue schedule links, and per-queue help notifications** — Renamed **Course Settings → Discord** to **Course Settings → Integrations**, linked queue create/edit dialogs directly to the **Calendar** section with title-matching guidance, added per-queue help request notification overrides in **Notification Settings**, and fixed the default for regrade request notifications to always be **All**. See [Queue Configuration](/staff/office-hours/queue-configuration) ([#1528](https://github.com/pawtograder/platform/pull/1528))
+
+### December 22, 2026
+
+#### Sections
+- **Per-section time zones** — Class and lab sections can override the course time zone for meetings, calendar exports, and lab-based assignment deadlines. See [Lab Sections](/staff/lab-sections) ([#1529](https://github.com/pawtograder/platform/pull/1529))
+
+#### Accessibility
+- **Student pages reach WCAG 2.1 AA compliance** — Cleared the remaining WCAG AA failures across student pages (ARIA references, duplicate labels, landmarks, page titles, select chips, and contrast) and gated them in CI ([#1527](https://github.com/pawtograder/platform/pull/1527), [#1517](https://github.com/pawtograder/platform/pull/1517))
+
+### December 20–21, 2026
+
+#### Assignments
+- **Server-side staff repository creation** — Staff handout and solution repositories are now created server-side with automatic retries and live status on Assignment Home ([#1131](https://github.com/pawtograder/platform/pull/1131))
+
+#### Bug fixes
+- **Surveys, Paper Exams, Gradebook, Self-Reviews, and Office Hours polish** — Fixed closed-survey handling, overdue labels, past-due published survey edits with versioning, and builder accessibility ([#1512](https://github.com/pawtograder/platform/pull/1512)); added duplicate active submission warnings on paper exams and hid code-only fields ([#1508](https://github.com/pawtograder/platform/pull/1508), [#1516](https://github.com/pawtograder/platform/pull/1516), [#1520](https://github.com/pawtograder/platform/pull/1520)); cleared stale gradebook override notes and persisted manual staff-only columns ([#1507](https://github.com/pawtograder/platform/pull/1507)); unified self-review due dates and defaulted rubric descriptions on ([#1519](https://github.com/pawtograder/platform/pull/1519)); unified manual-assignment Pending labels ([#1518](https://github.com/pawtograder/platform/pull/1518)); synced office hours group rosters and code references over realtime ([#1521](https://github.com/pawtograder/platform/pull/1521))
+
+### December 16–17, 2026
+
+#### Command line
+- **CLI gradebook commands** — Added `pawtograder gradebook` commands for columns, groups, topics, cells, policies, declarative schema export/simulate/apply, and recalculation. See [CLI](/staff/cli) and [CLI Reference](/developers/cli) ([#1467](https://github.com/pawtograder/platform/pull/1467))
+
+#### Office hours
+- **Course-wide student alerts and unified queue position** — Turn and check-in browser alerts now run across all course pages with cross-tab deduplication, queue position counts only waiting requests (with a **Next in line** badge), check-in race outcomes show friendly notices, and the student office hours card aggregates all staffed queues ([#1511](https://github.com/pawtograder/platform/pull/1511))
+
+#### Bug fixes
+- **Coordinated sign-out, Workspaces, Forgejo, and Gradebook** — Coordinated sign-out across Pawtograder, Coder, and Forgejo ([#1505](https://github.com/pawtograder/platform/pull/1505)) and across browser tabs ([#917](https://github.com/pawtograder/platform/pull/917)); revoked dropped students' Forgejo tokens immediately and improved GitHub prerequisite and clone UX ([#1501](https://github.com/pawtograder/platform/pull/1501), [#1509](https://github.com/pawtograder/platform/pull/1509)); fixed mid-assignment Forgejo autograder toggles and bulk rerun skipped counts ([#1502](https://github.com/pawtograder/platform/pull/1502)); prevented unreleased score leaks on staff-only gradebook release and surfaced `0` overrides ([#1500](https://github.com/pawtograder/platform/pull/1500)); surfaced regrade requests on deleted rubric checks ([#1510](https://github.com/pawtograder/platform/pull/1510)); prevented published surveys from downgrading to draft ([#1504](https://github.com/pawtograder/platform/pull/1504))
+
+### December 14–15, 2026
+
+#### Submissions and grading
+- **Redesigned submission page header** — Added a compact **Submission Switcher** (`Submission #N ▾`) and feedback discoverability banner so students can always find released hand-grading feedback after resubmitting. See [Creating a Submission](/students/assignments/create-submission#submission-switcher) ([#1486](https://github.com/pawtograder/platform/pull/1486), [#1483](https://github.com/pawtograder/platform/pull/1483), [#1497](https://github.com/pawtograder/platform/pull/1497))
+- **Code-walk status in grade export** — Assignment grade exports can now include code-walk status, score, completion, and comment authors ([#1461](https://github.com/pawtograder/platform/pull/1461))
+
+#### Bug fixes
+- **Split-rubric per-student totals and gradebook export** — Fixed per-student grading totals for split rubrics across every review round (including code walks) ([#1451](https://github.com/pawtograder/platform/pull/1451), [#1492](https://github.com/pawtograder/platform/pull/1492)), fixed class sections missing on first gradebook CSV download ([#1468](https://github.com/pawtograder/platform/pull/1468)), and fixed column header tooltip layering ([#1485](https://github.com/pawtograder/platform/pull/1485))
+
+### December 8, 2026
+
+#### Staff roles and capabilities
+- **Capability-based TA permissions across the platform** — Completed the **Staff & Roles** rollout: TAs see only the pages and controls their role permits, with fine-grained capabilities governing grading and releasing grades ([#1408](https://github.com/pawtograder/platform/pull/1408)), handling regrades ([#1409](https://github.com/pawtograder/platform/pull/1409)), granting due-date extensions ([#1410](https://github.com/pawtograder/platform/pull/1410)), helping and managing office hours ([#1301](https://github.com/pawtograder/platform/pull/1301)), and a streamlined **Staff & Roles** workspace. See [Staff & Roles](/staff/staff-roles) ([#1481](https://github.com/pawtograder/platform/pull/1481))
+
+#### Bug fixes
+- **Paper exams, discussion, and gradebook errors** — Moved paper exam Auto-extract to the background queue ([#1454](https://github.com/pawtograder/platform/pull/1454)), hid **Mark as Answer** on staff-only discussion replies ([#1480](https://github.com/pawtograder/platform/pull/1480)), surfaced errors when a gradebook score save is refused ([#1479](https://github.com/pawtograder/platform/pull/1479)), and allowed deleting released Forgejo assignments with no pushes ([#1456](https://github.com/pawtograder/platform/pull/1456))
+
+### December 2–6, 2026
+
+#### Cloud workspaces and Forgejo
+- **Disable autograder on Forgejo assignments** — Instructors can turn off autograding on Forgejo-hosted assignments so pushes become hand-graded submissions directly ([#1444](https://github.com/pawtograder/platform/pull/1444))
+- **Editor AI features off by default** — Cloud workspace VS Code environments now disable built-in editor AI features by default ([#1462](https://github.com/pawtograder/platform/pull/1462))
+
+#### Bug fixes
+- **Offline survey saves and exam upload guards** — Surveys save the last answer when leaving and retry saves when offline ([#1186](https://github.com/pawtograder/platform/pull/1186)); blocked student file uploads over paper exams, quizzes, and surveys ([#1463](https://github.com/pawtograder/platform/pull/1463)); improved scanned exam finalization and roster-scale match review ([#1319](https://github.com/pawtograder/platform/pull/1319))
+
+## November 2026
+
+### November 30, 2026
+
+#### Cloud workspaces and Forgejo
+- **Forgejo-only courses and default repository host** — Courses can be created without a GitHub organization, and instructors can pick a **Default repository host for new assignments** inside **Course Settings → Feature flags**. Cloud workspace errors are more actionable and let students continue immediately after account linking. See [Cloud Workspaces & Forgejo](/staff/cloud-workspaces) ([#1438](https://github.com/pawtograder/platform/pull/1438), [#1437](https://github.com/pawtograder/platform/pull/1437))
+
+#### Staff roles
+- **Discussion moderation capability** — Instructors can choose which custom TA roles can moderate the discussion board ([#1429](https://github.com/pawtograder/platform/pull/1429))
+
+### November 23–25, 2026
+
+#### Staff roles
+- **Custom Staff Roles page** — Instructors can edit the default **Grader** role and create custom TA roles under **Course Settings → Staff & Roles**, configuring capabilities for enrollments, groups, rubrics, Emailer announcements, flashcards, surveys, live polls, gradebook, and student repository fixes. See [Staff & Roles](/staff/staff-roles) ([#1298](https://github.com/pawtograder/platform/pull/1298), [#1286](https://github.com/pawtograder/platform/pull/1286), [#1419](https://github.com/pawtograder/platform/pull/1419), [#1401](https://github.com/pawtograder/platform/pull/1401), [#1333](https://github.com/pawtograder/platform/pull/1333), [#1420](https://github.com/pawtograder/platform/pull/1420), [#1299](https://github.com/pawtograder/platform/pull/1299), [#1300](https://github.com/pawtograder/platform/pull/1300), [#1356](https://github.com/pawtograder/platform/pull/1356), [#1384](https://github.com/pawtograder/platform/pull/1384))
+
+#### Rubrics and grading
+- **Safer deletion of applied rubric checks** — Deleting a rubric check that has already been applied to submissions now shows an impact confirmation dialog and a **Rubric Saved — Follow-Up Report**. See [Deleting Applied Rubric Checks](/staff/assignments/rubrics#deleting-applied-rubric-checks) ([#1432](https://github.com/pawtograder/platform/pull/1432))
+
+#### Bug fixes
+- **Clearer permission errors and resilient office hours** — Replaced silent write refusals and generic `"Unknown error"` toasts with role-appropriate error messages ([#1159](https://github.com/pawtograder/platform/pull/1159), [#1246](https://github.com/pawtograder/platform/pull/1246), [#1247](https://github.com/pawtograder/platform/pull/1247), [#1296](https://github.com/pawtograder/platform/pull/1296)); office hours queues remain visible when realtime cannot connect ([#1341](https://github.com/pawtograder/platform/pull/1341)); fixed stale gradebook recalculations ([#1433](https://github.com/pawtograder/platform/pull/1433)); fixed paper exam Auto-extract on 8+ page exams and normalized answer crop zoom ([#1389](https://github.com/pawtograder/platform/pull/1389), [#1323](https://github.com/pawtograder/platform/pull/1323))
+
+### November 22, 2026
+
+#### Office hours
+- **First-time student hints** — Optional course flag (**Office hours: hints for new students**) shows onboarding popovers on multi-queue lists and **New Request** until a student's first request, plus expanded form helper text ([#1348](https://github.com/pawtograder/platform/pull/1348))
+- **Ticket escalation What's New walkthrough** — Interactive staff walkthrough introducing **Escalate**, **Resolve** check-ins, and **End ticket** in the office hours header ([#1261](https://github.com/pawtograder/platform/pull/1261))
+
+#### Bug fixes
+- **Live survey countdown and paper exam scan alignment** — Survey countdowns flip to **Overdue** live without refreshing ([#1184](https://github.com/pawtograder/platform/pull/1184)); improved paper exam scan alignment, Auto-extract regions, and multi-part question point retention ([#1331](https://github.com/pawtograder/platform/pull/1331), [#1392](https://github.com/pawtograder/platform/pull/1392), [#1391](https://github.com/pawtograder/platform/pull/1391))
+
+### November 20–21, 2026
+
+#### Cloud workspaces and Forgejo
+- **Cloud workspaces feature flag and GitHub support** — Instructors can enable **Cloud workspaces** from **Feature flags** to host assignments on Forgejo and offer **Open in Coder** browser workspaces for both Forgejo and GitHub assignments. See [Cloud Workspaces & Forgejo](/staff/cloud-workspaces) and [Cloud Workspaces (Students)](/students/assignments/cloud-workspaces) ([#1351](https://github.com/pawtograder/platform/pull/1351), [#1350](https://github.com/pawtograder/platform/pull/1350), [#1170](https://github.com/pawtograder/platform/pull/1170), [#1313](https://github.com/pawtograder/platform/pull/1313))
+
+#### Office hours
+- **Browser alerts for escalations and check-ins** — Optional course flag (**Office hours: escalation alerts**) notifies staff in the background when a ticket is escalated and notifies students when a check-in opens ([#1334](https://github.com/pawtograder/platform/pull/1334))
+
+#### Bug fixes
+- **Live feature flag updates, gradebook column names, and check-in solo rule** — Feature flag toggles sync live across instructor tabs ([#1342](https://github.com/pawtograder/platform/pull/1342)); assignment gradebook columns stay named after their assignment ([#963](https://github.com/pawtograder/platform/pull/963)); check-in reopens enforce the per-queue solo-request rule ([#1344](https://github.com/pawtograder/platform/pull/1344)); paper exam grader views display instructor question names and place the rubric under the score ([#1322](https://github.com/pawtograder/platform/pull/1322), [#1354](https://github.com/pawtograder/platform/pull/1354))
+
+### November 18–19, 2026
+
+#### Office hours
+- **Queue health cards, per-class thresholds, turn alerts, and shift-end release** — Added opt-in **Office hours: queue health on staff cards** (live waiting count, oldest wait, unstaffed badge, **Queue Health Colors**, and red-queue alerts), **Office hours: turn alert for students**, and **Office hours: release requests at shift end**. See [Running Office Hours](/staff/office-hours/running-office-hours) and [Queue Configuration](/staff/office-hours/queue-configuration#queue-health-colors) ([#1287](https://github.com/pawtograder/platform/pull/1287))
+
+#### Command line
+- **Paper exams CLI commands** — Added `pawtograder exams` commands for listing exams and uploading, processing, checking, and finalizing scan batches. See [CLI](/staff/cli) ([#1328](https://github.com/pawtograder/platform/pull/1328))
+
+### November 16, 2026
+
+#### Office hours
+- **Ticket escalation with student check-in and End ticket** — TAs can **Escalate** mid-help with a staff-only note so the ticket returns ahead of normal requests; **Resolve** on an in-progress ticket opens a 10-minute `"Did your problem get fixed?"` check-in where students can escalate if still stuck; the new red **End ticket** button closes a ticket permanently with no check-in. See [Help Requests](/staff/office-hours/help-requests#escalating-and-ending-tickets) ([#1169](https://github.com/pawtograder/platform/pull/1169))
+
+### November 13, 2026
+
+#### Gradebook
+- **First-class gradebook column groups and topics** — Organize columns into explicit stored groups with collapsed summaries, and group multi-attempt topic columns under auto-calculated standing columns. See [Column Groups](/staff/gradebook#column-groups) and [Topics](/staff/gradebook#topics) ([#1215](https://github.com/pawtograder/platform/pull/1215))
+
+#### Paper exams
+- **Out-of-date rubric indicator and direct Exam artifact view** — Exam templates warn when the rubric is out of date with saved questions ([#1277](https://github.com/pawtograder/platform/pull/1277)), and paper exam submissions open directly on the **Exam** artifact ([#1281](https://github.com/pawtograder/platform/pull/1281))
+
+### November 7–10, 2026
+
+#### Paper exams
+- **Paper exam scanning, OCR, and grading** — Upload blank exam templates, draw or auto-extract question regions, scan and match student exams to the roster, and grade cropped answers against a synced rubric behind the **Paper exams** feature flag. See [Paper Exams & Quizzes](/staff/assignments/paper-exams) ([#814](https://github.com/pawtograder/platform/pull/814), [#1197](https://github.com/pawtograder/platform/pull/1197))
+
+#### Course settings
+- **Course-owned Gemini API key** — Instructors can store, replace, or remove a course Gemini API key in Vault under **Course Settings → Gemini API Key**, gated by **Gemini API key setup**. See [Course Settings](/staff/course-settings#gemini-api-key) ([#1160](https://github.com/pawtograder/platform/pull/1160), [#1161](https://github.com/pawtograder/platform/pull/1161))
+
+#### Support
+- **Redacted bug reports with session replay** — Students and staff can attach optional redacted session recordings to bug reports when **Bug report recordings** is enabled in **Feature flags** ([#1050](https://github.com/pawtograder/platform/pull/1050))
+
+### November 5–6, 2026
+
+#### Surveys
+- **Survey draft autosave and validation fixes** — Survey drafts autosave even when response editing is disabled ([#1067](https://github.com/pawtograder/platform/pull/1067)), duplicate question names are rejected before publishing ([#1168](https://github.com/pawtograder/platform/pull/1168)), and surveys display their database title ([#1167](https://github.com/pawtograder/platform/pull/1167))
+
+## October 2026
+
+### October 23–28, 2026
+
+#### Grading
+- **Bulk release for code walks and code-walk release column** — Bulk-release completed code walks without publishing hidden autograder tests ([#1130](https://github.com/pawtograder/platform/pull/1130)), and view code-walk release state in the submissions table ([#1151](https://github.com/pawtograder/platform/pull/1151))
+
+### October 12–13, 2026
+
+#### Grading
+- **Faster grading navigation** — The submission grader preserves your active tab across submissions, displays review assignees by name, and offers both **Complete** and **Complete and go to next** buttons. See [Hand Grading](/staff/assignments/handgrading) ([#1058](https://github.com/pawtograder/platform/pull/1058), [#1079](https://github.com/pawtograder/platform/pull/1079))
+
+## September 2026
+
+### September 27–29, 2026
+
+#### Extensions and deadlines
+- **Sortable Due Date Exceptions table and bulk extensions** — Added sorting, filtering, class/lab section columns, and bulk **Add extension** / **Set due date to...** dialogs to **Manage Due Date Exceptions**, plus clearer messaging when a course offers no late tokens. See [Extensions](/staff/assignments/extensions) ([#1031](https://github.com/pawtograder/platform/pull/1031), [#1043](https://github.com/pawtograder/platform/pull/1043))
+
+#### Bug fixes
+- **Large PR submissions, handout sync safety, and accessibility** — Improved **Files** and **Checks** tab usability on large pull-request submissions ([#1046](https://github.com/pawtograder/platform/pull/1046)); stopped handout sync from overwriting student edits ([#973](https://github.com/pawtograder/platform/pull/973)); fixed gradebook screen-reader announcements reading `"Submitted slash 100"` ([#919](https://github.com/pawtograder/platform/pull/919)); stopped showing repositories as ready before GitHub org authorization ([#987](https://github.com/pawtograder/platform/pull/987))
+
+### September 21, 2026
+
+#### Surveys and course settings
+- **Linked survey responses on submissions** — Submissions display responses to linked surveys ([#1019](https://github.com/pawtograder/platform/pull/1019))
+- **Editable class section names** — Staff can edit class section display names, and SIS-imported section names include the instructor ([#1018](https://github.com/pawtograder/platform/pull/1018))
+
+#### Bug fixes
+- **Cleaner no-submission assignment view** — Hid the **Files** and **Autograder** tabs on assignments with no submissions ([#1016](https://github.com/pawtograder/platform/pull/1016))
+
+### September 7–10, 2026
+
+#### GitHub and Discord
+- **Self-healing GitHub invitations and handout UTF-8 support** — Expired GitHub organization invitations self-heal automatically ([#962](https://github.com/pawtograder/platform/pull/962), [#1030](https://github.com/pawtograder/platform/pull/1030)), handout sync reads and writes UTF-8 cleanly ([#970](https://github.com/pawtograder/platform/pull/970)), and Discord channels gained an automatic repair path ([#967](https://github.com/pawtograder/platform/pull/967))
+
 ## August 2026
+
+### August 28, 2026
+
+#### Bug fixes
+- **Extensions on dashboard, survey data protection, and help-request privacy** — Fixed extensions hidden on the student dashboard, prevented survey data loss, and tightened help-request privacy and audit-log permissions ([#940](https://github.com/pawtograder/platform/pull/940))
+
+### August 24, 2026
+
+#### Discord
+- **Verified Discord bot install flow** — Hardened Discord server installation and automatic membership and channel reconciliation ([#936](https://github.com/pawtograder/platform/pull/936), [#938](https://github.com/pawtograder/platform/pull/938))
+
+#### Bug fixes
+- **Extensionless binary detection and fresher navigation cache** — Submissions classify extensionless binaries by file content rather than extension alone ([#941](https://github.com/pawtograder/platform/pull/941)), and browser caches invalidate cleanly after writes and group membership moves ([#939](https://github.com/pawtograder/platform/pull/939), [#943](https://github.com/pawtograder/platform/pull/943))
 
 ### August 19, 2026
 

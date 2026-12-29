@@ -28,7 +28,11 @@ Pawtograder will automatically ensure that graders do not grade assignments that
 
 ## Bulk Assign Grading
 
-Pawtograder's **Bulk Assign Grading** feature (from an Assignment's "Grading Assignments" page) allows instructors to assign grading tasks to staff in bulk. When reassigning a rubric part to a TA who already completed grading a different rubric part for the same submission, the system automatically clears the completion timestamp so the new work appears in their pending work list.
+Pawtograder's **Bulk Assign Grading** feature (from an Assignment's **Grading Assignments** page) allows staff to assign grading tasks in bulk. When reassigning a rubric part to a TA who already completed grading a different rubric part for the same submission, the system automatically clears the completion timestamp so the new work appears in their pending work list.
+
+<Note>
+**Bulk Assign Grading**, **Reassign Grading by Grader**, and single-review assignment all restrict the eligible grader pool to staff whose role includes the **Grade submissions** capability (see [Staff Roles](/staff/staff-roles)), respect declared grading conflicts, and automatically skip unready, rejected, or already-assigned submissions — showing a skip summary after the run.
+</Note>
 
 <Frame>
   <img src="/images/staff/assignments/grading-assignments-1756052527424.png" alt="Bulk Assign Grading form with distribution options" />
@@ -54,6 +58,63 @@ You can choose to reuse existing grading assignments (e.g. if you want to assign
 Lastly, you can choose to enforce that graders are **not** assigned to the same submission as they were on a prior assignment or rubric. This feature is useful to assign meta-graders, where the meta-grader is a different grader than the one who graded the submission.
 
 You will be able to preview the assignments before creating them, and can manually tweak them through the drag-and-drop interface.
+
+## Grading Automation
+
+Course-wide grading automation lives under **Course Settings → Grading Automation** and requires the **Manage grading assignments** capability (see [Staff Roles](/staff/staff-roles)). It has two tabs: **Grading Profiles** and **Grading Reminders**.
+
+<Frame>
+  <img src="/images/staff/assignments/grading-automation.png" alt="Course Settings Grading Automation page with Grading Profiles and Grading Reminders tabs, a + New Profile button, and a Saved Grading Profiles table listing the Homework Standard profile for Graders (TAs) with a +72h (3 days) review due offset" />
+</Frame>
+
+### Grading Profiles
+
+Grading profiles let you define reusable auto-assignment policies once and apply them across multiple assignments. You can mark one profile as the **Course Default** so every newly created assignment adopts it automatically.
+
+Each profile configures:
+
+- **Profile name** and **Description** — identify the profile when choosing it on an assignment.
+- **Assignee pool** — choose who receives work: `Graders (TAs)`, `Instructors`, `Instructors and graders`, `Lab leaders`, or `Group mentors`.
+- **Limit to specific graders** *(optional)* — restrict distribution to a chosen subset of eligible graders.
+- **Review due date offset (hours)** — how many hours after assignment the grading review is due (default `72`).
+
+Profiles are live-linked: editing a profile updates future auto-assignment runs on every linked assignment. Declared grading conflicts are always respected. If you delete a profile that is linked to assignments, auto-assignment is automatically turned off on those assignments.
+
+### Grading Reminders
+
+Configure automated email digests that nudge graders about upcoming and overdue reviews:
+
+- **Before-Due Grading Reminders** — set the lead time in hours before reviews are due (default `24`) and choose who to CC: `None`, `All active course instructors`, or `Selected course staff`.
+- **Overdue Grading Reminders** — set the repeat interval in hours (default `24`), an optional grace period in hours (default `0`), and CC options (`None`, `All active course instructors`, or `Selected course staff`).
+- **Reply-To** *(optional)* — specify a reply-to address for reminder emails.
+- **Current Course Status** and **Sample Digest Preview** — inspect live course-wide reminder counts and preview what a grader's digest email looks like before enabling or adjusting reminders.
+
+## Auto-Assignment
+
+The third tab on an assignment's **Grading Assignments** page displays **Auto-Assignment Policy** and **Automation Status**, letting Pawtograder distribute reviews automatically after each student's or group's deadline passes.
+
+<Steps>
+<Step title="Enable automatic assignment">
+Turn on **Automatically assign grading reviews after deadline**. When enabled, Pawtograder checks for eligible submissions every 5 minutes and assigns them automatically.
+</Step>
+
+<Step title="Choose a profile or custom policy">
+Select **Use a course grading profile** to link the assignment to one of your reusable profiles from [Grading Automation](#grading-automation), or select **Custom policy for this assignment** to configure the assignee pool, optional grader subset, and review due-date offset just for this assignment.
+</Step>
+
+<Step title="Configure reminders and save">
+Optionally check **Exclude this assignment from course grading reminders** if you do not want this assignment included in course reminder digests. Click **Save Policy**.
+</Step>
+
+<Step title="Run immediately if needed">
+Click **Run Auto-Assign Now** whenever you want to trigger a distribution pass immediately without waiting for the 5-minute schedule.
+</Step>
+</Steps>
+
+Keep two built-in safeguards in mind:
+
+- **Autograder-only rubrics are skipped automatically.** If a rubric has `0` checks, auto-assignment skips it instead of creating empty review tasks.
+- **Manually unassigned submissions stay unassigned.** If you manually unassign a submission, Pawtograder records a tombstone so auto-assignment will not reassign it on the next 5-minute pass. Click **Resume auto-assignment** on that submission if you want automation to pick it up again.
 
 ## Assigning Group Mentors
 

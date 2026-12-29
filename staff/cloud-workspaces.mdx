@@ -1,0 +1,100 @@
+---
+title: "Cloud Workspaces & Forgejo"
+description: "Host course repositories on Forgejo and offer browser-based Coder VS Code workspaces"
+icon: "cloud"
+---
+
+# Cloud Workspaces & Forgejo
+
+Pawtograder can host student and handout repositories on Forgejo and launch browser-based Coder VS Code workspaces directly from student assignment pages. You can enable Cloud Workspaces for courses using GitHub, Forgejo, or both.
+
+## Enabling Cloud Workspaces
+
+Cloud Workspaces are controlled by a course feature flag that is **off** by default.
+
+<Steps>
+<Step title="Turn on Cloud workspaces">
+  Open **Course Settings → Feature flags** and enable **Cloud workspaces**. See [Feature Flags](/staff/feature-flags) and [Course Settings](/staff/course-settings) for full settings details.
+</Step>
+
+<Step title="Choose your default repository host">
+  Inside the **Cloud workspaces** feature flag card, set **Default repository host for new assignments** to **Automatic**, **GitHub**, or **Forgejo**.
+</Step>
+
+<Step title="Verify Forgejo account provisioning">
+  Enabling **Cloud workspaces** immediately starts provisioning Forgejo accounts for everyone enrolled in the course. Open **Course Settings → Enrollments** and check the **Forgejo Username** column to confirm accounts are ready.
+</Step>
+</Steps>
+
+Turning **Cloud workspaces** on also enables the **Forgejo** host option for new code assignments and displays the **Open in Coder** workspace card on student assignment pages for both Forgejo and GitHub assignments.
+
+<Frame>
+  <img src="/images/staff/feature-flags-cloud-workspaces.png" alt="Feature flags cards for Paper exams and Cloud workspaces, with the Cloud workspaces toggle enabled and the Default repository host for new assignments dropdown set to Automatic (GitHub)" />
+</Frame>
+
+If you later turn **Cloud workspaces** off:
+
+- The **Open in Coder** workspace card is hidden on student assignment pages.
+- New Forgejo assignments, accounts, and repositories cannot be created.
+- Existing Forgejo accounts and repositories remain intact, and pushes to existing Forgejo assignments continue to be graded normally.
+
+<Note>
+Courses can also be created as **Forgejo-only** with no GitHub organization required. When a course has no GitHub organization—or when all active repository-backed assignments use Forgejo—student GitHub account linking prompts, GitHub organization invitation banners, and GitHub-only staff actions such as **Sync Staff Team** are hidden automatically.
+</Note>
+
+## Forgejo Assignments
+
+When creating a code assignment in **New Assignment** (see [Assignment Configuration](/staff/assignments/configuration)), select **Forgejo** in the **Repository host** picker.
+
+- Creating a Forgejo assignment creates the handout repository on Forgejo immediately and grants write access to the course staff team.
+- Forgejo assignments display an orange **Forgejo** badge on Assignment Home so staff can distinguish them from GitHub-hosted assignments at a glance.
+
+<Warning>
+The **Repository host** setting is locked as soon as a handout repository, grader repository, or student repository exists for the assignment. Verify your host choice before saving.
+</Warning>
+
+### Current Forgejo limitations
+
+Several GitHub-specific assignment features are currently disabled or unavailable on Forgejo assignments:
+
+- Only **Fresh copy** handout mode is supported. Students cannot fork the handout repository or fork from a prior assignment.
+- Pull-request submission mode, branch protection rules, repository analytics, and handout sync into existing student repositories are GitHub-only.
+- Removing a Forgejo handout by switching an existing assignment to a non-repository mode is not supported yet.
+
+### Testing, repository status, archiving, and deletion
+
+- **Test Assignment**: On [Test Assignment](/staff/assignments/testing), click **Create my test repo** to provision a personal Forgejo test repository for testing your handout and autograder.
+- **Repository Status**: If a student or group Forgejo repository failed to create, click **Retry creation** on **Repository Status**. **Fix Permissions** is GitHub-only because Pawtograder reconciles Forgejo repository access automatically (see [Repository Permissions](/staff/assignments/repository-permissions)), and **Handout Sync** is unavailable on Forgejo.
+- **Archiving unlinked repositories**: When a student leaves a group, a group dissolves, or staff run **Cleanup Individual Repositories**, Pawtograder archives, locks, and renames the unlinked Forgejo repository so former members lose access.
+- **Deleting a Forgejo assignment**: Deletion fails closed if any student repository has commits beyond the handout or cannot be verified.
+
+## Grader Repository and Autograding
+
+**Grader repositories stay on GitHub**, even for Forgejo assignments. See [Autograding](/staff/assignments/autograding) for general autograder setup.
+
+- **Courses with a GitHub organization**: Pawtograder creates the GitHub solution/grader repository automatically when you create a Forgejo assignment.
+- **Forgejo-only courses**: Open **Configure Autograder** and enter an existing GitHub repository (`owner/name`) in **Grader repository**.
+
+### How pushes are graded on Forgejo
+
+- **Autograder enabled**: Forgejo Actions run automatically on every push to `main`—students do not need to include `#submit` in their commit messages.
+- **Autograder disabled**: You can turn the autograder off on Forgejo assignments so every push to the default branch becomes a hand-graded submission directly.
+- **Rerun Autograder**: **Rerun Autograder** works on Forgejo repositories. Submissions that never had an autograder run (such as direct-push submissions made while the autograder was off) are reported as skipped.
+
+<Warning>
+Toggling the autograder on a Forgejo assignment updates the handout repository only and does **not** sync existing student repositories. Avoid changing the autograder setting mid-assignment after student repositories have been created.
+</Warning>
+
+## Troubleshooting Student Workspaces
+
+<Note>
+Staff members do not see the student **Your workspace** card on assignment pages. Students see it automatically once Cloud Workspaces is enabled and their repository is ready. Share the [student Cloud Workspaces guide](/students/assignments/cloud-workspaces) when helping students get started.
+</Note>
+
+| Issue | What to check and how to resolve |
+| --- | --- |
+| **Forgejo account still provisioning** | Open **Course Settings → Enrollments** and verify the student has an entry under **Forgejo Username**. If **Cloud workspaces** was just turned on, wait a minute and ask the student to refresh. |
+| **Workspace capacity is full** | The workspace cluster is temporarily at capacity. Ask the student to wait a few minutes and retry opening the workspace. |
+| **Clone conflict on `/home/coder/<repo>`** | A directory matching the repository name already exists in the student's workspace. Have the student click **Open workspace**, move or rename the conflicting directory in the terminal, then click **Retry**. |
+| **GitHub auth or organization invite pending** | Applies to GitHub-hosted assignments only. Confirm the student linked their GitHub account in Pawtograder, accepted the course's GitHub organization invitation, and completed the one-time GitHub link step in Coder. |
+| **Account conflict (`account_conflict`)** | The student's Coder account conflicts with an existing account and cannot be resolved by the student. Course staff or a platform operator must clean up the conflicting Coder user. |

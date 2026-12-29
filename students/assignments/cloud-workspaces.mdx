@@ -1,0 +1,90 @@
+---
+title: "Cloud Workspaces (Coder)"
+description: "Open your assignment repository in a browser-based VS Code workspace"
+icon: "cloud"
+---
+
+# Cloud Workspaces (Coder)
+
+When your course enables Cloud Workspaces, you can work on your assignment in a full VS Code editor right in your web browser—no local Git or IDE installation required. Cloud Workspaces work for both Forgejo and GitHub assignments.
+
+## Opening a Workspace
+
+Once your assignment is released and your repository is ready, the **Your workspace** card appears on your assignment page.
+
+<Steps>
+<Step title="Start your workspace">
+  Open your assignment page, find the **Your workspace** card, and click **Open in Coder**.
+</Step>
+
+<Step title="Wait for the 3-step startup">
+  Pawtograder displays live progress through three startup steps:
+
+  1. **Prepare the workspace**
+  2. **Clone your repository**
+  3. **Start VS Code**
+
+  If this is your first time opening Coder or a GitHub-hosted workspace, follow any one-time sign-in or account-linking prompt described under [Prerequisites](#prerequisites).
+</Step>
+
+<Step title="Launch VS Code">
+  Once all three steps finish, click **Open in VS Code** to open your assignment repository in the browser.
+</Step>
+</Steps>
+
+<Note>
+On group assignments, switching groups gives you a fresh workspace for your new group repository. Your previous workspace is retired automatically after a grace period.
+</Note>
+
+## Prerequisites
+
+### First time opening Coder
+
+The first time you launch a workspace, Pawtograder shows a **One-time step** alert:
+
+1. Click **Sign in to Coder** and complete sign-in in the new tab.
+2. Return to Pawtograder and click **I've signed in**.
+
+### Forgejo assignments
+
+- You do **not** need a GitHub account or any extra Git setup—your Git credentials are configured automatically.
+- Clicking your repository link signs you into Forgejo through Pawtograder single sign-on (SSO).
+- While your repository is still being set up, its status reads `(waiting for access)`. Refresh the page once provisioning finishes to see `(ready ✅)`.
+
+### GitHub assignments
+
+Before opening a workspace for a GitHub-hosted assignment, make sure you have completed all three prerequisites (see [GitHub Help](/students/github-help) if you run into access issues):
+
+1. Link your GitHub account in Pawtograder.
+2. Accept your course's GitHub organization invitation.
+3. Complete the one-time **Link GitHub account** step in Coder: click **Link GitHub account**, finish linking in the new tab, then return to Pawtograder and click **I've linked my account**.
+
+## Working in VS Code
+
+When your workspace opens, VS Code loads directly into your assignment repository folder:
+
+- **Git is pre-configured**: Your Git credentials and commit author name and email are set up automatically (using your GitHub no-reply email on GitHub repositories and your course email on Forgejo repositories).
+- **AI features disabled**: Built-in editor AI features (Copilot chat and completions) are turned off by default.
+
+### Saving and pushing your work
+
+Files saved inside `/home/coder` persist across workspace restarts, but files saved outside `/home/coder` are discarded whenever your workspace stops.
+
+<Warning>
+Workspaces are automatically deleted **14 days** after the assignment's final deadline (including late tokens), or after you drop the course or switch groups. Always run `git commit` and `git push` regularly to back up and submit your work. See [Submitting Your Work](/students/assignments/create-submission) for how pushes become submissions.
+</Warning>
+
+### Signing out on shared computers
+
+Signing out of Pawtograder automatically signs you out of Coder and Forgejo as well. If a notice on the sign-in page warns that automatic sign-out could not complete, manually sign out of Coder and Forgejo and close any open workspace tabs before leaving a shared computer.
+
+## Troubleshooting
+
+| Message or symptom | What to do |
+| --- | --- |
+| **Sign-in not completed yet** or **Account not linked yet** | Finish signing in to Coder (or linking your GitHub account) in the new tab, then return to Pawtograder and click **I've signed in** or **I've linked my account**. |
+| **Forgejo account isn't set up yet** | Your Forgejo account is still being provisioned. Wait a minute, refresh the page, and try again. If it does not clear, contact your course staff. |
+| **Clone failed** | A directory with your repository's name already exists in your workspace. Click **Open workspace**, open the terminal to inspect or move the conflicting folder aside, then return to Pawtograder and click **Retry**. |
+| **Workspace capacity is full** | The workspace servers are temporarily at capacity. Wait a few minutes and click **Open in Coder** again. |
+| **VS Code did not start** | Click **Retry** to start VS Code again. |
+| **Ask your course staff** | There is an account conflict with your Coder account that requires staff intervention. Contact your course staff for help. |

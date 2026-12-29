@@ -1,320 +1,276 @@
 ---
 title: "Extensions"
-description: "Late tokens, per-assignment extensions, student-wide extensions, gifted tokens, and self-review deadline shifts"
+description: "Late tokens, manual and bulk extensions, group deadlines, early finalization, self-review sync, and re-grading late commits"
 icon: "clock-rotate-left"
 ---
 
 # Extensions
 
-Pawtograder provides four mechanisms for letting a student submit past
-the original due date: student-spent **late tokens**, instructor-granted
-**manual extensions** on a single assignment, instructor-granted
-**student-wide extensions** that cover a student across the course's
-assignments, and instructor-**gifted tokens**. Manual extensions are
-usually granted from the assignment's **Manage Due Date Exceptions**
-page; student-wide extensions and gifted tokens are granted at the course
-level, from **Course Settings → Due Date Extensions** (instructors
-only).
+Pawtograder provides four ways to let a student or group submit past the
+original due date: student-spent **late tokens**, staff-granted **manual
+extensions** (individually or in bulk) on a single assignment, instructor-granted
+**student-wide extensions** across the course, and instructor-**gifted tokens**.
+Per-assignment extensions live on the assignment's **Manage Due Date
+Exceptions** page; student-wide extensions and gifted tokens live at the course
+level under **Course Settings → Due Date Extensions** (instructors only).
 
-For the per-assignment token cap, see
+For per-assignment late-work settings, see
 [Configuration → Late tokens](/staff/assignments/configuration#late-tokens).
 
 <Note>
 **Tell your students what you chose.** Late tokens are off until you turn
-them on, and an extension exists only where you grant one, so the policy
-on this page is yours to set. Pawtograder shows a student the deadline they
-have, not the reasoning behind it — if your course grants late tokens,
-requires them to be claimed before the deadline, or gives extensions on
-request, say so in your own course materials. What students read is
+them on, and an extension exists only where you grant one. Pawtograder shows
+students their current deadline, not your course policy — document your token
+and extension rules in your syllabus. Students read
 [Late Tokens and Extensions](/students/assignments/late-tokens-and-extensions).
 </Note>
 
 ## Late tokens
 
 Late tokens are **off by default at the platform level**. Both the
-per-assignment maximum and the class-wide allotment start at zero, so a
-student can only spend a token once you have raised both above zero.
-Granting late tokens is a course policy choice, not a default you
-inherit.
+per-assignment cap and the course-wide allotment start at `0`, so a student can
+spend a token only after you raise both above `0`.
 
-When the assignment allows late tokens, each enrolled student can spend
-one token per 24 hours of extension on their own due date.
+When an assignment allows late tokens, each token extends the due date by 24
+hours:
 
-- Whether a token must be claimed before the deadline depends on
-  **Require students to apply late tokens before the original due date**
-  on the assignment. When that box is unchecked, a late token is applied
-  automatically when a student submits after the deadline.
-- Every spent token is recorded as a due-date exception and appears in
-  the **Extension History** table on **Manage Due Date Exceptions**.
-- Students see "You have N late tokens remaining" in the due-date widget
-  on the assignment page.
+- Whether a token must be claimed before the deadline is controlled by
+  **Students must apply late tokens before the due date** under **Other
+  settings → Late work** on the assignment form. When unchecked, a token is
+  applied automatically when a student submits after the deadline.
+- Every spent token is recorded as a due-date exception and appears in the
+  **Extension History** table on **Manage Due Date Exceptions**.
+- Students see their remaining token balance in the due-date widget on the
+  assignment page.
 
 ### Turning late tokens on
 
-Late tokens need two settings, and the assignment setting alone does
-nothing. **Max late tokens** on an assignment only limits how many of a
-student's course-wide tokens they may spend there. It does not give them
-any. If the course allotment is 0, no student has a token to spend, however
-the assignment is configured.
+Setting **Most late tokens per student** on an assignment only caps how many
+course tokens a student may spend there — it does not grant tokens. If the
+course allotment is `0`, no student has any tokens to spend.
 
-1. **Set the course allotment.** Open **Course Settings → Due Date
-   Extensions**, which is `/course/<course_id>/manage/course/due-date-extensions`.
-   The **Assignment Exceptions** tab opens first. In the **Class Late Token
-   Settings** card, click **Edit Late Token Allocation**, enter **Late
-   Tokens Per Student**, and click **Save Changes**.
-2. **Set the per-assignment cap.** On each assignment's edit page, in the
-   **Late submissions** card, set **Max late tokens** above 0. Then decide
-   whether to leave **Require students to apply late tokens before the
-   original due date** checked.
+1. **Set the course allotment.** Open **Course Settings → Due Date Extensions**.
+   In the **Class Late Token Settings** card on the **Assignment Exceptions**
+   tab, click **Edit Late Token Allocation**, enter **Late Tokens Per Student**,
+   and click **Save Changes**.
+2. **Set the per-assignment cap.** On **Edit Assignment**, expand **Other
+   settings → Late work**, raise **Most late tokens per student** above `0`,
+   and decide whether to keep **Students must apply late tokens before the due
+   date** checked.
 
 <Warning>
-With **Require students to apply late tokens before the original due date**
-unchecked and a course allotment of 0, the late-token setup looks complete
-on the assignment form, but every push after the deadline is rejected
-because the student has no token to apply. The assignment form and the
-assignment's **Manage Due Date Exceptions** page show a warning in this
-case. If you only notice after the deadline, you can raise the allotment
-or grant manual extensions (see [Granting a manual extension](#granting-a-manual-extension)).
+With **Students must apply late tokens before the due date** unchecked and a
+course allotment of `0`, late pushes are still rejected because students have
+no tokens to spend. Both the assignment form and **Manage Due Date Exceptions**
+warn you when the course allotment is `0`.
 </Warning>
 
 ### Checking your setup
 
-Before the first deadline, confirm what students will actually get:
+Before the first deadline, confirm what students will see:
 
-- **Course allotment.** In the **Class Late Token Settings** card, the
-  **Current Setting** line should read "Each student receives *N* late
-  tokens" with *N* above 0.
-- **Student balances.** The **Roster Tokens** tab on the same page lists
-  every student with their **Used** and **Left** counts. Before anyone has
-  spent a token, **Left** should equal the allotment (plus any gifts).
-- **The assignment.** The assignment's **Manage Due Date Exceptions** page
-  states both numbers: how many tokens the assignment allows, and how many
-  each student in the course is given.
-- **What a student sees.** Use **View as student** on the course home page,
-  pick a student, and open the assignment. Before the deadline they should
-  see an **Extend Due Date** button next to the due date. If the course
-  gives no tokens they see "(This course does not give late tokens. Contact
-  your instructor if you need an extension.)" instead.
+- **Course allotment.** In **Class Late Token Settings**, **Current Setting**
+  should show an allotment above `0`.
+- **Student balances.** The **Roster Tokens** tab lists every student's **Used**
+  and **Left** counts. A balance equals the course allotment, minus tokens used,
+  plus tokens gifted.
+- **The assignment.** **Manage Due Date Exceptions** displays both the
+  assignment's token cap and the course allotment.
+- **Student preview.** Use **View as student** from the course home page to
+  confirm the student sees **Extend Due Date** before the deadline.
 
-Changing the allotment takes effect immediately for every student.
-A balance is the course
-allotment, minus tokens used, plus tokens gifted. Extensions you enter
-by hand with a token cost count as used tokens.
+Changing the course allotment takes effect immediately for every student.
 
-### Late tokens on group assignments
+### Group deadlines and group late tokens
 
-A group extension records **one** due-date exception, against the group,
-and it moves the deadline once for the whole group. But the token
-cost is not shared: **every member of the group is charged a token.**
-Every balance calculation attributes a group exception to all of that
-group's members, and the instructor roster view fans the charge out the
-same way. The in-product dialog says so too — "all group members will have
-a token deducted."
+On group assignments, a group's effective deadline is the **latest** of all
+active members' individual deadlines plus any group due-date exceptions. When a
+student inherits a later deadline from a teammate, Pawtograder marks it with
+`(shared group deadline)`.
 
-The corollary is that **only the acting student's balance is checked.** A
-teammate with zero tokens left does not block the group, and will simply go
-further into deficit against the class allowance. The student-facing
-[Late Tokens and Extensions](/students/assignments/late-tokens-and-extensions)
-page describes the same behavior; if you expected group extensions to cost
-one token total, budget your **Late Tokens Per Student** allotment
-accordingly.
+When a group spends a late token:
 
-## Granting a manual extension
+- At least one active group member must have a positive token balance remaining.
+- **Every member of the group** has a token deducted from their balance (members
+  already at zero go further into deficit).
 
-From **Manage Due Date Exceptions**, click **Adjust Due Date** on the
-student's (or group's) row. The dialog accepts either:
+Budget your course **Late Tokens Per Student** allotment with this per-member
+deduction in mind.
 
-- A **Target Due Date** (date picker) — choose the new deadline directly.
-- **Hours Extended** and **Minutes Extended** — extend by a duration
-  rather than choosing an end time.
+## Granting a manual or bulk extension
 
-Use **Tokens to Consume** if you want the extension to be billed
-against the student's late-token balance, or leave it at 0 for a free
-extension. Confirm with **Add Due Date Exception**.
+The **Manage Due Date Exceptions** page displays a sortable, filterable table
+with columns for **Student**, **Group**, **Class Section**, **Lab Section**,
+**Lab-Based Due Date**, **Final Due Date**, and **Hours Extended**, along with
+column visibility toggles so you can focus on the fields you need.
+
+### Single student or group
+
+Click **Adjust Due Date** on a student's or group's row. You can enter either:
+
+- A **Target Due Date** (date picker) to set the deadline directly, or
+- **Hours Extended** and **Minutes Extended** to add a relative duration.
+
+Optionally set **Tokens to Consume** to bill the extension against the
+student's token balance (leave at `0` for a free extension), add an optional
+note, and confirm with **Add Due Date Exception**.
 
 <Warning>
-The **Notes** field is not private. Its helper text reads "Visible to the
-student and the staff", and students can indeed read the notes on their
-own due-date exceptions. Write only what you would say to the student
-directly.
+The **Notes** field is visible to both staff and the student. Write only what
+you are comfortable sharing with the student directly.
 </Warning>
 
-For group assignments, the exception applies to every member of the
-group automatically.
+You can also add a single-assignment exception across any assignment from
+**Course Settings → Due Date Extensions → Assignment Exceptions** via **Add
+Exception**.
 
-You can also add a single-assignment exception without leaving the course
-level: **Course Settings → Due Date Extensions → Assignment Exceptions**
-has an **Add Exception** button whose dialog asks for the **Assignment**
-and the **Student** alongside **Hours**, **Minutes**, **Tokens Consumed**,
-and a **Note**. Same result, one screen for the whole course, which is
-convenient when you are entering several exceptions on different
-assignments at once.
+### Bulk extensions
+
+Select multiple rows in the **Manage Due Date Exceptions** table to run either
+bulk dialog:
+
+- **Add extension** — adds a uniform number of hours/minutes to every selected
+  student or group.
+- **Set due date to...** — sets every selected student or group to the same
+  target due date and time.
+
+If you select multiple members of the same group, Pawtograder automatically
+deduplicates them so the group receives one exception rather than duplicate
+entries.
+
+## Early finalization
+
+When early finalization is enabled on an assignment (for example, so students
+can finalize their work and start a self-evaluation early), a student or group
+who finalizes early:
+
+- Caps their effective deadline immediately.
+- Cannot push new graded submissions, upload new files, or spend additional late
+  tokens on that assignment.
+- Is unaffected if you later change the assignment's **Due** date in **Edit
+  Assignment**.
+
+Only a staff-entered positive extension created *after* finalization reopens the
+submission for that student or group.
+
+In the bulk **Add extension** and **Set due date to...** dialogs, finalized
+students and groups are skipped by default so you do not unintentionally reopen
+completed work. To include them, check **"Also extend / set the due date for N
+that finalized early (this reopens submissions for them)"** before submitting.
 
 ## Granting a student-wide extension
 
-A student-wide extension is the blanket accommodation: one entry that
-extends that student's deadlines across the course rather than on one
-assignment.
+A student-wide extension is a blanket accommodation that extends one student's
+deadlines across the course.
 
 Go to **Course Settings → Due Date Extensions → Student Extensions**
 (instructors only) and click **Add Extension** on the **Student-Wide
-Extensions** table. The **Add Student-Wide Extension** dialog asks for:
+Extensions** table. In the **Add Student-Wide Extension** dialog, choose:
 
-- A **Student**.
-- **Hours** — the length of the extension, prefilled with 24.
-- **Include lab assignments** — tick this if the extension should also
-  cover assignments whose deadline is tied to the student's lab section.
-  Left unticked, those assignments keep their lab-based deadline.
+- **Student**
+- **Hours** (prefilled with `24`)
+- **Include lab assignments** — check this to cover assignments whose due date
+  is tied to the student's lab section.
 
-Confirm with **Add Extension**. The table then lists the student, the
-hours, whether labs are included, and when the entry was created and last
-updated, with buttons to edit or delete it.
-
-Granting the extension writes a due-date exception of that length onto each
-eligible individual assignment in the course that is not archived, and each
-eligible assignment you create afterward picks the extension up as it is
-created. Lab assignments are included only when you check **Include lab
-assignments**, and group assignments are left out (see the note below). The
-exceptions cost no tokens, and the student sees each one on the assignment page
-as a normal extension.
+Confirm with **Add Extension**. Pawtograder writes a zero-token due-date
+exception onto every eligible non-archived individual assignment in the course
+and applies it automatically to future eligible assignments as you create them.
 
 <Note>
-Editing or deleting a student-wide extension changes what future
-assignments get; it does not rewrite the exceptions already on the
-student's existing assignments. The product says so when you save:
-"updates do not retroactively modify existing exceptions." To change a
-deadline that has already moved, edit that assignment's exception on its
-**Manage Due Date Exceptions** page.
+Editing or deleting a student-wide extension affects only future assignments; it
+does not retroactively rewrite exceptions already created on existing
+assignments. Adjust existing assignments from each assignment's **Manage Due
+Date Exceptions** page.
 </Note>
 
 <Note>
-The dialog is explicit that a student-wide extension covers the course's
-individual assignments and that group assignments are not affected. When a
-student with a blanket accommodation also has a group assignment, grant
-that assignment its own exception from **Manage Due Date Exceptions** —
-that moves the deadline for the whole group.
+Student-wide extensions apply to individual assignments only. For a group
+assignment, grant the exception on that assignment's **Manage Due Date
+Exceptions** page so the group's deadline updates.
 </Note>
-
-Because each one lands as an ordinary due-date exception, everything under
-[Self-review deadlines and extensions](#self-review-deadlines-and-extensions)
-applies to student-wide extensions too.
-
-The student-facing description is on
-[Late Tokens and Extensions](/students/assignments/late-tokens-and-extensions#instructor-granted-extensions).
 
 ## Gifting late tokens
 
-Gifting is not on the assignment page. Go to **Course Settings → Due
-Date Extensions → Assignment Exceptions** (instructors only), then click
-**Gift Tokens** and fill in the **Gift Late Tokens** dialog: an **Assignment**, a **Student**,
-**Tokens to gift**, and a **Note** prefilled with "Tokens gifted by
-instructor".
+Instructors can gift extra tokens from **Course Settings → Due Date Extensions
+→ Assignment Exceptions** by clicking **Gift Tokens** and choosing an
+**Assignment**, **Student**, **Tokens to gift**, and **Note** (prefilled with
+`"Tokens gifted by instructor"`).
 
-Gifted tokens are added to the student's available balance and are
-spendable like any other token. Use this to compensate for special
-circumstances (illness, accommodation, transit issues) without picking a
-specific new deadline. The gift stacks on top of the class-wide **Late
-Tokens Per Student** allotment.
+Gifted tokens increase the student's available balance on top of the course
+allotment without moving any deadline. Because gifts are stored as zero-hour
+due-date exceptions that return tokens, they appear in the same exception
+tables.
 
 <Note>
-Gifting is instructor-only. A grader who tries it is refused with
-"Unauthorized: Only instructors can gift tokens", so graders cannot gift
-even though they can see the Due Date Extensions tables.
-</Note>
-
-<Note>
-A gift is recorded as a due-date exception that *returns* tokens instead
-of spending them, with zero hours and zero minutes, so it raises the
-student's allotment without moving any deadline. That is why gifts show up
-in the same exception tables as extensions.
+Only instructors can gift late tokens.
 </Note>
 
 ## Self-review deadlines and extensions
 
-A self-review normally follows the student's *final* due date. When
-**Release self-evaluation at** is blank, Pawtograder creates the review once
-that final due date has passed and sets its deadline to the final due date
-plus the self-evaluation's **Hours due after this assignment** offset. The
-final due date already includes the student's late tokens and manual
-extensions, so an extension granted before the review exists carries its
-deadline with it. No manual action is required.
+A self-review normally follows each student's effective due date. When **Opens
+on** is left blank, Pawtograder creates the self-review once the student's final
+due date passes and sets its deadline to that due date plus **Hours to finish
+the self-evaluation**.
 
-An extension granted *after* the self-review already exists also moves it:
-granting the exception shifts that student's review assignments for the
-assignment by the same interval. Note it shifts them whether or not the
-review has already been completed.
+When you extend a coding deadline (via a late token, manual extension, or bulk
+extension) or move the assignment's **Due** date later:
+
+- Pawtograder automatically pushes the student's self-review due date **forward**
+  to stay in sync with the extended assignment deadline.
+- Self-review due dates are **never moved earlier** automatically.
+- Students who have already **finalized early** keep their existing self-review
+  deadline unchanged.
+
+### Assignments with an explicit Opens on time
+
+When **Opens on** is set to a fixed wall-clock date `Y`, the self-review opens
+for all students at `Y` with an initial deadline of `Y` plus **Hours to finish
+the self-evaluation**, independent of per-student extensions. If an extension
+moves an assignment's due date past `Y`, the self-review can open before the
+extended assignment deadline.
+
+Once a self-review assignment exists, later positive deadline extensions or
+moving the assignment's **Due** date forward still push the self-review deadline
+forward as needed to keep them in sync. Editing or deleting a due-date
+exception does not automatically pull a self-review deadline back earlier; use
+bulk review due-date updates if you need to reset review deadlines to an
+explicit timestamp.
+
+## Re-Grading Late Commits
 
 <Note>
-The two ways a self-review deadline moves do not behave the same way, and
-it is worth knowing which one you are using.
-
-- **Granting a due-date exception** (a late token, a manual extension)
-  shifts the student's review assignments **even if the review is already
-  complete**, and **regardless of review round** — so it moves that
-  student's *grading*-round review assignments for the assignment too, not
-  only the self-review.
-- **Editing the assignment's own due date** shifts only *self-review*
-  review assignments, and only ones that are **not yet completed**.
+Re-grading late commits is available to instructors on autograded assignments.
 </Note>
 
-### Assignments with an explicit self-review release time
+When you move an assignment's **Due** date later in **Edit Assignment**, or when
+you grant an individual or bulk extension on **Manage Due Date Exceptions**,
+Pawtograder automatically scans for ungraded commits that students pushed after
+the old deadline but before the new deadline.
 
-Setting **Release self-evaluation at** changes the review's initial
-schedule. If the assignment is due at X, the explicit release time is Y,
-and **Hours due after this assignment** is K, the review is initially
-released at Y and due at Y + K. That initial calculation does not use the
-assignment's due date or any per-student due-date exceptions.
+If eligible commits are found:
 
-With early submission disabled, the review normally does not exist until
-Y. Changing the assignment's due date from X to X + D before Y therefore
-leaves the initial self-review deadline at Y + K. A due-date exception
-granted before Y has the same result. To change that initial deadline,
-adjust Y or K before the review is created.
+- A **"Re-grade commits pushed before the new deadline?"** prompt opens so you
+  can jump straight to reviewing them.
+- An orange **Review late commits** banner also remains on the
+  [Assignment Dashboard](/staff/assignments/assignment-dashboard) while the
+  review batch is open, so you can return to it at any time.
 
-<Warning>
-The explicit release remains Y even if an extension moves the assignment's
-due date later than Y. In that case the self-review can be released before
-the extended assignment deadline.
-</Warning>
+On the late-commit review page:
 
-Once the review assignment exists, Y does not permanently pin its stored
-deadline. Later changes use the same triggers described above:
-
-- A positive due-date exception shifts that student's existing review
-  assignments, regardless of review round or completion status.
-- Editing the assignment's own due date shifts its existing incomplete
-  self-review assignments by the same interval. For example, changing X to
-  X + D after Y moves an incomplete self-review from Y + K to Y + K + D.
-
-Changing K after a review assignment exists does not recalculate that
-row's deadline. Use the bulk review due-date update to set existing rows to
-the intended absolute time.
-
-<Warning>
-An exception of zero or negative length does not shift anything. Only an
-extension that adds time moves an existing review deadline, so gifted
-tokens and corrective adjustments leave it where it is.
-</Warning>
-
-<Warning>
-A self-review deadline moves **when an extension is first granted**, and
-each further extension moves it again by its own length. Editing or
-deleting an extension afterwards does not move it back: the shift that was
-already applied stays applied, while the student's assignment deadline is
-recomputed from whatever extensions remain. So the moment anyone edits or
-deletes an exception, the two drift apart, and a review deadline can end
-up earlier or later than the extension history implies. If you have edited
-extensions on an assignment with self-reviews, reset the review deadlines
-in bulk rather than trying to reason the drift back by hand — see below.
-</Warning>
+1. Click **Grade** on an individual row — or **Grade all ungraded** for the
+   batch — to run safe **preview** autograder jobs. Preview grades let you
+   inspect test results without altering students' active submissions.
+2. Click **Promote** on any previewed commit to make it the student's active
+   submission. If promoting would replace existing hand grading or released
+   grades, or would lower the student's score, Pawtograder asks for explicit
+   confirmation first.
+3. Click **Skip** on any commit you do not want to promote, **Finish review**
+   when you have handled the batch, or **Dismiss** to close the batch without
+   further changes.
 
 ## Bulk review-due-date updates
 
-The **Grading Assignments** page lets you adjust *grading* and
-*self-review* review due dates in bulk for a section, a rubric, or a
-set of selected rows. This is the way out of the drift described above:
-it sets review due dates to an absolute value rather than adding to
-whatever is there, one rubric per call, optionally limited to reviews that
-are not yet complete. See
-[Bulk Actions](/staff/assignments/bulk-actions#bulk-review-due-date-updates)
-for the procedure.
+Use the **Bulk edit grading due dates** and **Bulk edit self-review due dates**
+buttons on the **Grading Assignments** page to set review deadlines to an exact
+date and time for an entire rubric, optionally limited to incomplete reviews.
+See [Bulk Actions → Bulk Review Due Date Updates](/staff/assignments/bulk-actions#bulk-review-due-date-updates).

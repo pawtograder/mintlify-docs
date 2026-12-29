@@ -7,7 +7,7 @@ icon: "flask"
 # Lab Sections
 
 A lab section is a named weekly meeting that belongs to a course. Each section has
-a day of the week, a start time, an optional end time, an optional room, and one
+a day of the week, a start time, an end time, a time zone, an optional room, and one
 or more staff members who lead it. A student can belong to at most one lab section
 per course.
 
@@ -46,7 +46,7 @@ tell you which one you are on. Look at the buttons instead: the roster has
 
 ## Creating a section
 
-On the editor, click **Create Lab Section** to open the dialog. It has six fields:
+On the editor, click **Create Lab Section** to open the dialog:
 
 <Frame>
   <img src="/images/staff/lab-section-dialog-1787313949500.png" alt="The Create Lab Section dialog with fields for Name, Day of Week, Start Time, End Time, Lab Facilitators, Room Location and Description, and Cancel and Create buttons" />
@@ -54,10 +54,15 @@ On the editor, click **Create Lab Section** to open the dialog. It has six field
 
 - **Name** is required. The dialog suggests a form like `Lab Section A`.
 - **Day of Week** is required, and offers Monday through Sunday. It defaults to Monday.
-- **Start Time** is required and defaults to 10:00. **End Time** is optional, defaults to 11:00, and must be later than the start time.
+- **Start Time** is required and defaults to 10:00. **End Time** is required, defaults to 11:00, and must be later than the start time.
+- **Time Zone** selects the time zone for this lab section's meetings and defaults to the course's time zone. Use this when a section meets on a different campus or in a different time zone from the rest of the course.
 - **Lab Facilitators** is required, and at least one must be selected. The list offers every instructor and grader in the course, with their role shown after the name.
 - **Room Location** is optional.
 - **Description** is optional, and appears under the section name in the table.
+
+<Warning>
+Changing **Time Zone** on an existing lab section recalculates lab-based assignment deadlines for students in that section, including deadlines on past assignments.
+</Warning>
 
 <Note>
 The dialog calls these staff **Lab Facilitators**. The rest of Pawtograder calls
@@ -179,32 +184,39 @@ cancellations you had entered are lost.
 
 ## Lab meeting times as assignment deadlines
 
-On the assignment form, check **Custom due date based on lab meeting time** to tie
-the deadline to each student's lab. The checkbox reveals **Minutes due after lab
-meeting**, which defaults to 60, and a **Lab Section Due Date Preview** table
-listing every lab section with the effective due date it would produce.
+On the assignment form under **Dates**, check **Set the due time from each
+student's lab section** to tie the deadline to each student's lab. The checkbox
+reveals **Minutes after lab ends**, which defaults to `60`, and a **Lab Section
+Due Date Preview** table listing every lab section with the effective due date
+it produces. Whenever a lab section uses a different time zone from the course,
+the preview shows the section's time zone in parentheses.
 
 Pawtograder computes the deadline per student:
 
 1. Find the student's lab section. If they have none, they get the assignment's plain due date.
 2. Within that section, find the most recent meeting that is not cancelled and whose end time falls at or before the assignment's due date. If no meeting qualifies, the student gets the plain due date.
-3. Add the **Minutes due after lab meeting** offset to that meeting's end time, in the course time zone.
+3. Add the **Minutes after lab ends** offset to that meeting's end time, interpreted in the lab section's configured **Time Zone** (which defaults to the course time zone).
 
 Late token and extension calculations run on top of this result, so an extension
 is added to the lab-based deadline rather than to the original due date.
-
-<Warning>
-Set an **End Time** on any section you use for lab-based due dates. The preview
-table treats a missing end time as 23:59:59, but the deadline calculation builds
-its timestamp from the end time directly, so a section with no end time matches no
-meeting and its students fall back to the assignment's plain due date. The preview
-will not warn you.
-</Warning>
 
 Where the preview finds no qualifying meeting for a section, it prints "No lab
 meeting before due date" in place of a date. See
 [Assignment Configuration](/staff/assignments/configuration) for the rest of the
 assignment form.
+
+## Class section time zones
+
+If your course has lecture or class sections meeting in different time zones
+(for example, across multiple campuses), you can also set a time zone per class
+section:
+
+1. Go to **Course Settings → Class Sections**.
+2. Click the clock icon (**Set time zone**) on a class section row and pick the
+   section's time zone.
+
+The configured class section time zone persists across SIS roster syncs and is
+used automatically by calendar exports.
 
 ## Where else lab sections are used
 

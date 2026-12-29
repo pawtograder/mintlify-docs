@@ -45,7 +45,7 @@ Referencing a submission forces the request private, and clearing the last refer
 Only instructors and graders see **Start Video Call**, and it works on any queue whatever the queue's type. Once a call is live, everyone who can see the request gets **Join Video Call** and staff also get **End Call**.
 
 <Warning>
-End the call before you resolve the request. Both **Join Video Call** and **End Call** are disabled once a request is resolved or closed, which leaves the meeting running with no way to shut it down from the interface. The command-line tool refuses to close a request with a live call for the same reason.
+End the call before you resolve or close the request. **Resolve** and **End ticket** are disabled while a video call is live, and the command-line tool refuses to close a request with a live call as well.
 </Warning>
 
 ## Work session history
@@ -63,17 +63,31 @@ The same sessions drive the course-wide dashboard described in [Staffing and Tim
 | `open` | Filed, unclaimed, still in the queue. |
 | `in_progress` | A staff member has claimed it. |
 | `resolved` | Finished. Removed from the open list. |
-| `closed` | Also finished, and treated exactly like `resolved` in every list. |
+| `closed` | Permanently finished with no student check-in, and treated like `resolved` in lists. |
 
-Any instructor or grader, and any student named on the request, can resolve it. Students pick a reason when they do (see [Resolving and Feedback](/students/office-hours/resolving-and-feedback)); staff do not get that dialog.
+Any instructor or grader, and any student named on the request, can resolve it. Students pick a reason when they resolve their own request (see [Resolving and Feedback](/students/office-hours/resolving-and-feedback)); staff do not get that dialog.
 
 <Note>
 When staff resolve a request, no resolution status or note is recorded, only who resolved it and when. If you want data on how requests actually ended, ask students to resolve their own.
 </Note>
 
-Nothing in the web interface sets `closed`. The only route to it is `pawtograder help-requests close`, which is instructor-only and defaults to that status. See [Command Line Interface](/staff/cli).
+To set a request directly to `closed` from the web interface, use the red **End ticket** button described below. Instructors can also close requests from the terminal with `pawtograder help-requests close` (see [Command Line Interface](/staff/cli)).
 
 Once a request is resolved or closed, its chat becomes read-only for everyone and reads "This is a historical chat view. New messages cannot be sent."
+
+## Escalating and Ending Tickets
+
+When you need another TA to take over a difficult question, or when you want to close a ticket permanently without prompting the student, use the escalation and closing controls in the request header:
+
+- **Escalate** (purple button, visible only to the assigned TA on an `in_progress` ticket): Opens the **Escalate `<student>`** dialog, which requires **What's still unresolved?** (up to 500 characters; visible only to staff). Submitting returns the ticket to `open` ahead of normal waiting requests, unassigns you, and increments the escalation count (`Escalated` or `Escalated ×N`).
+- **Resolve** (on an `in_progress` ticket): Opens a **10-minute** student check-in (`"Did your problem get fixed?"`), giving the student a chance to confirm they are done or escalate the ticket if they are still stuck. Resolving an unclaimed `open` ticket does not open a check-in. **Resolve** is disabled while a video call is live.
+- **End ticket** (solid red button, available on `open`, `in_progress`, or `resolved` tickets that have a pending check-in): Permanently sets the ticket to `closed` with no student check-in and withdraws any pending check-in. Disabled while a video call is live.
+
+### Escalation history and alerts
+
+The staff-only **Escalation history** panel on a request shows **Helped by**, **Time waited in line** (excluding any check-in window), **Escalations**, and the chronological escalation notes. Active escalated requests also preview `Still unresolved: ...` directly on their row in queue lists so the next TA has context before claiming.
+
+When the **Office hours: escalation alerts** feature flag is enabled (see [Feature Flags](/staff/feature-flags)), staff receive browser notifications in background tabs whenever a ticket is escalated.
 
 ## Student feedback
 
@@ -92,6 +106,17 @@ Press **Watch** on a request you are helping. Only the student who filed a reque
 </Tip>
 
 Browser notifications, the sound alert, the flashing tab title, and the favicon badge fire only while the tab is in the background, and only for other people's messages. Configure them from **Notification Settings** in your user menu.
+
+### Per-Queue Help Request Notifications
+
+Under **Notification Settings → Email Notification Preferences → Help Request Creation Notifications**, the **Per-queue overrides** section lets you customize notifications for each queue individually:
+
+- `Class-wide setting`
+- `All help requests in this queue`
+- `Only while I am working this queue`
+- `None for this queue`
+
+Each override saves immediately and applies to both immediate email alerts and digests. By default, help request creation notifications are set to `None` if your Discord account is linked on a server-connected class, and `All` otherwise; regrade request notifications always default to `All`.
 
 ## AI help
 

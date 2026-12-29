@@ -11,36 +11,40 @@ a single repository, submit together, and (by default) receive the same
 grade. Instructors manage groups from the assignment's **Manage Groups**
 page.
 
-## Submission type
+## Working together
 
-Set **Submission type** when creating the assignment:
+Configure group behavior under **Working together** on the assignment form:
 
-- **Individual Submissions Only** — no groups.
-- **Group Submissions Only** — students must be in a group to submit.
-- **Individual or Group Submissions** — the group-optional case;
-  students can submit alone or form a group.
+- **Individually** — no groups (default).
+- **In groups** — students must be in a group to submit.
+- **Either** — students can submit alone or form a group.
 
-Group settings also include **Minimum group size**, **Maximum group
-size**, and an optional group-formation deadline, after which students
-can no longer change groups.
+When **In groups** or **Either** is chosen, you also configure **Smallest
+group**, **Largest group**, **Who forms groups**, and an optional **Groups lock
+on** deadline after which students can no longer change groups.
 
 ## Forming groups
 
-**Group formation method** has two options:
+**Who forms groups** has two options:
 
-- **Students can form groups** — students create and join groups
-  themselves via the invitation flow described in
-  [Forming Groups](/students/assignments/form-groups).
-- **Instructor only** — staff assign students from **Manage Groups**.
+- **Students** — students create and join groups themselves via the invitation
+  flow described in [Forming Groups](/students/assignments/form-groups).
+- **Instructors** (*default*) — staff assign students from **Manage Groups**.
 
 Use **Manage Groups** to create groups manually, add or remove members,
 rename or delete groups, and move students between groups. Changes are
 staged locally and applied in one operation when you click **Publish
-Changes**. Publishing creates or updates memberships, creates GitHub
-repositories for any new groups, and queues permission-sync jobs. If
-individual items fail, the rest still go through: the failed moves and
-groups stay staged for you to retry, and you get a "Published with
-errors" toast.
+Changes**. Publishing creates or updates memberships, creates repositories for
+any new groups, and queues permission-sync jobs. If individual items fail, the
+rest still go through: the failed moves and groups stay staged for you to retry,
+and you get a "Published with errors" toast.
+
+<Note>
+Group editing and group publishing are governed by separate staff capabilities:
+**Manage groups** allows creating, editing, and staging group membership
+changes, while **Publish groups** is required to publish staged changes and
+provision group repositories. See [Staff Roles](/staff/staff-roles).
+</Note>
 
 <Note>
 Adding or removing a member notifies the group's other members, including
@@ -118,14 +122,17 @@ is escaped to prevent CSV-injection in spreadsheet apps.
 The student export (from the **Students** page) uses the same
 `Name <email>` format for the student column.
 
-## Group permissions and grades
+## Group permissions, deadlines, and grades
 
 When a group is published:
 
-- All members are added as collaborators to the shared GitHub repo.
+- All members are added as collaborators to the shared repository.
 - Any member can push; the submission is recorded for the group.
 - All members see the same handgrading feedback and rubric scores,
   unless a part is configured for individual grading.
-- Late tokens and extensions apply at the group level — using a token
-  or being granted an extension covers every member. See
-  [Extensions](/staff/assignments/extensions).
+- **Group deadlines:** A group's effective deadline is the **latest** of all
+  active members' individual deadlines plus any group due-date exceptions.
+  Members who inherit a teammate's later deadline see `(shared group deadline)`.
+- **Group late tokens:** Spending a group late token requires at least one
+  active member with a positive token balance remaining and deducts a token from
+  all members' balances. See [Extensions](/staff/assignments/extensions).
