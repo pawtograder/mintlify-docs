@@ -18,7 +18,13 @@ If you push three commits at once, the last one is the one that gets graded.
 
 ## Your Assignment Repository
 
-Once an assignment has been released by your instructor, you'll see it in the **Assignments** tab. A link to your GitHub repository for the assignment appears in the repository box below the assignment's due date and description. This repository is private, and only you and the course staff can see it.
+Once an assignment has been released by your instructor, you'll see it in the **Assignments** tab. A link to your assignment repository appears in the repository box below the assignment's due date and description. This repository is private, and only you and the course staff can see it.
+
+Depending on your course, your repository is hosted on either **GitHub** or **Forgejo**:
+
+- **GitHub repositories**: Open the repository link, clone it, and push to `main`. See [GitHub Help](/students/github-help) if you run into access issues.
+- **Forgejo repositories**: Your repository link may show `(waiting for access)` while permissions are being provisioned and switches to `(ready ✅)` once access is ready. Sign in using SSO, then clone and push to `main` the same way.
+- **Cloud Workspaces (Coder)**: If your course enables browser-based cloud workspaces, you can launch a workspace directly from Pawtograder instead of setting up tools locally. See [Cloud Workspaces](/students/assignments/cloud-workspaces).
 
 Your instructor may have provided starter code in that repository. Use this repository to complete the assignment.
 
@@ -77,9 +83,24 @@ The **Submission History** table has five columns: **Submission #**, **Date**, *
 
 **Auto Grader Score** is the autograder's own result: `score/max` once the run finishes, `In Progress` while it is still running, `Error` if the run failed or the push was rejected, and `N/A` for a submission the autograder never runs on, such as an upload, a pull request, or an entry your instructor made by hand.
 
-**Total Score** is your overall grade, and it never shows a partial autograder figure. It reads `Pending` on your active submission until your instructor has completed and released the review, then `total/points possible`. A `#NOT-GRADED` submission reads `Not for grading`, and any other inactive submission reads `—`.
+**Total Score** is your overall grade, and it never shows a partial autograder figure. It reads `Pending` on your active submission until your instructor has completed and released the review, then `total/points possible`. On assignments with hand grading, you will also see **`Manual grading pending`** labels until the grading review is released. A `#NOT-GRADED` submission reads `Not for grading`, and any other inactive submission reads `—`.
 
 Opening a submission gives you three tabs: **Grade**, which is a self-contained ledger of how the grade was reached, **Autograder Detail**, and **Files**. Pull-request submissions add **Checks** and **Deployments**.
+
+## Switching Submissions and Finding Feedback {#submission-switcher}
+
+On any submission page, the submission header includes a **Submission #N ▾** switcher so you can jump between your submissions without leaving the page. Each entry in the switcher displays status chips showing its current state:
+
+- `Active` — your active submission that will be graded
+- `Not for grading` — a `#NOT-GRADED` submission
+- `Graded X/Y` — a submission with a released grade
+- `Not released` — graded, but the review has not been released yet
+- `Not graded yet` — no grading review completed yet
+- `Feedback` — indicates released feedback on that submission
+
+When a newer submission arrives while you are viewing an older one, the switcher shows a live `New` badge. Before the due date passes (including any extensions or late tokens), you can switch which submission counts by clicking **Make active** right from the switcher.
+
+If you resubmitted after an earlier submission was already graded, a graded-submissions banner and header chips link straight to any earlier submission with released feedback so you never miss comments from course staff.
 
 <Frame>
   <img src="/images/students/assignments/create-submission-1787283222089.png" alt="Submission page header reading Brandy Koch - Submission #3 with the commit and submitted time beneath it, Ask For Help and Submission History buttons on the right, and the Grade, Autograder Detail and Files tabs below with Autograder Detail selected" />
@@ -156,7 +177,7 @@ When grading your submission, instructors can reference specific artifacts in ru
 
 A few assignments do not use a repository at all. You can tell which kind you have from the assignment page itself:
 
-- An **Upload submission** control where the repository box would be. What you upload is the submission.
+- An **Upload submission** control where the repository box would be. What you upload is the submission. (You cannot upload files over a paper exam, online quiz, or survey.)
 - A **No submission required** notice. There is nothing to hand in; your instructor grades your work directly — a presentation or an oral exam, for example. Your grade appears on the assignment page once it is released.
 - A **Choose your submission pull request** table. Your submission is a pull request rather than a push, and you pick which one counts. Pushes to this kind of repository are ignored entirely, even with `#submit` in the commit message.
 

@@ -1,0 +1,143 @@
+---
+title: "Staff & Roles"
+description: "Customize default grader permissions and create custom TA roles with fine-grained capabilities"
+icon: "shield"
+---
+
+# Staff & Roles
+
+**Course Settings → Staff & Roles** lets instructors customize what graders (TAs) can see and do in a course. You can adjust the built-in **Grader** role or create custom grader roles — for example, a Lead TA role that manages rubrics and grading assignments, or an Office Hours TA role that only helps students in the queue.
+
+**Instructors always have full access** to every capability in the course, including managing roles. Custom roles apply only to staff members whose base course role is **Grader**.
+
+## Opening Staff & Roles
+
+Open **Course Settings → Staff & Roles** in the course navigation bar. This page is instructor-only: graders do not see the menu entry, and visiting the URL directly shows a notice asking them to contact an instructor.
+
+The workspace has three views in its side menu:
+
+- **Create / Edit Role** — create new custom roles, rename or delete existing custom roles, and jump straight to editing a role's capabilities.
+- **Staff & Roles** — view every active grader in the course, filter by role or search by name, and switch any grader's assigned staff role.
+- **Roles & Capabilities** — turn individual capabilities on or off for **Grader** or any custom role.
+
+On your first visit, a four-step guide appears at the top of the workspace. After dismissing it with **Got it**, you can reopen it anytime with **How to use Staff & Roles**.
+
+<Frame>
+  <img src="/images/staff/staff-roles-capabilities.png" alt="Staff & Roles workspace on Roles & Capabilities showing the four-step onboarding guide, the role selector set to Grader with a link to Staff & Roles, and capability toggles under Manage Assignments" />
+</Frame>
+
+## Editing the default Grader role
+
+The built-in **Grader** role appears first in every role dropdown. Any grader who has not been moved to a custom role uses it.
+
+1. Open **Roles & Capabilities** and select **Grader**.
+2. Toggle any capability switch on or off. Changes save automatically with no Save button and take effect the next time a staff member loads a page (and also refresh live for open staff sessions).
+
+The default **Grader** role cannot be renamed or deleted.
+
+## Creating and managing custom roles
+
+<Steps>
+<Step title="Create a role">
+  On **Create / Edit Role** (or in the first-visit guide), click **Create a role** to open the **New role** dialog.
+</Step>
+<Step title="Name the role and adjust capabilities">
+  Enter a unique **Role name** (up to 60 characters). Every new custom role starts as a copy of the **current** state of the default **Grader** role; you can adjust capability switches inline before creating it. Once created, a custom role is independent — later changes to the default **Grader** role do not modify existing custom roles.
+</Step>
+<Step title="Optionally move staff onto the new role">
+  Use the searchable **Staff members** checklist to move existing graders onto the new role in the same step, then submit. Pawtograder takes you straight to **Roles & Capabilities** for the new role.
+</Step>
+</Steps>
+
+To **rename** or **delete** a custom role later, open **Create / Edit Role**, click **Edit a role**, and pick the role from **Choose a role**.
+
+<Warning>
+You cannot delete a custom role while any grader is still assigned to it — including disabled or removed graders. Move active graders on **Staff & Roles** first; if a disabled grader still holds the role, re-enable them in **Course Settings → Enrollments** and move them to another role before deleting it.
+</Warning>
+
+## Assigning roles to graders
+
+There are two separate places where staff roles appear:
+
+- **Course Settings → Staff & Roles → Staff & Roles** assigns each active grader to the default **Grader** role or a custom staff role. Pick a role from the **Role** dropdown on a grader's row — changes save immediately.
+- **Course Settings → Enrollments** manages each person's base course role (**Student**, **Grader**, or **Instructor**). The **Role** column displays each grader's custom staff role name, but the **Edit User Role** modal only switches between **Student**, **Grader**, and **Instructor**. Changing someone's base course role resets them to that base role's default.
+
+To promote a student to a custom TA role, first make them a **Grader** in **Course Settings → Enrollments**, then assign their custom role under **Course Settings → Staff & Roles**.
+
+## Capabilities reference
+
+There are **19 configurable capabilities** organized by area. New courses start with **7 enabled by default** on the **Grader** role and **12 off** (instructor-only unless granted).
+
+### Manage Assignments
+
+| Capability | Default Grader | What it allows |
+| --- | --- | --- |
+| **Manage assignments** | Off | Create and edit assignments and their autograder settings, sync student repositories on **Repository Status**, and open **Test Assignment** and **Test Insights**. *(Configure Autograder, Quiz, Rerun Autograder, Security Audit, Sync Staff Team, and Delete Assignment remain instructor-only.)* |
+| **Configure rubrics** | Off | Create and edit grading rubrics on **Configure Rubric** and through CLI rubric commands. |
+| **Manage groups** | Off | Assign group mentors, rename groups, and run **Copy Groups from Prior Assignment** on **Manage Groups**. *(All staff can still view Manage Groups.)* |
+| **Publish groups** | Off | Stage group edits on **Manage Groups** (**Create New Group**, **Bulk Create Groups**, **Tweak a Group**, **Edit Group**, **Move Student**). |
+| **Manage grading assignments** | Off | Create, edit, delete, and clear grading assignments on **Grading Assignments**, configure **Auto-Assignment**, open **Course Settings → Grading Automation**, and view all class conflicts on **Grading Conflicts**. *(The **Grading Progress Dashboard** tab remains instructor-only.)* |
+| **Grade submissions** | **On** | Apply rubric checks, add and edit unreleased comments, mark reviews complete, run **Finalize Grading**, open **Test Assignment**, and be eligible to receive grading assignments in Bulk Assign and Auto-Assign. |
+| **Release grades** | Off | Release and unrelease grades (including code walks), edit score tweaks, reassign rubric parts on released reviews, and edit or add marks on already-released reviews. |
+| **Manage regrade requests** | **On** | View **Manage Regrade Requests** and **All regrade requests**, comment as staff, and resolve regrade requests. *(Closing an escalated regrade request and editing points on an escalated decision remain instructor-only.)* |
+| **Manage due date exceptions** | **On** | Open **Course Settings → Due Date Extensions** and grant, edit, or delete per-assignment exceptions and student-wide extensions. *(**Class Late Token Settings** and **Gift Tokens** remain instructor-only.)* |
+| **Manage repository status** | Off | Open **Repository Status**, retry repository creation, run **Fix Permissions**, and clean up individual repositories. |
+
+<Note>
+**Publishing group changes:** Graders with **Publish groups** can stage group changes, but clicking **Publish Changes** still requires an instructor.
+</Note>
+
+### Gradebook
+
+| Capability | Default Grader | What it allows |
+| --- | --- | --- |
+| **Manage gradebook** | Off | View the staff **Gradebook** in the course menu, create and arrange columns/groups/topics, import and release grades, override scores, run **Convert Missing to 0**, use `pawtograder gradebook` CLI commands, and view private grades on student profiles. |
+
+### Office Hours
+
+| Capability | Default Grader | What it allows |
+| --- | --- | --- |
+| **Help students** | **On** | Start and stop working shifts, manage queues, take/assign/resolve/escalate/end help requests, chat as staff, and record student karma notes. *(A TA can always end their own open shift even if this capability is removed.)* |
+| **Manage office hours** | Off | Create and edit help request templates, configure **Queue Health Colors** thresholds, delete work sessions, and update or delete moderation entries. |
+
+### Discussion, Surveys, and Polls
+
+| Capability | Default Grader | What it allows |
+| --- | --- | --- |
+| **Moderate discussion** | **On** | Pin, edit others' posts and replies, mark answers, merge duplicates, move posts across topics, reveal/hide anonymity, and change thread visibility. *(**Discussion Topics** management remains instructor-only.)* |
+| **Manage surveys** | Off | Create, edit, publish, close, delete, and assign surveys. *(All staff can still view surveys, responses, and analytics.)* |
+| **Run polls** | **On** | Create, edit, open, close, and delete live polls. *(All staff can still view polls, responses, and presentation mode.)* |
+
+### Course Settings
+
+| Capability | Default Grader | What it allows |
+| --- | --- | --- |
+| **Send announcements** | Off | Open **Course Settings → Emailer** and send email batches to enrolled course members. *(Editing or deleting saved batches remains instructor-only.)* |
+| **Manage enrollments** | Off | Open **Course Settings → Enrollments**, add or remove/disable students, toggle student SIS Sync Override, cancel pending student invitations, manage lab sections on **Lab Sections**, and rename or set time zones on **Class Sections**. |
+| **Manage flashcard decks** | **On** | Create, edit, and delete flashcard decks and cards under **Course Settings → Flashcard Decks**. *(All staff can still view decks and analytics.)* |
+
+<Note>
+**Enrollments scope for graders:** With **Manage enrollments**, graders can manage **student** rows only — creating new invitations, CSV imports, editing user roles or profiles, setting lab section SIS CRNs, and modifying any grader or instructor row remain instructor-only.
+</Note>
+
+## What graders see
+
+Pawtograder hides navigation entries and controls that a TA's role cannot use:
+
+- **Manage Assignments** appears in the course navigation bar only if the TA's role has at least one Manage Assignments capability. An Office Hours TA with only **Help students** will not see **Manage Assignments** at all.
+- **Gradebook** appears in the course navigation bar only when the TA's role includes **Manage gradebook** (and the **Gradebook** feature flag is on).
+- Inside **Course Settings**, capability-gated entries (**Enrollments**, **Grading Automation**, **Due Date Extensions**, **Emailer**) appear only when the TA holds the matching capability. Instructor-only entries (**Staff & Roles**, **LMS (LTI) Sync**, **Feature flags**, **Gemini API Key**, **GitHub Templates**, **Discussion Topics**, **Audit Log**, **Workflow Runs**) are always hidden from graders.
+- Inside an assignment, side-menu items such as **Edit Assignment**, **Configure Rubric**, **Test Assignment**, **Repository Status**, **Manage Regrade Requests**, and **Test Insights** appear only when the TA has the required capability.
+
+If a TA follows a bookmark or direct URL to a page their role cannot access, Pawtograder shows a clear **You do not have access to this page** notice with a link back to the course or assignment home. If a TA attempts an action blocked by permissions (for example, editing marks on a released review without **Release grades**), Pawtograder refuses the change and displays a plain-language message explaining why and asking them to contact an instructor.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Course Settings" icon="gear" href="/staff/course-settings">
+    Overview of all 18 Course Settings entries and who can see each one.
+  </Card>
+  <Card title="Finding your way around" icon="chalkboard-user" href="/staff/intro">
+    How instructor and grader course navigation work.
+  </Card>
+</CardGroup>

@@ -1,6 +1,6 @@
 ---
 title: "Gradebook"
-description: "Track student grades with expression-based calculations, CSV imports, and flexible column types"
+description: "Track student grades with expression-based calculations, column groups, topics, per-section release, and CSV imports"
 icon: "table"
 ---
 
@@ -10,13 +10,17 @@ icon: "table"
   <img src="/images/staff/gradebook-grid-1787282079132.png" alt="Gradebook grid with one row per student, Class Section and Lab Section columns, two assignment columns showing Max 100, a Skill #12 column marked with a lock icon, calculated skills columns, and a footer with Download Gradebook, Import Columns, and Add Column" />
 </Frame>
 
+<Card title="Grading Policies, Ladders & Scales" icon="stairs" href="/staff/gradebook-policies">
+  Configure categorical scales, grade ladders, bonuses and caps, instructor triage filters, student progress inspection, and configuration history.
+</Card>
+
 ## Column Semantics
 
-In the Pawtograder gradebook system, **columns** represent individual grade components that collectively form a student's overall course performance. Each column is defined by a unique slug identifier, a human-readable name, and a maximum score, but their power lies in their flexibility for grade calculation and data sources.
+In the Pawtograder gradebook, **columns** represent individual grade components that collectively form a student's overall course performance. Each column is defined by a unique slug identifier, a human-readable name, and a maximum score, and can pull scores from manual entry, imports, assignments, or expressions.
 
 Columns can be:
 
-- **Manually entered** by instructors who directly input grades cell-by-cell (supporting both whole numbers and decimal values)
+- **Manually entered** by staff who input grades cell-by-cell (supporting both whole numbers and decimal values)
 - **Imported from CSV files** to bulk-load grades from external systems (with full metadata tracking of the import source and date)
 - **Linked to programming assignments** through the assignment reference system
 
@@ -24,31 +28,136 @@ Creating an assignment automatically creates a matching gradebook column, so gra
 
 **Expressions:** The most flexible column type uses **score expressions** that reference other columns or assignments, building a dependency graph for calculated grades. Using MathJS syntax, you can write formulas like `(mean(gradebook_columns("homework-*")) + mean(gradebook_columns("project-*"))) / 2` to compute weighted averages, drop lowest scores, or apply curve adjustments. Score expressions can define functions and use MathJS's math and utility functions, except that `import`, `createUnit`, `reviver`, and `resolve` are blocked and the arithmetic and comparison operators are replaced with gradebook-aware versions. Any grade that is automatically calculated can also be manually overridden on a case-by-case basis.
 
+You can also assign columns a **categorical scale**, mark them **Optional**, close them manually or on a schedule (**Closed** / **Closes at**), and pin them to summary views. See [Categorical Scales](/staff/gradebook-policies#categorical-scales) for details.
+
 ## Student Visibility of Grades
 
-The **"released"** status in the gradebook determines whether students can see a particular column and its grades. For imported or manually-entered columns, instructors have direct control over this visibility — they can release columns to make them visible to students or unrelease them to hide grades during grading periods or for sensitive assessments. This setting is at the column level only (you can't release or unrelease individual grades).
+The **released** state determines whether a student can see a score for a column. For manually-entered or imported columns, you can release or unrelease the entire column, only the students currently visible under your active table filters, or specific class and lab sections. See [Per-Section Grade Release](#per-section-grade-release) for the exact controls.
 
-For columns that are automatically calculated by Pawtograder (via an expression), students always see the current calculation *based only on what they can see*. For example, a column defined as the average of all homeworks shows each student the average of the homework columns you have released to them.
+For columns that are automatically calculated by Pawtograder (via an expression), each student always sees the current calculation *based only on what is released to them*. For example, a column defined as the average of all homeworks shows each student the average of the homework columns you have released to them.
 
 ### Staff-Only Columns
 
-When creating or editing a column, you can check **Staff-only column (hidden from students until you release it)**. These columns are hidden from students until you release them. While unreleased, students cannot see the column definition or their grades.
+When creating or editing a column, you can check **Staff-only column (hidden from students until you release it)**. While staff-only, students cannot see the column definition or any scores for it.
 
 When you release a staff-only column, Pawtograder does two things in a single transaction: it copies the current private scores into the students' public rows, and it clears the staff-only flag so the column behaves like a normal column from then on.
 
 <Warning>
-Releasing a staff-only column cannot be undone. Pawtograder asks you to confirm first. Because the release clears the staff-only flag, a calculated column loses its **Release Column** and **Unrelease Column** menu items afterwards: those items only appear for manually-entered columns and for staff-only columns.
+Releasing a staff-only column cannot be undone. Pawtograder asks you to confirm first. Because the release clears the staff-only flag, a calculated column loses its **Release Column** and **Unrelease Column** menu items afterwards: those items only appear for manually-entered or imported columns and for staff-only columns.
 </Warning>
 
 Release is blocked while any cell in the column is still recalculating. If you try, you get a "Column is recalculating" error and nothing changes; wait and retry.
 
-Unreleasing a column clears the students' public score, but only for manually-entered columns and for columns still marked staff-only. Unreleasing a released calculated column does not clear anything.
+Unreleasing a column clears the students' public score, but only for manually-entered or imported columns and for columns still marked staff-only. Unreleasing a released calculated column does not clear anything.
 
 Staff-only columns are useful for internal grading calculations, curve adjustments, bonus calculations, or draft grade formulas you want to finalize before sharing with students.
 
 ### Automatic Recalculation of Dependent Columns
 
-When you release or unrelease a gradebook column, Pawtograder automatically enqueues recalculation for all columns that depend on it. This ensures that calculated columns (those using expressions) always reflect the current visibility state and scores of their source columns. For example, if you have a "Final Grade" column that references "Homework Average," releasing the homework average will trigger the final grade to recalculate for all students, ensuring they see accurate totals based on what's now visible to them.
+When you release or unrelease a gradebook column—or change release status for a subset of students or sections—Pawtograder automatically enqueues recalculation for all columns that depend on it. This ensures that calculated columns always reflect the current visibility state and scores of their source columns. For example, if you have a "Final Grade" column that references "Homework Average," releasing the homework average triggers the final grade to recalculate for the affected students so they see accurate totals based on what is now visible to them.
+
+## Per-Section Grade Release
+
+You do not have to release a column to the entire class at once. On normal (manual or imported) columns, you can release or unrelease grades by section, by filtered view, or for the whole class.
+
+### Releasing from the Column Menu
+
+Open the column header chevron menu on any normal (manual or imported) column to access:
+
+- **Release Column**: release the column to all students
+- **Unrelease Column**: hide the column's scores from all students
+- **Release visible students (N)**: release scores only for the `N` students currently matching your table filters
+- **Unrelease visible students (N)**: hide scores only for the `N` students currently matching your table filters
+- **Release details…**: open the full per-section release dialog
+
+### Release Details Dialog
+
+Click the lock/status icon in a column header—or select **Release details…** from the column menu—to open **Release details — `<column>`**. From this dialog you can:
+
+- Check the overall release status across the class
+- Click **Release all** or **Unrelease all** to change visibility for every student
+- Click **Release visible** or **Unrelease visible** when a table filter is active to update only the filtered students
+- Use per-section **Release** and **Unrelease** buttons grouped under both **By class section** and **By lab section**
+
+Releasing or unreleasing grades for specific students or sections automatically recalculates any dependent calculated columns for those students.
+
+### Visibility Status Icons
+
+Column headers and individual cells show icons so you can tell at a glance what students can see:
+
+| Location | Icon | Meaning |
+| --- | --- | --- |
+| Normal column header | Green open padlock | Released to all students |
+| Normal column header | Orange closed padlock | Not released to students |
+| Normal column header | Red info icon | Mixed release (released to some students or sections, hidden from others) |
+| Calculated column header | Status icon | Indicates whether the calculated column's inputs are released, not released, partly released, or released-only |
+| Staff-only column header | Purple info icon | Staff-only column (completely hidden from students until released) |
+| Individual cell (bottom-left) | Eye-off icon | This specific student's cell is currently unreleased |
+
+<Tip>
+You can also adjust per-student release from the command line using `pawtograder gradebook cells set --released`. See the [Staff CLI guide](/staff/cli#manage-the-gradebook).
+</Tip>
+
+## Column Groups
+
+Column groups organize related gradebook columns under collapsible headers in both the instructor table and the [student gradebook](/students/gradebook).
+
+Column groups are controlled by the **Gradebook column groups** feature flag under [**Course Settings → Feature flags**](/staff/feature-flags). The flag is **on** by default for new courses.
+
+- **Turning it on**: opens the **Turn on gradebook column groups** preview dialog showing proposed groups and a diff table before applying them.
+- **Turning it off**: reverts the display to automatic slug-prefix grouping while preserving your stored groups so nothing is lost if you turn it back on later.
+
+### Creating and Assigning Groups
+
+You can assign columns to groups in three ways:
+
+1. **When adding or editing a column**: open **Add Column** or **Edit Column** and choose a value from the **Group** dropdown (`No group`, an existing group, or `New group…`).
+2. **From the column menu**: open a column's header chevron menu and click **Group…** to open **Group for `"<name>"`**, then pick an existing group, create a new group, or ungroup the column.
+3. **Automatically by slug prefix**: click **Auto-group Columns** in the gradebook footer to preview and group adjacent ungrouped columns that share a slug prefix.
+
+### Managing Groups
+
+Click the `⋮` menu on any group header to manage the group:
+
+- **Rename group**: change the group's display name
+- **Summary & collapsed display…**: pick any **Summary column** in the gradebook and choose **When collapsed, show**:
+  - `Automatic`
+  - `Summary column`
+  - `Status counts`
+  - `Latest graded column`
+- **Move group left** / **Move group right**: shift the entire group across the table
+- **Delete group**: remove the group container; its columns stay in the gradebook as ungrouped columns and no grades change
+
+Grouped columns stay contiguous in the table. Using **Move Left** or **Move Right** on a grouped column moves it within its group, while moving an ungrouped column steps over whole groups. When the last column leaves a group, the empty group automatically deletes itself.
+
+## Topics
+
+Topics link multiple attempt columns (such as skill retakes or recurring check-ins) to a single standing column so both staff and students can track progress across attempts.
+
+Topics are controlled by the **Gradebook topics** feature flag under [**Course Settings → Feature flags**](/staff/feature-flags). The flag is **on** by default for new courses. Turning it off hides the topic view while preserving your stored topics.
+
+### Creating Topics and Linking Attempts
+
+- **Assign an attempt manually**: open a column's header chevron menu and select **Topic…**. Choose `Not an attempt at a topic`, an existing topic, or `New topic…`, and optionally enter an **Attempt number**.
+- **Infer topics automatically**: click **Suggest Topics** in the gradebook footer. Pawtograder inspects calculated columns that read manual columns, shows proposed topics with checkboxes, and flags any duplicate attempt-number conflicts so you can review them before clicking **Create topics**.
+
+### Switching Between Groups and Topics
+
+Use the **Show topics** / **Show groups** icon button in the **Student Name** column header to switch between the group layout and the topic layout. The same header also includes **Expand all groups** and **Collapse all groups** buttons.
+
+### Managing Topics and Standing Rules
+
+Click the `⋮` menu on any topic header to configure how its standing column is computed:
+
+- **Standing: best attempt**: auto-generates a `max(...)` score expression across the topic's attempt columns, ignoring excused attempts
+- **Standing: latest attempt**: auto-generates an expression that takes the latest non-excused scored attempt
+- **Standing: keep the column's own expression**: stops auto-managing the standing expression so you can maintain a custom formula
+- **Rename topic**: change the topic's display name
+- **Delete topic (columns stay)**: remove the topic grouping without deleting any attempt or standing columns
+
+<Note>
+There are no `group()` or `topic()` expression functions. Score expressions always reference columns using `gradebook_columns("slug-or-glob")` and assignments using `assignments("slug", round?)`.
+</Note>
 
 ## Managing Columns
 
@@ -56,11 +165,12 @@ When you release or unrelease a gradebook column, Pawtograder automatically enqu
 
 You can reorder gradebook columns to organize them logically:
 
-- **Drag and drop**: Click and drag the grip handle in any column header to reorder columns
-- **Move left/right**: Open the column menu (the chevron in the column header) and select **Move Left** or **Move Right** to shift a column one position
-- **Auto-layout**: Click the **Auto-layout columns** button (grid icon) in the toolbar. Auto-layout first sorts every column by slug using a natural alphanumeric sort, so `lab-2` comes before `lab-10`. It then makes a second pass that moves each calculated column after the columns it depends on, so dependencies always appear to the left of the columns that use them.
+- **Drag and drop**: click and drag the grip handle in any column header to reorder columns
+- **Move left/right**: open the column menu (the chevron in the column header) and select **Move Left** or **Move Right** to shift a column one position (within its group if grouped, or stepping over whole groups if ungrouped)
+- **Move groups**: open a group header's `⋮` menu and select **Move group left** or **Move group right**
+- **Topological auto-layout (CLI)**: run `pawtograder gradebook columns auto-layout -c <class>` from the [CLI](/developers/cli#gradebook-columns) to sort columns naturally by slug, place calculated columns after their dependencies, and compact groups
 
-Column reordering is saved immediately and affects the display for all instructors and the export order in CSV files.
+Column reordering is saved immediately and affects the display for all staff and the export order in CSV files.
 
 ### The Column Menu
 
@@ -68,10 +178,13 @@ The chevron in each column header opens a menu with:
 
 - **Show Filter** / **Hide Filter**: toggle the per-column filter input
 - **Sort Ascending**, **Sort Descending**, **Clear Sort**
-- **Edit Column**: open the column editor (name, maximum score, score expression, render expression, and staff-only)
+- **Edit Column**: open the column editor (name, maximum score, group, score expression, render expression, staff-only, and **Display & grading policy** settings)
+- **Group…**: assign or remove the column's group (when column groups are enabled)
+- **Topic…**: assign or remove the column's topic and attempt number (when topics are enabled)
 - **Move Left**, **Move Right**
-- **Release Column**, **Unrelease Column**: shown only for manually-entered columns and for staff-only columns
-- **Convert Missing to 0**: shown only for manually-entered columns and for columns whose score expression starts with `assignments(`
+- **Release Column**, **Unrelease Column**: shown for manually-entered or imported columns and for staff-only columns
+- **Release visible students (N)**, **Unrelease visible students (N)**, **Release details…**: shown for normal (manual or imported) columns for filtered and per-section release
+- **Convert Missing to 0**: shown for manually-entered columns and for columns whose score expression starts with `assignments(`
 - **Delete Column**
 
 Column and section filter dropdowns carry **Select all** and **Select none** buttons for faster multi-select filtering.
@@ -111,42 +224,50 @@ The result is that calculated grades stay current even during heavy activity, su
 
 ## "What If" Grade Calculations
 
-What-If is a **student-facing** mode that lets students explore hypothetical grade scenarios by temporarily adjusting their own scores. It answers questions like "What grade do I need on the final exam to get an A?" or "How will my grade change if I skip this assignment?"
+What-If lets students explore hypothetical grade scenarios by temporarily adjusting their own scores—answering questions like "What grade do I need on the final exam to get an A?" or "How will my grade change if I skip this assignment?"
 
 When a student uses What-If:
 
-- They can click any grade card that is not itself calculated from other gradebook columns and type a hypothetical score. Columns that depend on other columns are read-only, since those are the ones What-If recomputes.
-- Calculated columns update immediately to reflect the hypothetical scenario.
+- They can click any grade card, topic matrix cell, or categorical scale option on a column that is not itself calculated from other gradebook columns and set a hypothetical score. Columns that depend on other columns are read-only, since those are the ones What-If recomputes.
+- Calculated columns—and, when a [grading policy](/staff/gradebook-policies#grading-policy) is configured, the student's standing summary and grade ladder—update immediately to reflect the hypothetical scenario.
 - All changes are temporary and client-side only. No actual grades are modified.
-- Simulated cards are highlighted with an info background so they stand out from real grades.
-- To undo a simulation, clear the input for that grade. There is no bulk reset control.
+- Simulated items are highlighted so they stand out from real grades.
+- To undo a simulation, clear the input on a card or click **Reset What-If** (available in enhanced gradebooks) to clear all simulated values at once.
 - A grade that has a staff override is never replaced by a simulation.
 
-You enable What-If for students under [**Course Settings → Feature flags**](/staff/feature-flags) ("Student gradebook What-If"). It is off by default. When disabled, the student gradebook is view-only and shows a banner saying so.
+You enable What-If for students under [**Course Settings → Feature flags**](/staff/feature-flags) (**Student gradebook What-If**). It is off by default. When disabled, the student gradebook is view-only and shows a notice saying so.
 
-<Note>
-What-If does not apply to the staff gradebook. The instructor view renders the same student grade components read-only, so there is no staff-side scenario modeling.
-</Note>
+<Tip>
+**Staff What-If simulations:** You can run interactive What-If simulations for any student—using staff-visible scores, including unreleased and staff-only columns—inside [**Student Progress Inspector → Preview Student View**](/staff/gradebook-policies#student-progress-inspector). This works even when **Student gradebook What-If** is turned off for students.
+</Tip>
 
 ## Importing Grades
 
-To import grades, instructors use a 3-step wizard:
+To import grades, staff use a 3-step wizard:
 
-1. **File Selection**: Click the **Import Columns** button and select a CSV file from your computer, which the system parses client-side to extract tabular data.
+<Steps>
+<Step title="File Selection">
+Click **Import Columns** in the gradebook footer and select a CSV file from your computer, which the browser parses to extract tabular data.
+</Step>
 
-2. **Column Mapping**: Choose which CSV column contains student identifiers and select whether they are email addresses or student IDs. For each remaining CSV column, decide whether to map it to an existing gradebook column for updates, create a new column (requiring you to set the maximum score), or ignore the column entirely. The system automatically detects email columns if present.
+<Step title="Column Mapping">
+Choose which CSV column contains student identifiers and select whether they are email addresses or student IDs. For each remaining CSV column, map it to an existing gradebook column for updates, create a new column (setting its maximum score), or ignore the column. Email columns are detected automatically when present.
+</Step>
 
-3. **Preview & Confirm**: Review a comprehensive preview table that shows exactly what changes will occur, highlighting grade updates with strikethrough old values and bold new values, warning about students in the CSV who aren't enrolled in the course, and providing alerts when attempting to override calculated column scores. Only after reviewing this detailed preview can you click **Confirm Import** to execute the changes.
+<Step title="Preview & Confirm">
+Review the preview table showing every change—highlighting grade updates with strikethrough old values and bold new values, warning about students in the CSV who are not enrolled in the course, and alerting you when overriding calculated column scores. Click **Confirm Import** to apply the changes.
+</Step>
+</Steps>
 
-The system automatically creates new columns with full audit metadata including filename, date, and creator information, updates only enrolled students' grades while preserving override behavior for calculated columns, and maintains complete import history for traceability and compliance purposes.
+Pawtograder automatically creates new columns with full audit metadata (filename, date, and creator), updates only enrolled students' grades while preserving override behavior for calculated columns, and records import history for traceability.
 
 ## Expression Builder
 
 When creating or editing a column with a score expression, Pawtograder provides an **Expression Builder** interface with live validation and debugging tools:
 
 - **Live validation**: As you type, the expression is parsed and validated in real-time. Parse errors and dependency errors (unknown column slugs, cycles) are shown immediately.
-- **Full-screen mode**: Click **Expression Builder** to expand to a full-screen Monaco editor with additional features:
-  - **Syntax highlighting and autocomplete**: The editor provides syntax highlighting for the gradebook expression language, with autocomplete for built-in functions and column slugs. Typing inside `gradebook_columns("…")` shows matching column slugs from your gradebook.
+- **Full-screen mode**: Click **Expression Builder** to expand to a full-screen editor with additional features:
+  - **Syntax highlighting and autocomplete**: Syntax highlighting for the gradebook expression language, with autocomplete for built-in functions and column slugs. Typing inside `gradebook_columns("…")` shows matching column slugs from your gradebook.
   - **Hover documentation**: Hover over any sub-expression to see its current evaluated value for the selected student.
   - **Student picker**: Select a student to test the expression against their actual gradebook data.
   - **Per-line evaluation**: See the intermediate value of each statement in your expression, displayed as inline annotations (e.g. `= 42`) next to each line.
@@ -181,7 +302,7 @@ weighted_score
 ```
 
 <Note>
-Every gradebook has an optional **expression prefix**. Pawtograder prepends it, followed by a newline, to every score expression and every render expression in that gradebook before evaluating. Use it for shared helper function definitions and constants you do not want to repeat in each column. There is no screen for editing it, so setting one takes a Pawtograder administrator.
+Every gradebook has an optional **expression prefix**. Pawtograder prepends it, followed by a newline, to every score expression and every render expression in that gradebook before evaluating. Use it for shared helper function definitions and constants you do not want to repeat in each column. Staff with the **Manage gradebook** capability (see [Staff Roles](/staff/staff-roles)) can set or update it using `pawtograder gradebook update --expression-prefix` or `pawtograder gradebook schema apply` (see the [Staff CLI guide](/staff/cli#manage-the-gradebook)).
 </Note>
 
 ### Data Access Functions
@@ -192,14 +313,14 @@ Retrieves gradebook column data for the student being calculated. With a single 
 
 The object carries the student's whole grade record for that column, plus computed fields. The ones you will use:
 
-- `score`: `number | null` - The student's score, with any override already applied
-- `max_score`: `number` - The maximum score for the column
-- `is_missing`: `boolean` - Whether the grade is missing or not yet entered
-- `is_excused`: `boolean` - Whether the student is excused from this item
-- `is_droppable`: `boolean` - Whether `drop_lowest` may drop this item
-- `is_private`: `boolean` - Whether this is the staff-visible row or the student-visible row
-- `column_slug`: `string` - The slug of the source column
-- `released`: `boolean` - Whether the column is released to the student
+- `score`: `number | null` — The student's score, with any override already applied
+- `max_score`: `number` — The maximum score for the column
+- `is_missing`: `boolean` — Whether the grade is missing or not yet entered
+- `is_excused`: `boolean` — Whether the student is excused from this item
+- `is_droppable`: `boolean` — Whether `drop_lowest` may drop this item
+- `is_private`: `boolean` — Whether this is the staff-visible row or the student-visible row
+- `column_slug`: `string` — The slug of the source column
+- `released`: `boolean` — Whether the column is released to the student
 - `score_override`, `score_override_note`, `is_recalculating`, `incomplete_values`, `id`
 
 ```javascript
@@ -233,6 +354,58 @@ assignments("project-1", "self-review")
 
 # Sum of grading-review totals across all projects
 sum(assignments("project-*"))
+```
+
+#### `is_released(value)` and `assignment_released("slug"[, "review-round"])`
+
+Use release helpers when a formula should branch on whether a grade is visible to the student:
+
+- `is_released(value)`: returns whether a `gradebook_columns(...)` entry is released to the student.
+- `assignment_released("slug", round?)`: returns whether the specified review round on an assignment has been released. The second argument defaults to `"grading-review"`. Unlike `assignments()`, `assignment_released()` accepts a **literal assignment slug only** (globs are not supported).
+
+```javascript
+# Check if a gradebook column or assignment round is released
+hw1_visible = is_released(gradebook_columns("hw-01"))
+proj1_visible = assignment_released("project-1", "grading-review")
+```
+
+#### `grading_policy(mode?)`
+
+Evaluates the gradebook's configured [grading policy](/staff/gradebook-policies#grading-policy) for the student and returns a numeric index corresponding to the resulting tier. Pair it with `grading_policy_label(score)` in the column's **Render Expression** to display the letter or tier name.
+
+Supported `mode` values:
+
+| Mode | Meaning |
+| --- | --- |
+| `"earned"` | Grade earned from completed work so far |
+| `"highest_reachable"` | Highest grade the student can still reach (including open items and bonuses) |
+| `"without_bonuses"` | Highest grade reachable without relying on open bonuses |
+| `"base_highest_reachable"` | Highest base ladder tier reachable before modifiers |
+| `"earned_pre_cap"` | Earned grade before any cap modifiers are applied |
+
+```javascript
+# Compute the student's earned policy tier
+grading_policy("earned")
+```
+
+### Cell State Predicates
+
+Use built-in predicates on a `gradebook_columns(...)` entry (for example inside `countif`) to inspect cell lifecycle and flags:
+
+| Predicate | Returns truthy when |
+| --- | --- |
+| `is_scored(x)` | The cell has a numeric score (including an override) |
+| `is_missing(x)` | The cell is missing (flagged missing, or blank on a closed column) |
+| `is_closed(x)` | The column is closed (manually closed or past its `closes_at` timestamp) |
+| `is_open(x)` | The column is still open (not closed and not past `closes_at`) |
+| `is_excused(x)` | The cell is marked excused |
+
+```javascript
+# Count closed labs that were scored at least 1
+scored_closed_labs = countif(
+  gradebook_columns("lab-*"),
+  f(x) = is_closed(x) and is_scored(x) and x.score >= 1
+)
 ```
 
 ### Array Processing Functions
@@ -269,29 +442,14 @@ hw_average = mean(gradebook_columns("hw-*"))
 hw_simple_avg = mean(gradebook_columns("hw-*"), false)
 ```
 
-Weighted average is defined as:
-
-```javascript
-const totalPoints = validValues.reduce((a, b) => a + (b?.max_score ?? 0), 0);
-const totalScore = validValues.reduce((a, b) => a + (b?.score ?? 0), 0);
-if (totalPoints === 0) {
-    return undefined;
-}
-return (100 * totalScore) / totalPoints;
-```
-
-Unweighted average is defined as:
-
-```javascript
-return (100 * validValues.reduce((a, b) => a + (b && b.score ? b.score / b.max_score : 0), 0)) / validValues.length;
-```
+Weighted average divides total earned points across valid entries by total `max_score` across those entries, multiplied by `100` (returning `undefined` if total `max_score` is `0`). Unweighted average averages each entry's `score / max_score` ratio and multiplies by `100`.
 
 Grades marked `is_missing` count as 0 points, *unless* they are **also** marked `is_excused`, in which case they are excluded from the average. Marking a grade excused on its own does not exclude it; the grade must be both missing and excused.
 
 `mean` also silently drops entries it cannot average: `undefined` and `null` array entries, entries whose `max_score` is missing, null, or not greater than zero, and entries whose `score` is `null` while `is_missing` is false. If nothing is left, `mean` returns `undefined`.
 
 <Note>
-`mean` returns a percentage on a 0-100 scale, not a raw point total. If your column's maximum score is 100, the two happen to coincide; otherwise they do not.
+`mean` returns a percentage on a 0–100 scale, not a raw point total. If your column's maximum score is 100, the two happen to coincide; otherwise they do not.
 </Note>
 
 #### `drop_lowest(array, count)`
@@ -308,13 +466,11 @@ Ranking is by **percentage** (`score / max_score`), not by raw score. Given a 10
 
 Only grades with the **droppable** flag set are eligible to be dropped, which is the default for new grades.
 
-<Warning>
-`drop_lowest` also removes every entry whose `score` is `null` or whose `max_score` is not greater than zero. Those removals happen regardless of the droppable flag and do not count against `count`, so ungraded items disappear from the array before any dropping occurs.
-</Warning>
+When a column is **closed** (marked **Closed** or past its **Closes at** timestamp), `drop_lowest` treats a blank cell as `0` so missed closed work is ranked and dropped as a zero rather than ignored. On **open** columns, ungraded entries (`score` is `null`) and entries whose `max_score` is not greater than zero are removed before any dropping occurs and do not count against `count`.
 
 #### `min(...)` and `max(...)`
 
-`min` and `max` accept any mix of numbers, gradebook objects, and arrays, flatten them, and use each gradebook object's score. Entries that are `null` or `undefined` are skipped. With no usable values left, both return `undefined`.
+`min` and `max` accept any mix of numbers, gradebook objects, and arrays, flatten them, and use each gradebook object's score. Entries that are `null` or `undefined` are skipped. Both functions act as **missing sinks**: when at least one non-missing value reaches `min` or `max`, missing inputs do not block the result. With no usable values left, both return `undefined`.
 
 <Note>
 Several functions return `undefined` rather than `0` when they have nothing to work with: `sum` and `countif` on an empty array, `mean` with no averageable entries, `min` and `max` with no values, and `case_when` with no matching row. If that `undefined` reaches the last line of the expression, the column's score is stored as `null`, and the cell renders as `-`.
@@ -362,20 +518,20 @@ countif(gradebook_columns("skill-*"), f(x) = x.score == 2)
 
 ```javascript
 # Multi-criteria grading with modifiers
-CriteriaA = gradebook_columns("meets-expectations") >= 10 and 
-            gradebook_columns("does-not-meet-expectations") == 0 and 
+CriteriaA = gradebook_columns("meets-expectations") >= 10 and
+            gradebook_columns("does-not-meet-expectations") == 0 and
             gradebook_columns("average.hw") >= 85
 
-CriteriaB = gradebook_columns("meets-expectations") >= 8 and 
-            gradebook_columns("does-not-meet-expectations") == 0 and 
+CriteriaB = gradebook_columns("meets-expectations") >= 8 and
+            gradebook_columns("does-not-meet-expectations") == 0 and
             gradebook_columns("average.hw") >= 75
 
-CriteriaC = gradebook_columns("meets-expectations") >= 5 and 
-            gradebook_columns("does-not-meet-expectations") == 0 and 
+CriteriaC = gradebook_columns("meets-expectations") >= 5 and
+            gradebook_columns("does-not-meet-expectations") == 0 and
             gradebook_columns("average.hw") >= 65
 
-CriteriaD = gradebook_columns("approaching-expectations") >= 9 and 
-            gradebook_columns("does-not-meet-expectations") == 0 and 
+CriteriaD = gradebook_columns("approaching-expectations") >= 9 and
+            gradebook_columns("does-not-meet-expectations") == 0 and
             gradebook_columns("average.hw") >= 55
 
 CriteriaPlus = gradebook_columns("total-labs") >= 8
@@ -401,7 +557,7 @@ final
 
 ## Render Expressions
 
-A **render expression** controls how a column's score is *displayed*. It does not change the stored score. Set it in the **Render Expression** field of the column editor, next to the score expression.
+A **render expression** controls how a column's score is *displayed*. It does not change the stored score. Set it in the **Render Expression** field of the column editor, next to the score expression. (For discrete rubric levels with styled badges, you can also configure a [Categorical Scale](/staff/gradebook-policies#categorical-scales) directly.)
 
 A render expression sees exactly two variables:
 
@@ -420,10 +576,13 @@ Two states bypass the expression entirely: a grade flagged **Missing** renders a
 | `check(score, max_score)` | `✔️+` at 90%, `✔️` at 80%, `✔️-` at 70%, otherwise `❌` |
 | `checkOrX(score, max_score)` | `✔️` for any percentage above zero, otherwise `❌` |
 | `customLabel(value, breakpoints)` | Your own label table |
+| `grading_policy_label(score)` | Grade tier label from the gradebook's configured [grading policy](/staff/gradebook-policies#grading-policy) |
 
 `letter` uses fixed breakpoints: 93 A, 90 A-, 87 B+, 83 B, 80 B-, 77 C+, 73 C, 70 C-, 67 D+, 63 D, 60 D-, and F below 60. You cannot change them; use `customLabel` for a different scale.
 
 All three of `letter`, `check`, and `checkOrX` return `(N/A)` when `score` is undefined.
+
+When you type `grading_policy(` into the **Score Expression** field in **Add Column** or **Edit Column**, Pawtograder automatically fills `grading_policy_label(score)` into the **Render Expression** field so the numeric tier result renders as the tier's grade label.
 
 ```javascript
 # Show a letter grade instead of a number
@@ -438,6 +597,9 @@ customLabel(100 * score / max_score, [
   80, "Good";
   0,  "Needs work"
 ])
+
+# Render a grading_policy() score as its tier label
+grading_policy_label(score)
 ```
 
 <Warning>
@@ -450,16 +612,26 @@ You can export gradebook data to CSV for external analysis or record-keeping. Th
 
 ### How to Export
 
-1. Click the **Download Gradebook** button at the bottom of the gradebook page
-2. Optionally check **Use render expressions in CSV**
-3. Click **Download CSV**
+<Steps>
+<Step title="Open the export dialog">
+Click **Download Gradebook** at the bottom of the gradebook page.
+</Step>
+
+<Step title="Choose export options">
+- Optionally check **Use render expressions in CSV** to export rendered strings instead of raw numeric scores.
+- When a [grading policy](/staff/gradebook-policies#grading-policy) is configured, optionally check **Include grading policy summary** to append policy standing columns to the CSV.
+</Step>
+
+<Step title="Download the file">
+Click **Download CSV**.
+</Step>
+</Steps>
 
 ### Export Options
 
-Both options export the same set of students and columns; they differ only in how each cell is formatted.
-
-1. **Default**: every cell is the stored numeric score, with any manual override applied. Score expressions are never exported; only their results.
-2. **Use render expressions in CSV**: for columns that have a render expression, the cell holds the *rendered string* that the gradebook displays, such as `A` or `✔️`, rather than a number. Columns without a render expression still export their numeric score.
+- **Default**: every cell is the stored numeric score, with any manual override applied. Score expressions are never exported; only their results.
+- **Use render expressions in CSV**: for columns that have a render expression, the cell holds the *rendered string* that the gradebook displays, such as `A` or `✔️`, rather than a number. Columns without a render expression still export their numeric score.
+- **Include grading policy summary** (shown when a grading policy is configured): appends summary columns describing each student's policy standing alongside their gradebook scores.
 
 <Note>
 The rendered export produces text, not numbers. Pick it when you want a human-readable transcript; leave it unchecked when the file feeds a spreadsheet formula or another grading system.
@@ -467,7 +639,7 @@ The rendered export produces text, not numbers. Pick it when you want a human-re
 
 ### Export Contents
 
-The first row is a header: `Name`, `Email`, `SID`, `Course Section`, [`Lab Section`](/staff/lab-sections), `Tags`, then one column per gradebook column, in the gradebook's display order.
+The first row is a header: `Name`, `Email`, `SID`, `Course Section`, [`Lab Section`](/staff/lab-sections), `Tags`, then one column per gradebook column in the gradebook's display order (followed by grading policy summary columns if selected).
 
 One row follows per enrolled student. Students who have dropped the course are skipped.
 

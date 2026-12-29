@@ -1,38 +1,76 @@
 ---
 title: "Assignment Dashboard"
-description: "Read grading progress, score distributions, and the submissions table for one assignment"
+description: "Monitor repository setup, grading progress, score distributions, and the submissions table for an assignment"
 icon: "gauge"
 ---
 
 # Assignment Dashboard
 
-**Dashboard** is a tab on an assignment's home page. It summarizes grading
-progress and score distributions for that one assignment, and hosts the
-submissions table.
+**Dashboard** is a tab on an assignment's **Assignment Home** page. It
+summarizes repository readiness, grading progress, and score distributions for
+one assignment, and hosts the submissions table.
 
 ## Accessing the Dashboard
 
 Opening an assignment from the course's assignments list lands you on
 **Assignment Home**, the first link in the left **Assignment management**
 sidebar. Assignment Home has two tabs: **Dashboard** and **Grading assigned to
-me**. Dashboard opens by default, unless you have submissions assigned to you for
-grading, in which case **Grading assigned to me** opens first.
+me**. If you have submissions assigned to you for grading, Assignment Home opens
+on **Grading assigned to me** first; otherwise it opens on **Dashboard**.
 
-Above the tabs, the page header lists the assignment's **Released** and **Due**
-dates, its **Handout repo**, and its **Grader repo**. Courses with the
-[**suggested due date** feature flag](/staff/feature-flags#suggested-due-dates)
-enabled also see a **Suggested due** date, on assignments that have one — the pattern used for mastery or standards
-grading.
+Above the tabs, the compact **Assignment Home** header displays:
+
+- A lifecycle badge (**Scheduled**, **Open**, or **Past due**) and, when the assignment uses Forgejo repositories, a **Forgejo** badge (see [Cloud Workspaces](/staff/cloud-workspaces)).
+- Inline **Released**, **Suggested due** (when the [Suggested due dates](/staff/feature-flags#suggested-due-dates) feature flag is enabled and a suggested date is set), and **Due** dates.
+- Inline **Handout** and **Solution** repository links with live setup status badges (for repository-backed assignments).
+- Right-side action controls: **Create submission for student** (on file-upload assignments), **Export**, and **Download All Submissions**.
+
+<Frame>
+  <img src="/images/staff/assignments/assignment-home-header.png" alt="Compact Assignment Home header showing the Open badge, Released and Due dates, Export Grades and Download All Submissions buttons, Handout and Solution repository setup status with a Setup skipped pill and Retry/View details alert, and the Dashboard and Grading assigned to me tabs" />
+</Frame>
 
 <Note>
 For a course-wide view across every assignment, use the
-[Instructor Dashboard](/staff/instructor-dashboard) instead. There is no
-course-level assignment dashboard.
+[Instructor Dashboard](/staff/instructor-dashboard) instead.
 </Note>
+
+## Repository Setup and Readiness
+
+For repository-backed assignments, Pawtograder creates the **Handout** and
+**Solution** repositories server-side with automatic retries.
+
+In the Assignment Home header, each staff repository link displays a live status
+badge:
+
+| Badge | Meaning |
+| --- | --- |
+| **Ready** | Repository is created and ready for use. |
+| **Queued** | Creation job is queued and waiting to run. |
+| **Creating…** | Repository is actively being created. |
+| **Retrying** | A transient error occurred and Pawtograder is retrying automatically. |
+| **Failed** | Creation failed after retries; open the drawer to retry manually. |
+| **Skipped** | Creation was skipped for this assignment configuration. |
+| **Not needed** | This assignment kind does not require the repository. |
+
+Click the readiness pill next to the repository links to open the slide-over
+**Repository setup & readiness** drawer. Inside the drawer you can:
+
+- Inspect individual staff repository cards and click **Retry** if setup failed.
+- Check the **Ready for students** checklist to confirm everything required before release is in place.
+- Click **Refresh status** to pull the latest setup state immediately.
+
+<Warning>
+If staff repositories are not ready near or after the assignment's release time, Pawtograder displays a blocking setup alert on assignment sub-tabs so you notice before students try to access their code.
+</Warning>
 
 ## Dashboard components
 
-The tab renders four blocks, in this order.
+When an instructor extends the deadline on an autograded assignment and ungraded
+late commits are waiting for review, an orange **Review late commits** banner
+appears above the dashboard cards. Follow it to preview and promote eligible
+commits — see [Re-Grading Late Commits](/staff/assignments/extensions#re-grading-late-commits).
+
+The tab renders four main blocks, in this order.
 
 <Frame>
   <img src="/images/staff/assignments/assignment-dashboard-1787281756816.png" alt="Dashboard tab showing the grading status card with Finalize grading, Release all, and Unrelease all, the Score statistics tiles, the collapsed Rubric breakdown section, and the top of the Submissions table" />
@@ -79,29 +117,36 @@ that check was applied to; **Clear filter** removes the filter again.
 
 ### Submissions
 
-The submissions table, listing **every enrolled student**, not only those who
+The submissions table lists **every enrolled student**, not only those who
 submitted. Students without a submission can still be graded using the **Grade
 anyway** action, which creates a placeholder submission for them.
 
-Most column headers both sort and filter. **Toggle Column Visibility**
-above the table shows or hides the Group, Class Section,
-[Lab Section](/staff/lab-sections), Late Due Date, Submission Date, Grader,
-Checker, Grading Complete, and Placeholder columns.
+Key columns and indicators include:
 
-Selecting rows reveals **Release N selected submissions** and **Unrelease N
-selected submissions** for instructors. As with **Release all**, releasing a
-selection that contains incomplete reviews prompts for confirmation first. There
-is no bulk mark-complete action; **Finalize grading** is the only way to complete
-reviews in bulk, and it covers the whole assignment.
+- **Grading released** — shows whether the grading review has been released to the student.
+- **Code walk released** — shown when the assignment has a code-walk rubric, displaying whether each student's code walk is released, **Incomplete**, completed but unreleased, or `—` when none applies.
+- **Self Review** — filterable and sortable column reporting each student's self-review status: **Completed**, **In Progress**, **Late**, **Pending**, or **Not assigned**.
+- **Provisional** badge — appears next to hand-grading totals that have not been released yet, distinguishing draft totals from released grades.
+- **Pending** status — unified label used for manual or no-autograder assignments awaiting grading.
+
+Most column headers both sort and filter. **Toggle Column Visibility** above the
+table shows or hides optional columns such as Group, Class Section,
+[Lab Section](/staff/lab-sections), Late Due Date, Submission Date, Grader,
+Checker, Grading Complete, and Placeholder.
+
+Selecting rows reveals bulk release and unrelease actions for instructors (see
+[Bulk Actions](/staff/assignments/bulk-actions)). There is no bulk mark-complete
+action; **Finalize grading** is the only way to complete reviews in bulk, and it
+covers the whole assignment.
 
 ## Exporting data
 
-The assignment header carries two instructor-only controls:
+The Assignment Home header provides instructor-only export controls:
 
-- **Export Grades** opens a popover with checkboxes for **Include Score
-  Breakdown**, **Include Rubric Checks**, **Include Autograder Test Results**,
-  **Include Repo Metadata**, and **Include Submission Metadata**, then exports as
-  **CSV** or **JSON**.
+- **Export** opens a popover with checkboxes for **Include Score Breakdown**,
+  **Include Rubric Checks**, **Include Autograder Test Results**, **Include Repo
+  Metadata**, **Include Submission Metadata**, and — when the assignment has a
+  code-walk rubric — **Include Code Walk Status**. Export as **CSV** or **JSON**.
 - **Download All Submissions** builds a ZIP with one folder per student holding
   that student's active submission files. Students with no active submission, or
   with no files recorded, get a placeholder text file instead.
@@ -111,6 +156,7 @@ A single submission's own page also offers **Export All Metadata**.
 ## Related pages
 
 - [Grading Status](/staff/assignments/grading-status): per-grader progress and workload
-- [Grading Assignments](/staff/assignments/grading-assignments): assigning submissions to graders
+- [Grading Assignments](/staff/assignments/grading-assignments): assigning submissions and configuring auto-assignment
+- [Bulk Actions](/staff/assignments/bulk-actions): bulk release, unrelease, and code-walk release
 - [Security Dashboard](/staff/assignments/security-dashboard): academic integrity monitoring
 - [Test Insights](/staff/assignments/test-insights): autograder test performance and common errors

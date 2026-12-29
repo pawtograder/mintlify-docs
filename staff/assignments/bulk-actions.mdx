@@ -1,6 +1,6 @@
 ---
 title: "Bulk Actions"
-description: "Instructor bulk operations on submissions: complete, release, unrelease, reassign graders, and update review due dates"
+description: "Instructor bulk operations on submissions: finalize, release, code walks, due-date extensions, reassign graders, and review due dates"
 icon: "check-double"
 ---
 
@@ -78,15 +78,49 @@ clipboard for you to send yourself. See
 ## Bulk Release and Unrelease
 
 Once rows are selected on the submissions table, the **Release** and
-**Unrelease** buttons publish or retract the selected reviews. Released
-reviews become visible to students; unreleased reviews are hidden again
-and grading comments unlock for graders to edit.
+**Unrelease** buttons publish or retract the selected grading reviews. Released
+reviews become visible to students; unreleased reviews are hidden again and
+grading comments unlock for graders to edit.
+
+### Release and unrelease code walks
+
+When an assignment has a code-walk rubric, row selection also provides **Release
+code walks** and **Unrelease code walks**:
+
+- **Release code walks** releases only *completed* code-walk reviews — incomplete
+  code walks are left unreleased.
+- Releasing a non-grading review round such as a code walk **never** publishes
+  hidden autograder test results. Hidden autograder tests are only revealed when
+  the grading review itself is released.
+
+### Self Review filtered bulk release
+
+If you filter the submissions table by the **Self Review** column and then bulk
+release or unrelease rows, Pawtograder atomically re-checks every group member's
+self-review status immediately before applying the release. If any student's or
+partner's self-review status changed since the table loaded, the bulk action
+aborts cleanly and reports the specific mismatched students or partners so no
+group is released out of sync.
 
 <Warning>
 Unreleasing a review hides it from the student but keeps it in their
 gradebook history. Don't unrelease without a plan to re-release — the
 student may have already seen the previous grade.
 </Warning>
+
+## Bulk Due-Date Extensions
+
+To extend deadlines for multiple students or groups at once, open the
+assignment's **Manage Due Date Exceptions** page, filter and select rows in the
+table, and click **Add extension** or **Set due date to...**:
+
+- Selecting multiple members of the same group automatically deduplicates them
+  so the group receives a single exception.
+- Finalized students and groups are skipped by default unless you explicitly
+  check the option to extend and reopen finalized submissions.
+
+See [Extensions](/staff/assignments/extensions) for full details, including
+late-commit re-grading after bulk extensions.
 
 ## Reassign Grading by Grader
 

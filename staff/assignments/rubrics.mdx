@@ -473,6 +473,13 @@ If you're working on rubrics across multiple tabs, only the currently visible ta
 After reviews are released to students, grading comments cannot be edited or deleted (except by instructors — see [Grading Comment Restrictions After Release](#grading-comment-restrictions-after-release)). Plan your feedback carefully before releasing grades.
 </Warning>
 
+## Deleting Applied Rubric Checks
+
+If you delete one or more rubric checks that have already been applied to student submissions or referenced by regrade requests and then save the rubric, Pawtograder walks you through a guarded confirmation and follow-up workflow so no grading work disappears silently:
+
+1. **Impact preview modal.** Before saving, a confirmation modal previews the exact impact: affected comments, submissions, and graders, prominent warnings if any affected grades are already released to students, and any impacted regrade requests. You can search the list and follow direct links to inspect affected submissions before confirming.
+2. **Rubric Saved — Follow-Up Report.** After you confirm and save, Pawtograder opens the **Rubric Saved — Follow-Up Report** so you can coordinate any re-checking with your course staff. Switch between **By Grader** and **By Rubric Check** views, copy pre-formatted per-grader follow-up messages, click **Copy Report (Markdown)**, or click **Download CSV** for offline tracking.
+
 ## How This Renders in the Hand-Grader
 
 - Global checks appear as radio buttons (when `max_checks_per_submission = 1`) or checkboxes (otherwise).
@@ -489,7 +496,7 @@ Students can request regrades on rubric items where they believe the grading was
 
 ## Split-Rubric Group Grading
 
-For group assignments, you can apply per-student adjustments when using split-rubric grading. This allows you to assign different scores or provide individualized feedback to group members while maintaining the efficiency of group grading workflows.
+For group assignments, you can apply per-student adjustments when using split-rubric grading across **every** review round (including code walks). This allows you to assign different scores or provide individualized feedback to group members while maintaining the efficiency of group grading workflows.
 
 ## Editing Rubric Scores After Completion
 
@@ -654,7 +661,7 @@ When grading, you'll see a dropdown to select which student this part applies to
 
 ### Scoring with Individual/Assign-to-Student Parts
 
-When a rubric includes individual or assign-to-student parts:
+When a rubric includes individual or assign-to-student parts, per-student totals apply across **every** review round (including code walks):
 
 - **Shared score**: Points from regular (whole-group) rubric parts, autograder, and tweak
 - **Individual score**: Points from individual-grading and assign-to-student parts for each student
@@ -666,5 +673,5 @@ The grading interface displays a "Scores by student" breakdown showing shared, i
 
 - A part cannot be both `is_individual_grading` and `is_assign_to_student` (mutually exclusive)
 - Individual grading parts require every rubric-linked comment to name the student it applies to
-- Assign-to-student parts are skipped in completion validation when not assigned to any student
+- Completing a group review is blocked if any in-scope assign-to-student rubric part has not yet been assigned to a student
 - Students only see their own individual scores, not their teammates' scores

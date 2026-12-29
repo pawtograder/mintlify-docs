@@ -1,0 +1,168 @@
+---
+title: "Paper Exams & Quizzes"
+description: "Scan, OCR, match, and grade paper exams or build online quizzes in Pawtograder"
+icon: "file-pen"
+---
+
+# Paper Exams & Quizzes
+
+Pawtograder supports paper exams and worksheets with template-based scanning, optical character recognition (OCR), automatic roster matching, and rubric-based grading. You can also build online quizzes with auto-graded objective questions and rubric-graded free-text responses.
+
+## Enabling Paper Exams
+
+Paper exams are gated behind a course feature flag that is **off** by default.
+
+<Note>
+When **Paper exams** is off, the **Paper exam or worksheet** option is locked in **New Assignment**, **Exam (Scan & OCR)** is hidden from the assignment menu, and exam pages as well as CLI exam scan upload and processing commands are blocked.
+</Note>
+
+<Steps>
+<Step title="Enable the Paper exams feature flag">
+  Open **Course Settings → Feature flags** and turn on **Paper exams**. See [Feature Flags](/staff/feature-flags) for how course feature flags work.
+</Step>
+
+<Step title="Create a paper exam assignment">
+  Go to **Manage Assignments → New Assignment** and select **Paper exam or worksheet** under **What will students turn in?**.
+
+  Code-only settings (such as repositories, groups, late tokens, and the leaderboard) are hidden automatically. You can set the **Release** date in the past if students have already taken the exam on paper.
+</Step>
+
+<Step title="Open Exam Grading">
+  Save the assignment. Pawtograder redirects you to **Exam Grading**, which you can return to anytime from **Exam (Scan & OCR)** in the assignment menu.
+</Step>
+</Steps>
+
+<Warning>
+You cannot change an assignment's kind after you create it. Confirm that **Paper exam or worksheet** is selected before saving.
+</Warning>
+
+## Template and Regions
+
+Before scanning student papers, upload your blank exam PDF, define the question tree, and mark where students write their identifying details and answers.
+
+<Frame>
+  <img src="/images/staff/assignments/exam-template-regions.png" alt="Exam Template & Regions editor showing Replace template, Save structure, Auto-extract (Gemini), Build rubric from exam, the three-level Question structure list with answer types and point values, the Draw a region selector, and purple name and student_id boxes drawn on Page 1" />
+</Frame>
+
+<Steps>
+<Step title="Upload the blank exam PDF">
+  Open **1. Template & Regions** and click **Upload template** to upload your blank exam PDF. If you need to swap in a revised blank PDF later, click **Replace template**.
+</Step>
+
+<Step title="Build the question structure">
+  Define your exam hierarchy under **Question structure (3 levels)**:
+
+  - Click **+ Part (level 1)** to add top-level sections or parts.
+  - Click **+ child** to nest sub-questions up to three levels deep.
+  - Click **×** to remove a question or part.
+
+  Only leaf questions (questions with no children) have answer types—free text, multiple choice, numeric, true/false, or short answer—and point values. When you add the first child under a question, that child automatically inherits the parent's point value. If a parent or part's total does not match the sum of its children, an inline warning flags the mismatch.
+</Step>
+
+<Step title="Draw answer, name, and ID regions">
+  Under **Draw a region**, choose what you want to mark on the blank exam pages:
+
+  - **Answer region**: Select a leaf question first, then drag across the page image where students write their answer. Answer regions render in **green**.
+  - **Student name region**: Drag across the box or line where students write their name. Renders in **purple**.
+  - **Student ID region**: Drag across the box or line where students write their student ID. Renders in **purple**.
+
+  To remove a region, click an existing box on the page image to delete it.
+</Step>
+
+<Step title="Optional: Auto-extract structure and regions with Gemini">
+  Instead of entering every question and region manually, click **Auto-extract (Gemini)** to detect the question hierarchy along with answer, student name, and student ID regions from your blank PDF.
+
+  - Extraction runs asynchronously in the background, so you can leave the page and come back later.
+  - Exams with 8 or more pages are split into page groups automatically, and multi-page problems are merged across groups.
+  - Progress updates appear inline (`Queued…` and `Reading the template… X of Y page group(s) done`).
+  - When a background run finishes, Pawtograder shows an **Import proposed structure** button instead of silently overwriting any edits you already made.
+</Step>
+
+<Step title="Save structure and build the rubric">
+  Click **Save structure** to save your questions and drawn regions.
+
+  - If the assignment's rubric currently has 0 parts, saving automatically builds the rubric for you.
+  - Otherwise, click **Build rubric from exam** (available once your structure is saved) to generate or update the rubric from your saved questions.
+  - Rebuilding the rubric also updates the assignment's total points and gradebook maximum score to match the sum of your leaf questions.
+</Step>
+</Steps>
+
+<Warning>
+If your saved questions or point values diverge from the rubric before submissions exist, Pawtograder displays a warning banner ("The rubric doesn't match the saved questions") prompting you to rebuild. Review your [rubric](/staff/assignments/rubrics) before creating submissions.
+</Warning>
+
+## Scanning and Matching
+
+Once your template, regions, and rubric are ready, upload your scanned exam PDFs and match each exam to a student on your roster.
+
+<Frame>
+  <img src="/images/staff/assignments/exam-scan-match.png" alt="Scan & Match page showing the PDF upload card with Pages/exam set to 1, a Needs review batch with seven exams, suggested confidence badges, searchable Student selectors, View scan links, Confirm and Skip actions, and the Create submission(s) button" />
+</Frame>
+
+<Steps>
+<Step title="Open Scan & Match">
+  Click **2. Scan & Match**. If you have unsaved template or region edits, Pawtograder warns you so you can save before leaving.
+</Step>
+
+<Step title="Upload scanned exams">
+  Upload a combined PDF containing all scanned student exams, verify that **Pages/exam** matches the template's page count, and click **Upload scans**.
+
+  <Tip>
+  You can also upload, process, monitor, and finalize scan batches from the command line using `pawtograder exams scans upload`, `process`, `status`, and `finalize`. See [CLI](/staff/cli) for setup and usage.
+  </Tip>
+</Step>
+
+<Step title="Run OCR and roster matching">
+  Click **Process (OCR + match)** to process the uploaded batch. Before reading any regions, Pawtograder aligns each scanned page against your blank template to correct skew and offset, then runs OCR on the student ID, student name, and answer regions.
+
+  Each batch progresses through these statuses:
+
+  **Uploaded** → **Reading pages** → **Matching names** → **Needs review** → **Creating submissions** → **Submissions created**
+
+  If a batch enters the **Failed** state, click **Retry processing**. Any student matches you already confirmed are preserved.
+</Step>
+
+<Step title="Review and confirm student matches">
+  When the batch reaches **Needs review**, review the roster match for each scanned exam. Pawtograder displays a confidence indicator for every match:
+
+  | Indicator | Meaning |
+  | --- | --- |
+  | **100%** | Both student ID and name match the same roster entry |
+  | **90%** | Student ID matches only |
+  | **60%** | Unique student name match |
+  | **50%** | Student ID and name conflict with each other |
+  | **Needs a student** | No roster match found |
+
+  For each exam, inspect the **Detected** fields and click **View scan** whenever you want to verify handwriting on the scanned page. Select or confirm the right student (duplicate roster names are disambiguated with each student's email address), then click **Confirm** or **Skip**.
+
+  <Warning>
+  Pawtograder enforces explicit confirmation guards for mismatched names, ambiguous roster names, and duplicate submissions (**Already has submission #N**). Any duplicate exam must be skipped or reassigned to another student before finalizing, or Pawtograder refuses to create submissions for the batch.
+  </Warning>
+</Step>
+
+<Step title="Create student submissions">
+  Click **Create N submission(s)** to convert the confirmed exams into **Exam** artifacts.
+
+  <Note>
+  Creating submissions locks match edits for that batch.
+  </Note>
+</Step>
+</Steps>
+
+## Grading Paper Exams
+
+Paper exam submissions integrate directly with Pawtograder's [handgrading workflow](/staff/assignments/handgrading) and [rubrics](/staff/assignments/rubrics):
+
+- Opening a paper exam submission lands directly on the **Exam** artifact tab, including when you advance with **Next**.
+- The grading rubric appears directly below the score in the sidebar.
+- For each question, the viewer displays your question name, a **Show rubric check** button that scrolls to and highlights the corresponding check in the sidebar, a consistent-zoom crop of the student's answer region, a **View original page** toggle to inspect the full scanned page, and the OCR / interpreted text.
+- Students cannot upload files over a paper exam. Once submissions are finalized and grades are released, students can view their scanned exam artifact, cropped answers, full exam pages, rubric feedback, and final score.
+
+## Online Quizzes
+
+If you want students to complete an assessment directly in Pawtograder rather than on paper, choose **Online quiz or worksheet** under **What will students turn in?** when creating a new assignment.
+
+- Online quizzes do **not** require the **Paper exams** feature flag.
+- Configure and grade them from **Quiz (Questions & Grading)** in the assignment menu.
+- Quizzes support auto-graded objective questions (multiple choice, numeric, and true/false) with answer keys alongside rubric-graded free-text questions.
+- Saving your quiz automatically generates a downloadable printable PDF.

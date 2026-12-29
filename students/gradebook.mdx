@@ -1,86 +1,112 @@
 ---
 title: "Gradebook"
-description: "View your released grades and simulate hypothetical scores with What-If calculations"
+description: "View your released grades, track your standing on the grade ladder, and simulate hypothetical scores with What-If calculations"
 icon: "chart-line"
 ---
 
 # Gradebook
 
-The gradebook shows the grades your instructor has released and, when the feature is turned on, lets you explore hypothetical scenarios with What-If calculations. Your instructor releases grades one column at a time, so the page fills in over the term.
+The gradebook shows the grades your instructor has released, summarizes how your work maps to course grade requirements when your course uses a grading policy, and—when enabled—lets you explore hypothetical scenarios with What-If calculations. Your instructor releases grades as items are graded, so the page fills in over the term.
 
 ## Viewing Your Grades
 
-Open the **Gradebook** page from the course menu — it appears only if your instructor has enabled the gradebook for the course. The page is a list of grade cards, grouped by the first part of each column's slug: columns whose slugs start with `homework-` land in a **Homework** group, and `assignment-lab-*` columns land in a **Lab** group. Only columns that sit next to each other in your instructor's column order are grouped together, so the same prefix can appear as two separate groups.
+Open the **Gradebook** page from the course menu—it appears only if your instructor has enabled the gradebook for your course.
 
-Each grade card shows:
-
-- **Column name**
-- **Your score**, followed by `/` and the maximum points when the column has a maximum
-- **A rendered value**, when your instructor configured one — a letter grade or a checkmark, for example. It appears *before* the number, which is then wrapped in parentheses: `A (95/100)`
-- **A status word** in place of a number when there isn't one yet: `N/A`, `Not Submitted`, `Submitted`, `Missing`, `Excused`, or `In Progress`
-- **The column description**, if your instructor wrote one. This is usually the best explanation of what the column measures
-- **View Submission**, when the column is tied to an assignment you have a submission for
-- **A pencil icon**, when an instructor has overridden a released value. Hover it to read the instructor's note, if they left one
-
-The gradebook is a list of cards, not a spreadsheet grid:
+Depending on how your instructor configured the course, your gradebook displays released grades as cards organized into **groups** (either custom groups your instructor created or automatic groups based on column prefixes such as **Homework** or **Lab**), and may also show a **Standing Summary**, a **Grade Ladder**, and a **Topic attempts** matrix.
 
 <Frame>
   <img src="/images/students/gradebook/gradebook-1787283222092.png" alt="Gradebook grade cards: released Lab 1 and Assignment 1 cards each showing a score out of 100 with a View Submission link, a collapsed 12 Skills group showing one representative card, and calculated cards whose Incomplete Values notice is expanded to list the twelve skill columns that are not graded yet" />
 </Frame>
 
+Each grade card can show:
+
+- **Column name**
+- **Your score**: a numeric score (followed by `/` and the maximum points unless your instructor chose to hide the maximum score) or a **categorical scale label** (for example, `Met`, `Approaching`, or `Exceeds`) rendered as a styled badge
+- **A rendered value**, when your instructor configured a display expression—a letter grade or a checkmark, for example. When both a rendered label and a numeric score are shown, the label appears first: `A (95/100)`
+- **A status word** in place of a score when there isn't one yet: `N/A`, `Not Submitted`, `Submitted`, `Missing`, `Excused`, or `In Progress`
+- **The column description**, if your instructor wrote one
+- **View Submission**, when the column is tied to an assignment you have a submission for
+- **A pencil icon**, when an instructor has overridden a released value. Hover it to read the instructor's note, if they left one
+
 <Note>
-`In Progress` means the column exists but your grade has not been released to you yet. You can see the column, its maximum score, and its description before release. Only columns your instructor marks staff-only are hidden from you entirely until they are released.
+`In Progress` means the column exists, but your grade has not been released to you yet. You can see the column and its description before release. Only columns your instructor marks staff-only are hidden from you entirely until they are released.
 </Note>
 
-For calculated columns (those using expressions), the displayed value reflects only the grades that have been released to you. A "Homework Average" column averages only the released homework assignments.
+For calculated columns (those using expressions), the displayed value reflects only the grades that have been released to you. A "Homework Average" column averages only the homework grades released to you.
 
-### Expand and Collapse Groups
+### Standing Summary, Modifiers & Grade Ladder
 
-Groups with more than one column start **collapsed**. A collapsed group shows a header like `4 Homeworks...` plus one representative card: the last column in the group once any grade in it exists, otherwise the first. Click the header to expand the group and see every column in it.
+When your course uses a grading policy, the top of your gradebook shows an overview of where you stand and what it takes to reach each grade:
 
-**Expand All** and **Collapse All** appear at the top of the page whenever at least one group has more than one column.
+<Frame>
+  <img src="/images/students/gradebook/standing-and-ladder.png" alt="Enhanced student gradebook showing Current Standing and Current Band summary cards, the Rescues & caps bar with Include open rescues and Earned only toggle, the expanded What it takes for each grade ladder showing met criteria and unreachable tiers, and the By Band / Topics vs By Milestone / Groups switcher" />
+</Frame>
+
+- **Standing Summary**: displays the standing indicators your instructor turned on—such as **Highest reachable**, **Current standing**, **Confirmed reachable**, and optional **Current band** or **Earned so far**—alongside any **pinned** columns your instructor highlighted as summary cards.
+- **Modifiers bar**: lists any active or upcoming **bonuses**, **rescues**, and **caps** defined by your course policy.
+  - Use the **Bonus projection** toggle to switch between **Include open…** (counting bonuses and rescues you can still earn) and **Earned only** (showing your standing without open bonuses).
+  - When What-If is enabled, you can click modifiers in this bar to simulate earning or missing them.
+- **What it takes for each grade**: expand this collapsible grade ladder to view every grade tier, see which requirements you have met, and read what remains to earn or keep each grade.
+
+<Note>
+Your standing summary, grade ladder, and topic matrix remain visible and readable even if your instructor has **Student gradebook What-If** turned off.
+</Note>
+
+### Groups, Topics & Recurring Requirements
+
+Your instructor can organize items into **groups** (such as milestones or assignment categories) and **topics** (for skills or objectives assessed across multiple attempts):
+
+- **Switching views**: when your course defines both groups and topics, use the **By Band / Topics** and **By Milestone / Groups** toggle to switch between organizing by topic/band and organizing by milestone/group.
+- **Recurring requirements / Topic attempts matrix**: when topics are configured, a matrix shows each topic alongside your attempts across the term so you can see your standing and attempt history in one grid.
+- **Expand and collapse groups**: groups with more than one column start **collapsed**. Depending on your instructor's settings, a collapsed group shows a **summary column**, **status counts**, **graded counts**, or the **latest graded column** (or first column if none are graded yet). Click a group header to expand it and see every column inside. **Expand All** and **Collapse All** appear at the top whenever at least one group has multiple columns.
 
 ## Understanding Incomplete Values
 
-A calculated grade that can't be fully computed yet carries a collapsed **Incomplete Values** notice. Expand it to see which grades it is still waiting on:
+A calculated grade that depends on items that are not finished yet tells you why it is provisional:
 
-- **Missing** — columns that feed the calculation and have no grade
-- **Not graded** — columns that feed the calculation and have not been released to you
+- In enhanced gradebooks, cards display **Projected (X/Y graded)** when open items remain or **Incomplete: N missing** when closed or required items are missing.
+- Cards with missing or unreleased inputs carry a collapsible **Incomplete Values** notice. Expand it to see which grades the calculation is waiting on:
+  - **Missing** — columns that feed the calculation and have no grade
+  - **Not graded** — columns that feed the calculation and have not been released to you
 
-This is why a calculated grade can look lower than you expect, and why it will change as more grades are released.
+This explains why a calculated grade may look lower than expected mid-term and why it updates as more grades are released.
 
 ## What-If Simulations
 
 <Note>
-What-If is off unless your instructor turns it on. When it's off, the gradebook is view-only and the page says "Grade simulations (What If) are not enabled for this course. You can still view released grades below."
+What-If editing is off unless your instructor turns on **Student gradebook What-If** for the course. When it is off, the gradebook is view-only and shows a banner letting you know—you can still view all released grades, your standing summary, the grade ladder, and topic matrices.
 </Note>
 
-What-If lets you type hypothetical scores and watch your calculated grades change — useful for seeing how much an upcoming assignment is worth to you, or where to focus.
+What-If lets you try out hypothetical scores and immediately see how your calculated columns, standing summary, and grade ladder respond—useful for planning where to focus your effort.
 
 ### Using What-If Mode
 
 <Steps>
-<Step title="Open a grade card for editing">
-Click anywhere on an editable card, or use the wand button on it. Editable cards show a wand button whenever What-If is on.
+<Step title="Open an editable item">
+Click any editable grade card (or its wand button), click a cell in the **Recurring requirements / Topic attempts** matrix, or click a modifier in the **Modifiers** bar.
 </Step>
-<Step title="Type a hypothetical score">
-Every keystroke applies immediately — calculated columns that depend on this one recompute as you type. There is nothing to confirm.
+
+<Step title="Enter or pick a hypothetical score">
+- For numeric columns, type a hypothetical score. Every keystroke applies immediately—there is nothing to confirm.
+- For columns with a **categorical scale**, click one of the scale level buttons to simulate that outcome directly.
 </Step>
-<Step title="Close the editor">
-Press **Enter** or **Escape**, or click elsewhere. Your simulated value stays in place, and the card is tinted and marked with a blue wand icon.
+
+<Step title="Review the updated projection">
+Dependent calculated columns, your **Standing Summary**, and **What it takes for each grade** recompute immediately. Press **Enter** or **Escape**, or click elsewhere to close a numeric input. Simulated items stay highlighted so you can tell them apart from real grades.
 </Step>
 </Steps>
 
 ### Clearing Simulations
 
-Reopen the card and delete everything in the input. The card returns to your real grade and every dependent calculated column recomputes. There is no reset-everything control — you clear one card at a time.
+- In enhanced gradebooks, click **Reset What-If** to clear every simulated score and modifier at once and return to your real grades.
+- On individual cards, you can also reopen the card and clear its input (or deselect the simulated scale option) to undo that single simulation.
 
 ### Limitations
 
-- You can simulate any column that is **not calculated from other gradebook columns**. Columns that do depend on other columns are read-only, since those are the ones What-If recomputes for you
-- If an instructor has overridden a column, the override wins: you can still open the editor, but your simulated value won't be displayed for that column
-- What-If values live only in the page you're looking at. Reloading or navigating away discards them
-- Simulations are never saved, are not visible to your instructor, and don't change your real grades
+- You can simulate any column that is **not calculated from other gradebook columns**. Columns that depend on other columns are read-only, because What-If recomputes them from their inputs.
+- If an instructor has overridden a column, the override wins: your simulated value will not replace an overridden grade.
+- What-If values live only in the page you are looking at. Reloading or navigating away discards them.
+- Simulations are never saved, are not visible to your instructor, and never change your real grades.
 
 <Note>
 What-If is a planning tool. It does not change your real grades or notify anyone.

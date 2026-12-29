@@ -1,123 +1,127 @@
 ---
 title: "Assignments Overview"
-description: "Programming assignments with GitHub repos, autograders, handgrading, and group support"
+description: "Code assignments, quizzes, paper exams, surveys, autograders, handgrading, and group support"
 icon: "code"
 ---
 
 # Assignments Overview
 
-Most Pawtograder assignments are backed by a **handout** repository (starter
-code) and, optionally, a **grader** repository (instructor tests and the
-`pawtograder.yml` config). When you release an assignment, Pawtograder
-creates a private student repository from the handout for every student
-(or group). The autograder runs on every push and reports results back
-to Pawtograder, where you can handgrade against rubrics, release results,
-and respond to regrade requests. That is the default configuration and
-what the student documentation describes.
+Pawtograder supports eight assignment kinds — from repository-backed coding
+assignments with automated grading to file uploads, online quizzes, scanned
+[Paper Exams](/staff/assignments/paper-exams), surveys, and rubric-only
+assignments with nothing to submit.
 
-It is not the only one. An assignment can also be configured with no
-autograder, with student forks of a visible handout, with a fork of the
-student's own repository from a prior assignment, with pull-request
-submission, with direct file upload, or with no artifact at all. Each of
-those changes what a student sees and what counts as a submission — see
-[Configuration → Student repositories](/staff/assignments/configuration#student-repositories)
-and [Configuration → Submission mode](/staff/assignments/configuration#submission-mode).
+For the most common kind (**Code from a handout**), Pawtograder creates a
+**Handout** repository (starter code) and a **Solution** repository (instructor
+reference solution, tests, and `pawtograder.yml`) server-side with automatic
+retries. When the assignment releases, Pawtograder provisions private student
+(or group) repositories on **GitHub** — or on **Forgejo** when
+[Cloud Workspaces](/staff/cloud-workspaces) is enabled — runs the autograder on
+each submission, and lets staff handgrade with rubrics, release grades, and
+handle regrade requests.
+
+The eight kinds you can choose on **New Assignment** are:
+
+1. **Code from a handout** — fresh private copy or fork of your handout repo, submitted by push.
+2. **Continue a prior assignment** — fork of each student's repo from an earlier assignment, submitted by push or pull request.
+3. **Pull request** — fork of the handout repo, submitted by opening a pull request.
+4. **File upload** — direct file upload in Pawtograder, with no repository.
+5. **Online quiz or worksheet** — students answer questions in Pawtograder.
+6. **Paper exam or worksheet** — scan and grade paper exams in Pawtograder (requires the **Paper exams** feature flag; see [Paper Exams](/staff/assignments/paper-exams)).
+7. **Survey** — required survey completed in Pawtograder.
+8. **Nothing to submit** — groups or grades only; staff enter grades directly with a rubric.
+
+See [Assignment Configuration](/staff/assignments/configuration) for how each
+kind shapes the student experience and which settings appear.
 
 ## First-time setup checklist
 
 <Steps>
 <Step title="Create the assignment">
-From **Manage → Assignments**, click **New Assignment**. Pick a title and
-slug, then fill in:
+From **Manage → Assignments**, click **New Assignment**, pick what students will
+turn in, and fill in:
 
-- **Release date** and **Due date** (in the course time zone).
-- **Points possible** — the maximum the rubric can sum to.
-- **Max late tokens** — `0` by default, which means no late tokens on
-  this assignment.
-- **Submission type** — *Individual Submissions Only*, *Group Submissions
-  Only*, or *Individual or Group Submissions*. Required, with the
-  individual option preselected.
-- **Repository configuration** — how student repositories are created.
-  Defaults to a staff-only template repo that each student gets a fresh
-  private copy of. The other four options change what a student sees on
-  the assignment page.
-- **Enable autograder (GitHub Actions)** — checked by default. Uncheck it
-  for a repo-only assignment you grade by hand.
-- **Submission mode** — `push` by default. Pull-request mode is only
-  offered for the two fork-based repository configurations.
-- **Show autograder leaderboard to students** if you want the class to see a
-  pseudonymous ranking of the top autograder scores (in **Advanced
-  settings**, which is collapsed).
+- **Title**, **Short name** (up to 16 lowercase characters, locked after creation), and **Points**.
+- **Release** and **Due** dates (in the course time zone), or check **Set the due time from each student's lab section** for lab-based deadlines.
+- **Repositories** (for code kinds) — **Fresh copy** or **Fork of the handout**, **Run the autograder** (on by default for push mode), and **Repository host** (`GitHub` or `Forgejo` when Cloud Workspaces is enabled).
+- **Working together** — **Individually**, **In groups**, or **Either**.
+- **Other settings** — **Pull requests**, **Late work** (**Most late tokens per student** starts at `0`), **Branch rules**, **Self-evaluation**, and **Grading options** (such as **Show students an autograder leaderboard**).
 
-Set the repository configuration and submission mode before the release
-date; changing them once students have repositories is not a clean
-operation. See [Configuration](/staff/assignments/configuration) for the
-full field reference.
+See [Assignment Configuration](/staff/assignments/configuration) for the full
+field reference and locking rules.
 </Step>
 
-<Step title="Set up the grader repo">
-The grader repo holds your reference solution, instructor tests, and
-`pawtograder.yml`. The handout repo holds the starter that students see.
-Write the autograder config in the grader repo; see
-[Configuring Autograders](/staff/assignments/autograding).
+<Step title="Verify staff repository setup">
+For repository-backed assignments, Pawtograder provisions the **Handout** and
+**Solution** repositories server-side with automatic retries. Check their live
+status badges in the **Assignment Home** header or open the **Repository setup &
+readiness** drawer to inspect the **Ready for students** checklist and retry if
+needed. See
+[Repository Setup and Readiness](/staff/assignments/assignment-dashboard#repository-setup-and-readiness).
 </Step>
 
-<Step title="Define the rubric">
-Build the **Grading Rubric** in the rubric editor. The rubric defines
-the parts, criteria, and checks that graders apply during handgrading.
-See [Rubrics](/staff/assignments/rubrics).
+<Step title="Configure the autograder and rubric">
+Place your reference solution, instructor tests, and `pawtograder.yml` in the
+solution repository (see [Configuring Autograders](/staff/assignments/autograding)),
+then build the **Grading Rubric** in **Configure Rubric** (see
+[Rubrics](/staff/assignments/rubrics)).
 </Step>
 
 <Step title="Release and monitor">
-Releasing the assignment creates student repositories and notifies
-students. Use the [Assignment Dashboard](/staff/assignments/assignment-dashboard)
-for overall progress, the [Grading Progress Dashboard](/staff/assignments/grading-status)
-tab under **Grading Assignments** for handgrading progress, and [Test Insights](/staff/assignments/test-insights)
-for systemic autograder failures.
+When the release time arrives, Pawtograder provisions student repositories and
+makes the assignment visible. Use the
+[Assignment Dashboard](/staff/assignments/assignment-dashboard) for overall
+progress, [Grading Assignments](/staff/assignments/grading-assignments) for
+bulk assignment and auto-assignment,
+[Grading Status](/staff/assignments/grading-status) for per-grader progress, and
+[Test Insights](/staff/assignments/test-insights) for systemic autograder
+failures.
 </Step>
 </Steps>
 
 ## What's on each assignment
 
-Each assignment has its own management area inside **Manage → Assignments
-→ [Assignment]**, organized into pages that map to the docs in this
-section:
+Each assignment has its own management sidebar inside **Manage → Assignments →
+[Assignment]**. Assignment menus are capability-gated, so staff see only the
+management pages their role permits (see [Staff Roles](/staff/staff-roles)).
+Non-repository assignment kinds also hide repository-only pages.
 
 | Page | Docs |
-|---|---|
+| --- | --- |
+| Assignment Home (**Dashboard** and **Grading assigned to me**) | [Assignment Dashboard](/staff/assignments/assignment-dashboard), [Handgrading](/staff/assignments/handgrading), [Bulk Actions](/staff/assignments/bulk-actions) |
 | Edit Assignment | [Configuration](/staff/assignments/configuration) |
 | Repository Status (and permissions audit) | [Repository Permissions](/staff/assignments/repository-permissions), [Repository Analytics](/staff/assignments/repository-analytics) |
 | Manage Groups | [Groups](/staff/assignments/groups) |
 | Manage Due Date Exceptions | [Extensions](/staff/assignments/extensions) |
 | Configure Rubric | [Rubrics](/staff/assignments/rubrics) |
 | Configure Autograder, Test Insights | [Configuring Autograders](/staff/assignments/autograding), [Test Insights](/staff/assignments/test-insights) |
-| Grading Assignments, including its **Grading Progress Dashboard** tab | [Assigning Grading Tasks](/staff/assignments/grading-assignments), [Grading Status](/staff/assignments/grading-status) |
-| Assignment Home, **Dashboard** tab (handgrading and bulk actions) | [Handgrading](/staff/assignments/handgrading), [Bulk Actions](/staff/assignments/bulk-actions) |
+| Grading Assignments (including **Grading Progress Dashboard** and **Auto-Assignment**) | [Assigning Grading Tasks](/staff/assignments/grading-assignments), [Grading Status](/staff/assignments/grading-status) |
 | Security Audit | [Security Dashboard](/staff/assignments/security-dashboard) |
 
-The leaderboard is not a management page. It is the **Show autograder
-leaderboard to students** checkbox under **Advanced settings** on the Edit
-Assignment form; see [Leaderboard](/staff/assignments/leaderboard).
+The leaderboard is enabled from **Other settings → Grading options → Show
+students an autograder leaderboard** on **Edit Assignment**; see
+[Leaderboard](/staff/assignments/leaderboard).
 
-## GitHub permissions
+## Repository permissions
 
-Pawtograder creates two GitHub teams for each class — a **staff** team
-and a **students** team. Staff are granted access to every assignment
-repository; students are granted access to only their own. The students
-team can be used by instructors to share additional read-only
-repositories (in-class exercises, code samples) with the whole class.
+For GitHub-hosted assignments, Pawtograder creates two GitHub teams for each
+class — a **staff** team and a **students** team. Staff have access to every
+assignment repository; students have access only to their own. Instructors can
+also use the students team to share additional read-only repositories (in-class
+exercises, code samples) with the whole class.
 
-Pawtograder reconciles repository collaborators against current group
-membership whenever you click **Fix Repository Permissions** on an
-assignment's Repositories page. Run the audit after roster changes,
-group reshuffles, or when a student reports a missing repo. Details and
-the full audit flow are in
+Pawtograder reconciles repository collaborators against current group membership
+whenever you click **Fix Repository Permissions** on an assignment's
+**Repositories** page. Run the audit after roster changes, group reshuffles, or
+when a student reports a missing repo. See
 [Repository Permissions](/staff/assignments/repository-permissions).
+
+For courses using Forgejo repositories with browser-based IDE sessions, see
+[Cloud Workspaces](/staff/cloud-workspaces).
 
 ## Syncing handout updates
 
-After an assignment is released you can push updates from the handout
-repo to every student repo while preserving each student's work. The
-sync detects merge conflicts, retries transient failures, and lets you
-target a subset of students. Trigger it from the assignment's
-**Repositories** page.
+After an assignment is released you can push updates from the handout repo to
+every student repo while preserving each student's work. The sync detects merge
+conflicts, retries transient failures, and lets you target a subset of students.
+Trigger it from the assignment's **Repositories** page.
