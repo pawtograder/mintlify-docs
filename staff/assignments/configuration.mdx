@@ -1,6 +1,6 @@
 ---
 title: "Assignment Configuration"
-description: "Reference for the per-assignment settings: dates, points, late tokens, groups, student repositories, submission mode, branch protection, and more"
+description: "Reference for the per-assignment settings: assignment kind, dates, points, late tokens, groups, repositories, submission mode, branch protection, and more"
 icon: "gear"
 ---
 
@@ -8,20 +8,30 @@ import CommonVsUncommon from "/snippets/common-vs-uncommon.mdx";
 
 # Assignment Configuration
 
-Per-assignment settings are configured from **Edit Assignment** in the
-assignment's left-hand nav. This page documents what each field does, in
-the order the form presents them: **Basics**, **Schedule**, **Late
-submissions**, **Groups**, **Student Repositories**, **Submission mode**,
-**Self-evaluation**, and the collapsed **Advanced settings** accordion. A
-few settings that shape the student experience live somewhere else
-entirely; those are collected at the end under
-[Settings that are not on this form](#settings-that-are-not-on-this-form).
+Per-assignment settings are configured from **New Assignment** (when creating) or **Edit Assignment** (in the assignment's left-hand nav). The form is organized around **what students turn in**, starting with an assignment kind picker, then **Basics**, **Schedule**, **Late submissions**, **Groups**, **Student Repositories**, **Submission mode**, **Self-evaluation**, and the collapsed **Advanced settings** accordion. A few settings that shape the student experience live somewhere else entirely; those are collected at the end under [Settings that are not on this form](#settings-that-are-not-on-this-form).
 
 Group-specific settings are covered in
 [Groups](/staff/assignments/groups); the extension and late-token
 workflow is in [Extensions](/staff/assignments/extensions).
 
 <CommonVsUncommon />
+
+## Assignment kind
+
+The first question on the form is **what students turn in**. Choosing a kind sets the repository configuration and submission mode together, so only combinations the rest of the system supports can be selected.
+
+| Kind | What the student does |
+| --- | --- |
+| **Code from a handout** | Each student or group gets a repository made from your handout. This is the default for programming assignments. |
+| **Continue a prior assignment** | Each repository starts from the student's own earlier work on a source assignment you pick. |
+| **Pull request** | Students fork the handout and open a pull request against it. |
+| **File upload** | Students upload files directly. No GitHub repository. |
+| **Online quiz or worksheet** | Students answer questions inside Pawtograder. |
+| **Paper exam or worksheet** | Students work on paper; you scan and grade it here. Requires the **Paper exams** feature flag. |
+| **Survey** | A required survey; completing it earns the credit. |
+| **Nothing to submit** | Groups or grades only; staff enter grades with the rubric. |
+
+Once an assignment is released and students have repositories, the kind is locked and cannot be changed. On the edit form, kinds that would require a new assignment are shown with a lock icon and an explanation.
 
 ## Basics
 
@@ -145,6 +155,10 @@ form their own groups, or instructors assign them), and an optional group
 formation deadline. All of that is documented in
 [Groups](/staff/assignments/groups).
 
+<Note>
+When **Group Submissions Only** is selected, Pawtograder does not create individual student repositories — only group repositories are created. Students who are not yet in a group cannot submit.
+</Note>
+
 ## Student repositories
 
 This card decides more about a student's experience than any other on the
@@ -152,17 +166,15 @@ form, and none of it is visible from the assignment title. It has three
 parts: the repository configuration, the autograder checkbox, and branch
 protection.
 
-### Repository configuration
+The repository configuration is set by the [assignment kind](#assignment-kind) you chose at the top of the form. The options below correspond to the kind picker:
 
-The repository configuration has five options.
-
-| Option | Default? | What the student gets |
-| --- | --- | --- |
-| **Template repo (staff-only) — students get fresh copies** | **default** | The handout is a staff-only template. Each student (or group) gets a fresh private copy. This is the setup the [student guide](/students/assignments/create-submission) describes. |
-| **Template repo (visible to students) — students fork it** | uncommon | The handout is visible to students, and each student's repository is a fork of it. Forks are the only modes that can use pull-request submission. |
-| **Fork from prior assignment — multi-checkpoint workflow** | uncommon | Each student's repository is a fork of *their own* repository on a source assignment you pick. Use it for multi-checkpoint projects where checkpoint 2 continues checkpoint 1's code. |
-| **No repository — students upload submission files directly** | uncommon | No GitHub repository at all. The assignment page shows an upload control instead of a repository box, and what the student uploads is the submission. |
-| **No submission — graded manually, no artifact** | uncommon | Nothing to hand in. The assignment page shows a *"No submission required"* notice telling the student their instructor will grade the work directly — a presentation or oral exam, for example. |
+| Kind | Repository configuration |
+| --- | --- |
+| **Code from a handout** | Staff-only template; each student or group gets a fresh private copy. |
+| **Continue a prior assignment** | Fork of the student's own repository from a source assignment. |
+| **Pull request** | Student-visible template; each student's repository is a fork. |
+| **File upload** | No repository; the assignment page shows an upload control. |
+| **Nothing to submit** | No repository; the assignment page shows a "No submission required" notice. |
 
 Notes that will save you a support ticket:
 
@@ -267,7 +279,7 @@ sub-fields appear:
   one), *by head branch name convention*, or *manually linked*.
 - **Head branch convention** — only shown for the branch-convention
   option. A regular expression the head branch name must match, for
-  example `^submission/.+$`.
+  example `^submission/.+.
 - **Require an open pull request** — when enabled, having an open
   confirmed pull request is itself a graded condition.
 
