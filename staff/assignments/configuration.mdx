@@ -178,41 +178,33 @@ form their own groups, or instructors assign them), and an optional group
 formation deadline. All of that is documented in
 [Groups](/staff/assignments/groups).
 
-## Student repositories
+## Repositories
 
-This card decides more about a student's experience than any other on the
-form, and none of it is visible from the assignment title. It has three
-parts: the repository configuration, the autograder checkbox, and branch
-protection.
+This section appears for code assignments that create repositories. It
+has two parts: the repository sub-kind and branch protection.
 
-### Repository configuration
+### Repository sub-kind
 
-The repository configuration has five options.
-
-| Option | Default? | What the student gets |
-| --- | --- | --- |
-| **Template repo (staff-only) — students get fresh copies** | **default** | The handout is a staff-only template. Each student (or group) gets a fresh private copy. This is the setup the [student guide](/students/assignments/create-submission) describes. |
-| **Template repo (visible to students) — students fork it** | uncommon | The handout is visible to students, and each student's repository is a fork of it. Forks are the only modes that can use pull-request submission. |
-| **Fork from prior assignment — multi-checkpoint workflow** | uncommon | Each student's repository is a fork of *their own* repository on a source assignment you pick. Use it for multi-checkpoint projects where checkpoint 2 continues checkpoint 1's code. |
-| **No repository — students upload submission files directly** | uncommon | No GitHub repository at all. The assignment page shows an upload control instead of a repository box, and what the student uploads is the submission. |
-| **No submission — graded manually, no artifact** | uncommon | Nothing to hand in. The assignment page shows a *"No submission required"* notice telling the student their instructor will grade the work directly — a presentation or oral exam, for example. |
+Within the **Code from a handout** kind, you can choose whether the
+handout is staff-only (students get fresh private copies) or visible to
+students (students fork it). The **Continue a prior assignment** kind
+adds a **Prior assignment** picker; the assignment you choose must already
+have a handout, and both assignments share that handout, so the autograder
+setting must match.
 
 Notes that will save you a support ticket:
 
-- **Fork from prior assignment requires a source assignment**, and the
-  pairing is enforced in both directions: the source is required in fork
-  mode and rejected in every other mode. The picker only offers
-  assignments in the same class.
-- **The two no-repository modes hide the repository tools.**
+- **Continue a prior assignment requires a source assignment.** The picker
+  only offers assignments in the same class that already have a handout.
+  Once the handout is shared, the prior assignment cannot change.
+- **File upload and Nothing to submit hide the repository tools.**
   *Repository Status*, *Rerun Autograder*, *Security Audit*, and *Test
   Insights* disappear from the assignment's left-hand nav, because there
   is nothing for them to act on.
-- **Changing the repository configuration after students have repositories
-  does not clean up after itself.** Switching an assignment to one of the
-  no-repository modes leaves the existing student repositories in place,
-  both in Pawtograder and on GitHub; Pawtograder recognizes them as
-  leftovers and ignores pushes to them, so students who push get silence
-  rather than an error. Set the mode before the release date.
+- **Changing the kind after students have repositories does not clean up
+  after itself.** Switching to a no-repository kind leaves the existing
+  student repositories in place; Pawtograder ignores pushes to them. Set
+  the kind before the release date.
 
 ### Autograder
 
