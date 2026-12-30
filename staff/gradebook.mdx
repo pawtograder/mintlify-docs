@@ -109,6 +109,53 @@ When gradebook columns use expressions that reference other columns, Pawtograder
 
 The result is that calculated grades stay current even during heavy activity, such as several graders entering scores at once, without one worker clobbering another's results.
 
+## Grading policies, ladders, and categorical scales
+
+Pawtograder supports specifications grading, mastery/skills grading, band-based grading, and multi-threshold letter-grade tables through a **grading policy** stored on the gradebook. A policy is strictly read-only: it explains your calculated columns and powers student prescriptions, but it never changes a stored score.
+
+### Categorical scales
+
+Any column can carry a **categorical scale** — a mapping from numeric scores to named labels with semantic tones. A scale entry with `value: 2` and `label: "Meets Expectations"` means a score of 2 displays as a colored "Meets Expectations" pill everywhere the column appears.
+
+To add or edit a scale, open the column menu (the chevron in the column header) → **Edit Column** → **Display & grading policy** → **Categorical scale**. Presets are available for common patterns (binary Met/Not met, 3-level code walk, 4-level exam, 3-level skills). You can also import a scale directly from an existing `customLabel(...)` render expression.
+
+When a column has a scale:
+- Students see the label as a colored pill instead of a raw number.
+- Uncheck **Show the maximum score** to hide the `/max` suffix when the label is the grade.
+- The instructor table shows pills, tinted cells, or colored text depending on the **Grading Policy → Display & Visibility** settings.
+- What-If lets students pick a label instead of typing a number.
+
+### Column lifecycle settings
+
+In the same **Display & grading policy** section:
+
+- **Optional for completeness** — a blank score here never makes a calculated column incomplete. Use this for optional oral checks, extra-credit columns, or any item many students legitimately skip.
+- **Closed / Locked** — blank scores count as missing (0) in the grade ladder and in calculated columns. Toggle this manually when grading is final.
+- **Closes at** — a scheduled close timestamp. The column closes automatically when this time passes, so you do not need to lock dozens of columns by hand at the end of each assessment window.
+- **Pin order** — a positive integer that freezes the column to the left of the instructor table and surfaces it as a card at the top of the student gradebook. Lower numbers appear first.
+
+### Grading policy (letter ladder)
+
+Click **Grading Policy** in the gradebook toolbar to open the three-tab dialog:
+
+- **Display & Visibility** — choose which standing summary cards students see (highest reachable, current standing, earned so far), configure the default bonus projection mode, and set which frozen standing columns appear in the instructor table.
+- **Triage Filters** — toggle built-in triage chips on/off or add custom JSON predicates.
+- **Policy & Ladder JSON** — paste or edit the policy JSON directly, with live zod validation and starter templates for band grading, specifications grading, and threshold grading.
+
+A policy defines **tiers** (letter grades from best to worst, each with requirements), **modifiers** (bonuses, rescues, and caps), and optional **shared retake budgets**. Requirements can count items at a threshold (`count_at_least`, `count_at_most`), compute weighted averages (`weighted_avg_at_least`), or sum conditional points (`weighted_sum_at_least`).
+
+Once a policy is saved, the student gradebook shows:
+- A **Standing Summary** strip with the highest reachable grade (or current standing once items close), earned-so-far, and pinned columns.
+- A **Bonuses / Rescues & Caps** bar with live states and click-to-simulate controls.
+- A **Grade Ladder** listing every tier with its status and exactly what the student still needs.
+- A **Topic x Milestone matrix** for recurring assessments.
+
+The instructor table gains a **Triage** bar with live counts for common situations (cannot reach top grade, relies on bonus, capped, missing work, etc.) and a **Student Progress Inspector** that opens when you click a student's name.
+
+### Gradebook configuration history
+
+Every change to the grading policy, column scales, locking, pinning, expressions, groups, and topics is logged automatically. Click **Config History** in the gradebook toolbar to browse changes by scope, search by field or actor, and inspect before/after JSON snapshots.
+
 ## "What If" Grade Calculations
 
 What-If is a **student-facing** mode that lets students explore hypothetical grade scenarios by temporarily adjusting their own scores. It answers questions like "What grade do I need on the final exam to get an A?" or "How will my grade change if I skip this assignment?"
@@ -119,8 +166,10 @@ When a student uses What-If:
 - Calculated columns update immediately to reflect the hypothetical scenario.
 - All changes are temporary and client-side only. No actual grades are modified.
 - Simulated cards are highlighted with an info background so they stand out from real grades.
-- To undo a simulation, clear the input for that grade. There is no bulk reset control.
+- Columns with a categorical scale show label buttons instead of a number input.
+- To undo a simulation, clear the input for that grade. A **Reset What-If** button clears all simulations at once.
 - A grade that has a staff override is never replaced by a simulation.
+- With a grading policy active, the standing strip, modifier bar, and grade ladder all update live as the student simulates.
 
 You enable What-If for students under [**Course Settings → Feature flags**](/staff/feature-flags) ("Student gradebook What-If"). It is off by default. When disabled, the student gradebook is view-only and shows a banner saying so.
 
@@ -459,7 +508,8 @@ You can export gradebook data to CSV for external analysis or record-keeping. Th
 Both options export the same set of students and columns; they differ only in how each cell is formatted.
 
 1. **Default**: every cell is the stored numeric score, with any manual override applied. Score expressions are never exported; only their results.
-2. **Use render expressions in CSV**: for columns that have a render expression, the cell holds the *rendered string* that the gradebook displays, such as `A` or `✔️`, rather than a number. Columns without a render expression still export their numeric score.
+2. **Use render expressions in CSV**: for columns that have a render expression or a categorical scale, the cell holds the *rendered string* that the gradebook displays, such as `A` or `Meets Expectations`, rather than a number. Columns without a render expression or scale still export their numeric score.
+3. **Include grading policy summary**: when a grading policy is configured, appends four columns — `Policy Earned`, `Policy Highest Reachable`, `Policy Without Bonuses`, and `Policy Flags` — for each student.
 
 <Note>
 The rendered export produces text, not numbers. Pick it when you want a human-readable transcript; leave it unchecked when the file feeds a spreadsheet formula or another grading system.

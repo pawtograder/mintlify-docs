@@ -9,11 +9,8 @@ import CommonVsUncommon from "/snippets/common-vs-uncommon.mdx";
 # Assignment Configuration
 
 Per-assignment settings are configured from **Edit Assignment** in the
-assignment's left-hand nav. This page documents what each field does, in
-the order the form presents them: **Basics**, **Schedule**, **Late
-submissions**, **Groups**, **Student Repositories**, **Submission mode**,
-**Self-evaluation**, and the collapsed **Advanced settings** accordion. A
-few settings that shape the student experience live somewhere else
+assignment's left-hand nav. This page documents what each field does.
+A few settings that shape the student experience live somewhere else
 entirely; those are collected at the end under
 [Settings that are not on this form](#settings-that-are-not-on-this-form).
 
@@ -23,13 +20,46 @@ workflow is in [Extensions](/staff/assignments/extensions).
 
 <CommonVsUncommon />
 
+## What students turn in
+
+The first thing you choose when creating an assignment is what students
+will turn in. This single choice sets the assignment type, repository
+mode, and submission mode together, so only valid combinations are
+possible. The eight options are:
+
+| Kind | What students get |
+| --- | --- |
+| **Code from a handout** | Each student or group gets a repository made from your handout. |
+| **Continue a prior assignment** | Each repository starts from the student's own earlier work. |
+| **Pull request** | Students fork the handout and open a pull request. |
+| **File upload** | Students upload files directly. No repository. |
+| **Online quiz or worksheet** | Students answer questions in Pawtograder. |
+| **Paper exam or worksheet** | Students work on paper; you scan and grade it here. |
+| **Survey** | A required survey. Completing it earns the credit. |
+| **Nothing to submit** | Groups or grades only. Staff enter grades with the rubric. |
+
+Once you choose a kind, only the settings that apply to it are shown.
+On a new assignment, nothing is chosen and the form cannot be saved until
+you pick one. On an existing assignment, the kind can change until a
+student submits; after that, the kind is locked.
+
+A side panel shows what Pawtograder will do when you save, when the
+assignment releases, and on the due date, plus any setup steps left for
+you to complete.
+
+<Note>
+Once an assignment has a handout repository, it cannot switch between
+kinds that use its own handout and kinds that use a prior assignment's
+handout. That swap requires a new assignment.
+</Note>
+
 ## Basics
 
-**Title**, **Slug** (the short URL identifier), and **Points possible**.
+**Title**, **Short name** (the URL identifier), and **Points**.
 
-### Points possible and score capping
+### Points and score capping
 
-- **Points Possible** is the assignment's maximum, displayed in the
+- **Points** is the assignment's maximum, displayed in the
   gradebook and used as the denominator for percentages.
 - **Score capping** is configured on the rubric (not the assignment).
   In the rubric editor, toggle **Cap score to assignment points** on
@@ -134,27 +164,24 @@ the box rather than assuming its state, and do not tell students "this
 always works" without looking.
 </Warning>
 
-## Groups
+## Working together
 
-**Submission type** is a required choice with no default of its own; the
-select's first option, *Individual Submissions Only*, is what a browser
-preselects. The other two are *Group Submissions Only* and *Individual or
-Group Submissions*. Choosing either group option adds a **Minimum group
-size**, a **Maximum group size**, a **Group formation method** (students
-form their own groups, or instructors assign them), and an optional group
-formation deadline. All of that is documented in
+**How students work** has three options: *Individually*, *In groups*, or
+*Individually or in groups*. Choosing either group option adds a
+**Smallest group**, a **Largest group**, a **Who forms groups** selector
+(students form their own groups, or instructors assign them), and an
+optional group formation deadline. All of that is documented in
 [Groups](/staff/assignments/groups).
 
-## Student repositories
+## Repositories
 
-This card decides more about a student's experience than any other on the
-form, and none of it is visible from the assignment title. It has three
-parts: the repository configuration, the autograder checkbox, and branch
-protection.
+This section appears for code-based assignment kinds (Code from a handout,
+Continue a prior assignment, and Pull request). It has three parts: how
+students get the code, the autograder checkbox, and branch rules.
 
-### Repository configuration
+### How students get the code
 
-The repository configuration has five options.
+The repository configuration has several options depending on the kind chosen.
 
 | Option | Default? | What the student gets |
 | --- | --- | --- |
@@ -183,7 +210,7 @@ Notes that will save you a support ticket:
 
 ### Autograder
 
-**Enable autograder (GitHub Actions)** is checked by default, and
+**Run the autograder** is checked by default for code assignments, and
 assignments created outside the web form get it too.
 
 With it on, the handout and every student repository include
@@ -209,6 +236,15 @@ the default branch becomes a submission for you to grade by hand** — no
 for your reference solution and grading notes. Pushes to other branches
 are recorded in the commit history but are not submissions.
 
+<Note>
+The helper text for this checkbox says that with the autograder enabled,
+"a push with `#submit` in the commit message runs it." The `grade.yml`
+that the handout template ships has a `push:` trigger on `main`, so
+**every push is a submission and no marker is needed**. Your assignment's
+own `grade.yml` is the authority: read its `on:` block and tell students
+which rule applies to them.
+</Note>
+
 Two ways the checkbox is decided for you:
 
 - Pawtograder **forces it off** for pull-request submission mode
@@ -219,22 +255,20 @@ Two ways the checkbox is decided for you:
   repository, so it must have the same autograder setting as its source.
   The form warns inline, and saving is rejected if they disagree.
 
-### Branch protection
+### Branch rules
 
 Applies to the default branch of every student or group repository for the
-assignment. Not available in the two no-repository modes; protection
-settings are rejected outright when there is no repository, and the create
-page zeroes the fields for you.
+assignment. Not available for no-repository kinds; the section is hidden
+entirely for those.
 
-- **Block force-push to default branch** — **on by default.** This is
-  why a student who rebases and runs `git push --force` gets rejected by
-  GitHub. It is a frequent cause of "I can't push" reports where the
-  student assumes they have lost access to the repository.
-- **Require pull request to update default branch** — off by default.
-  *Uncommon.* Note that this is branch protection on the student's own
-  repository, which is a different thing from pull-request
-  [submission mode](#submission-mode).
-- **Required reviewers** — only shown when require-pull-request is on.
+- **Block force pushes** — **on by default.** This is why a student who
+  rebases and runs `git push --force` gets rejected by GitHub. It is a
+  frequent cause of "I can't push" reports where the student assumes they
+  have lost access to the repository.
+- **Require a pull request to change it** — off by default. *Uncommon.*
+  Note that this is branch protection on the student's own repository,
+  which is a different thing from pull-request [submission mode](#submission-mode).
+- **Reviews needed** — only shown when require-pull-request is on.
   An integer from 0 to 5, and values outside that range are rejected; `0`
   means no minimum. Default `0`.
 
@@ -294,33 +328,32 @@ students at once, ignoring per-student due-date exceptions. See
 for how extensions interact with those deadlines, and
 [Rubrics](/staff/assignments/rubrics) for the rubric itself.
 
-## Advanced settings
+## Grading options
 
-Four settings sit inside the **Advanced settings** accordion near the
-bottom of the form, and it is collapsed every time the form loads: the
-**Regrade Request Deadline** covered under [Schedule](#schedule), plus
-the three below. Open the accordion or you will not see them. (If a
-validation error is hiding in here, saving the form expands the accordion
-and scrolls to the offending field.)
+These settings are in the **Grading options** row near the bottom of the
+form. The row is collapsed by default; click **Change** to open it. The
+**Regrade requests close** deadline is covered under [Schedule](#schedule).
+If a validation error is hiding in here, saving the form opens the row
+and focuses the offending field.
 
 <Frame>
   <img src="/images/staff/assignments/advanced-settings-1787281073574.png" alt="Expanded Advanced settings accordion showing the Regrade Request Deadline field and checkboxes for anonymous grading, autograder leaderboard, and repository analytics" />
 </Frame>
 
-### Show autograder leaderboard to students
+### Show students an autograder leaderboard
 
 When checked, students see a leaderboard of the top ten autograder scores
 in a sidebar panel on their assignment page. Entries are always
 pseudonymous. See [Leaderboard](/staff/assignments/leaderboard) for what
 students see and how rankings are computed.
 
-### Anonymous grading (show grader pseudonyms to students)
+### Hide grader names from students
 
 When checked, students see grader feedback under a stable pseudonym
 rather than the grader's real name. Useful when course policy requires
 anonymized grading.
 
-### Enable repository analytics
+### Collect repository analytics
 
 Collects GitHub repository analytics (commits, PRs, issues, and comments)
 for the assignment's student repositories and shows them to graders and
