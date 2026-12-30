@@ -271,36 +271,300 @@ repository.
 
 Branch rules are not available for Forgejo assignments.
 
-## Submission mode
+## Pull requests
 
-**Push** is the default submission mode: a push to the student's
-repository is the submission. The card is hidden entirely for the two
-no-repository modes.
-
-**Pull request** mode is *uncommon* and is only offered for the two
-fork-based repository configurations, because a student needs a fork to
-open a pull request from. Switching the repository configuration to a mode
-that cannot support pull requests forces the mode back to **push** and
-drops the pull-request configuration rather than leaving a stale value
-behind.
-
-In pull-request mode the student's assignment page shows a *"Choose your
-submission pull request"* panel instead of a repository box, and these
-sub-fields appear:
+The **Pull requests** settings row appears only for the **Pull request**
+assignment kind. In pull-request mode the student's assignment page shows
+a *"Choose your submission pull request"* panel instead of a repository
+box.
 
 - **Upstream repository (= handout)** — read-only. The upstream that
   students open pull requests against *is* the assignment's handout
   repository, so the two cannot drift. Changing the handout repository
   after student repositories exist will orphan their forks; set it before
   students start.
-- **Upstream base branch** — default `main`. A pull request must target
-  this branch to count.
-- **PR identification** — how the submission pull request is picked out
-  among a student's pull requests: *by base branch* (confirm if more than
-  one), *by head branch name convention*, or *manually linked*.
-- **Head branch convention** — only shown for the branch-convention
-  option. A regular expression the head branch name must match, for
-  example `^submission/.+$`.
+- **Base branch** — default `main`. A pull request must target this
+  branch to count.
+- **How to find a student's pull request** — how the submission pull
+  request is picked out among a student's pull requests: *by base branch*
+  (confirm if more than one), *by head branch name convention*, or
+  *manually linked*.
+- **Branch name pattern** — only shown for the branch-convention option.
+  A regular expression the head branch name must match, for example
+  `^submission/.+---
+title: "Assignment Configuration"
+description: "Reference for the per-assignment settings: assignment kind, dates, points, late tokens, groups, student repositories, submission mode, branch protection, and more"
+icon: "gear"
+---
+
+import CommonVsUncommon from "/snippets/common-vs-uncommon.mdx";
+
+# Assignment Configuration
+
+Per-assignment settings are configured from **New Assignment** or **Edit
+Assignment** in the assignment's left-hand nav. The form starts with one
+question — **what will students turn in?** — and shows only the settings
+that apply to your answer.
+
+Group-specific settings are covered in
+[Groups](/staff/assignments/groups); the extension and late-token
+workflow is in [Extensions](/staff/assignments/extensions).
+
+<CommonVsUncommon />
+
+## Assignment kind
+
+The first thing you choose is the kind of assignment. Eight options set
+the assignment type, repository mode, and submission mode together, so
+incompatible combinations can never be saved.
+
+| Kind | What students do |
+| --- | --- |
+| **Code from a handout** | Each student or group gets a repository made from your handout. |
+| **Continue a prior assignment** | Each repository starts from the student's own earlier work. |
+| **Pull request** | Students fork the handout and open a pull request. |
+| **File upload** | Students upload files. No repository. |
+| **Online quiz or worksheet** | Students answer questions in Pawtograder. |
+| **Paper exam or worksheet** | Students work on paper. You scan and grade it here. |
+| **Survey** | A required survey. Completing it earns the credit. |
+| **Nothing to submit** | Groups or grades only. Staff enter grades with the rubric. |
+
+On a new assignment, nothing is chosen and the form cannot be saved until
+you pick a kind. On an existing assignment, the kind can change until a
+student submits; after that, the kind is locked.
+
+A **side panel** beside the form lists what Pawtograder sets up on save,
+on release, and on the due date, and what is left for you to do before
+release.
+
+### Restrictions on changing the kind
+
+- A code assignment cannot switch between kinds that use its own handout
+  and **Continue a prior assignment**, which shares the prior
+  assignment's handout, once the handout has been created.
+- A released assignment cannot switch to a kind that creates repositories
+  if no handout exists yet, unless the same save would queue the job that
+  creates it (GitHub only).
+- Non-code kinds (quiz, exam, survey) cannot be changed after creation.
+
+### Missing handout warning
+
+If an assignment is set to create repositories but has no handout, the
+edit page shows a banner explaining the problem and offering two ways to
+fix it: **Create the handout** (retries the setup job) or **Change to
+"Nothing to submit"** (switches the kind without affecting any existing
+student work).
+
+## Basics
+
+**Title**, **Short name** (the URL identifier), and **Points**.
+
+### Points and score capping
+
+- **Points** is the assignment's maximum, displayed in the gradebook and
+  used as the denominator for percentages.
+- **Score capping** is configured on the rubric (not the assignment).
+  In the rubric editor, toggle **Cap score to assignment points** on
+  the Grading Rubric to cap the combined autograder + handgrading score
+  at the assignment's Points. When the cap is enabled, students see both
+  their raw and capped scores on the submission page; the gradebook
+  stores the capped value. Use the cap when your rubric or autograder
+  can sum past the assignment max (extra credit, bonus tests).
+
+## Schedule
+
+All dates are displayed in the course's configured time zone (set
+under **Course Settings**); the field label includes the time zone for
+clarity. Individual viewers may switch their display to their browser's
+local time zone via the time-zone toggle in the user menu — this is a
+per-browser preference and does not change the course's configured time
+zone or what other users see.
+
+- **Release date** — when the assignment becomes visible to students
+  and student repositories are created. Get every handout material in
+  place before this time.
+- **Due date** — the hard deadline, and the only date submission
+  enforcement consults. Per-student or per-group overrides are
+  configured under [Extensions](/staff/assignments/extensions).
+- **Suggested due date** — *uncommon.* An optional advisory date on or
+  before the due date. It is display-only: it never affects submission
+  enforcement, late tokens, or lab scheduling. The field is always on
+  the form, but students only see it when the **Suggested due dates**
+  course feature flag is on, in which case the suggested date is
+  presented to students as the due date and the real due date is
+  presented beneath it as the end of a resubmission window. The form's
+  helper text tells you which state your course is in. See
+  [Feature Flags](/staff/feature-flags) to turn it on.
+- **Regrade Request Deadline** — the deadline after which students
+  cannot submit new regrade requests. Leave it empty for no deadline,
+  which is the default. This one lives in
+  [Advanced settings](#advanced-settings).
+
+For [lab-section-specific due dates](/staff/lab-sections#lab-meeting-times-as-assignment-deadlines),
+check **Custom due date based on lab meeting time** at the bottom of this
+card. It reveals **Minutes due after lab meeting** (default 60) and a
+**Lab Section Due Date Preview** table, and Pawtograder then computes a
+per-student due date from that student's own lab meeting time.
+
+## Late submissions
+
+Two settings share this card, and neither one is about whether late work
+is *accepted* — that is decided by the due date plus whatever extensions
+exist.
+
+### Late tokens
+
+Late tokens are **off by default at the platform level**, on both axes:
+the per-assignment maximum and the class-wide allotment both start at
+zero. A student can only spend a token when both are above zero, so
+granting late tokens is a deliberate two-part decision you make for your
+course, not something you get for free.
+
+- **Max late tokens** is the most tokens a student may spend on this
+  assignment; `0` means late tokens are not allowed here. The class-wide
+  allotment students draw from is **Late Tokens Per Student** under
+  **Course Settings → Due Date Extensions**.
+- Each token pushes the student's own due date back 24 hours.
+- **Require students to apply late tokens before the original due date**
+  is checked by default. Uncheck it and a token is applied automatically
+  when a student submits after the deadline.
+- Instructors can gift extra tokens to individual students and grant
+  manual extensions; see [Extensions](/staff/assignments/extensions).
+
+Before relying on late tokens, confirm that the course allotment is above 0;
+see [Extensions → Checking your setup](/staff/assignments/extensions#checking-your-setup).
+
+<Warning>
+Unchecking **Require students to apply late tokens before the original due
+date** while **Max late tokens** is `0` is a validation error — the form
+refuses to save and tells you the cap must be greater than zero. Set the
+cap first.
+</Warning>
+
+<Note>
+Students on an assignment with `max_late_tokens = 0` see *"(Late tokens
+cannot be used on this assignment)"* next to the due date. If you set the
+cap to `0` deliberately, say so in your own course materials.
+</Note>
+
+### NOT-GRADED submissions after the deadline
+
+**Allow NOT-GRADED submissions after deadline** lets a student keep
+pushing after the deadline as long as the commit message contains
+`#NOT-GRADED` (matched case-insensitively). Those submissions still run
+the autograder, so the student gets feedback, but they can never become
+the active graded submission.
+
+<Warning>
+The two defaults for this setting disagree. The create form pre-checks the
+box, so an assignment created in the browser allows `#NOT-GRADED`. An
+assignment created outside the web form — by the CLI, for instance —
+starts with it switched **off** unless it sets the value explicitly. Check
+the box rather than assuming its state, and do not tell students "this
+always works" without looking.
+</Warning>
+
+## Working together
+
+The **Working together** section controls whether students work
+individually or in groups. The three options are **Individually**,
+**In groups**, and **Individually or in groups**. Choosing either group
+option adds a **Smallest group** size, a **Largest group** size, a
+**Who forms groups** selector (students form their own groups, or
+instructors assign them), and an optional group formation deadline. All
+of that is documented in [Groups](/staff/assignments/groups).
+
+This section is hidden for non-code assignment kinds (quiz, exam, survey)
+that do not support groups.
+
+## Repositories
+
+The **Repositories** section appears for code-based assignment kinds. It
+controls how students get the code and what repository configuration is
+used.
+
+### How students get the code
+
+Within the **Code from a handout** kind, you can choose between two
+sub-options:
+
+- **Fresh copy of the handout** — the handout is a staff-only template.
+  Each student (or group) gets a fresh private copy. This is the default
+  and the setup the [student guide](/students/assignments/create-submission)
+  describes.
+- **Fork of the handout** — the handout is visible to students, and each
+  student's repository is a fork of it. Forks are the only mode that can
+  use pull-request submission.
+
+For **Continue a prior assignment**, a **Prior assignment** picker
+appears. The picker only offers assignments in the same class that have
+repositories. The prior assignment's handout is shared, so both
+assignments must have the same autograder setting.
+
+Notes that will save you a support ticket:
+
+- **The two no-repository kinds (File upload, Nothing to submit) hide the
+  repository tools.** *Repository Status*, *Rerun Autograder*, *Security
+  Audit*, and *Test Insights* disappear from the assignment's left-hand
+  nav, because there is nothing for them to act on.
+- **Changing the kind after students have repositories does not clean up
+  after itself.** Switching to a no-repository kind leaves the existing
+  student repositories in place; Pawtograder recognizes them as leftovers
+  and ignores pushes to them. Set the kind before the release date.
+
+### Autograder
+
+**Run the autograder** is checked by default for code assignments with
+repositories.
+
+With it on, the handout and every student repository include
+`.github/workflows/grade.yml`, and GitHub Actions grades pushes. What
+exactly triggers a run is decided by that workflow's own `on:` block, not
+by this checkbox — see
+[What Counts as a Submission](/staff/assignments/autograding#what-counts-as-a-submission).
+
+<Warning>
+The form's helper text for this checkbox says that with the autograder
+enabled, "a push with `#submit` in the commit message runs it." The
+`grade.yml` that the handout template ships has a `push:` trigger on
+`main`, so **every push is a submission and no marker is needed**. Your
+assignment's own `grade.yml` is the authority: read its `on:` block and
+tell students which rule applies to them.
+</Warning>
+
+With it off you get a "repo only" assignment: no `grade.yml` is installed,
+no Actions run, students never see a failing check, and **every push to
+the default branch becomes a submission for you to grade by hand**. A
+solution repository is still created for your reference solution and
+grading notes. Pushes to other branches are recorded in the commit history
+but are not submissions.
+
+The checkbox is forced off for pull-request submission mode and for
+no-repository kinds. A **Continue a prior assignment** assignment shares
+its source's handout repository, so it must have the same autograder
+setting as its source. The form warns inline, and saving is rejected if
+they disagree.
+
+### Branch rules
+
+The **Branch rules** settings row appears for code assignments with
+repositories. It controls the default branch of every student or group
+repository.
+
+- **Block force pushes** — **on by default.** This is why a student who
+  rebases and runs `git push --force` gets rejected by GitHub. It is a
+  frequent cause of "I can't push" reports where the student assumes they
+  have lost access to the repository.
+- **Require a pull request to change it** — off by default. *Uncommon.*
+  Note that this is branch protection on the student's own repository,
+  which is a different thing from pull-request [submission mode](#pull-requests).
+- **Reviews needed** — only shown when require-pull-request is on. An
+  integer from 0 to 5, and values outside that range are rejected; `0`
+  means no minimum. Default `0`.
+
+Branch rules are not available for Forgejo assignments.
+
+.
 - **Require an open pull request** — when enabled, having an open
   confirmed pull request is itself a graded condition.
 
@@ -309,8 +573,8 @@ Pull-request mode changes the submission rule completely. **A push to a
 pull-request-mode fork is ignored entirely, even with `#submit`** —
 Pawtograder records nothing at all for it. Pull-request mode also has no
 autograder (the checkbox is forced off), so those submissions never
-produce autograder results. Tell students explicitly that pushing is not submitting on this
-assignment.
+produce autograder results. Tell students explicitly that pushing is not
+submitting on this assignment.
 </Warning>
 
 ## Self-evaluation
