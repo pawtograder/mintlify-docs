@@ -237,18 +237,24 @@ in the same exception tables as extensions.
 
 ## Self-review deadlines and extensions
 
-A self-review normally follows the student's *final* due date. When
-**Release self-evaluation at** is blank, Pawtograder creates the review once
-that final due date has passed and sets its deadline to the final due date
-plus the self-evaluation's **Hours due after this assignment** offset. The
-final due date already includes the student's late tokens and manual
-extensions, so an extension granted before the review exists carries its
-deadline with it. No manual action is required.
+A self-review deadline is always computed as a fixed offset from the
+student's own final coding deadline. When **Release self-evaluation at**
+is blank, Pawtograder creates the review once that final due date has
+passed and sets its deadline to the final due date plus the
+self-evaluation's **Hours due after this assignment** offset. The final
+due date already includes the student's late tokens and manual extensions,
+so an extension granted before the review exists carries its deadline with
+it. No manual action is required.
 
 An extension granted *after* the self-review already exists also moves it:
 granting the exception shifts that student's review assignments for the
 assignment by the same interval. Note it shifts them whether or not the
 review has already been completed.
+
+**Students who finalized early are not moved** when the assignment's due
+date changes. Only a later positive exception from someone holding
+`grant_extensions` reopens a finalized student or group. A student's own
+late token never reopens a finalization.
 
 <Note>
 The two ways a self-review deadline moves do not behave the same way, and
