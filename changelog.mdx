@@ -6,6 +6,34 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 30, 2026
+
+#### Assignments
+- **Rebuilt New and Edit Assignment form** — The assignment form now starts with one question: what will students turn in? Eight kinds (Code from a handout, Continue a prior assignment, Pull request, File upload, Online quiz or worksheet, Paper exam or worksheet, Survey, Nothing to submit) set the repository mode and submission mode together, so a groups-only assignment can no longer be saved with repositories that can't be created. Only the settings the choice uses are shown. A side panel shows what Pawtograder sets up on save, on release, and on the due date, and what is left for the instructor to do. See [Assignment Configuration](/staff/assignments/configuration) ([#1539](https://github.com/pawtograder/platform/pull/1539))
+
+#### Gradebook
+- **Grade ladders, modifiers, categorical scales, and prescriptive student/instructor views** — Gradebook columns can now carry a categorical scale (named labels with semantic tones, such as Meets Expectations / Approaching / Not Approaching). A grading policy stored on the gradebook declares letter tiers, requirements, modifiers (bonuses, rescues, caps), and retake budgets. Students see a standing summary strip, a modifier bar with click-to-simulate controls, a prescriptive grade ladder, and a Topic × Milestone matrix. Instructors get a triage bar with live counts, pinned standing columns, a Student Progress Inspector, and a Grading Policy dialog with starter templates. Supports band grading, specifications grading, and threshold grading. See [Gradebook](/staff/gradebook) ([#1495](https://github.com/pawtograder/platform/pull/1495))
+- **What-If improvements** — Columns with a categorical scale now show label buttons in What-If mode instead of a number input. A **Reset What-If** button clears all simulations at once. The Incomplete Values banner now distinguishes projections (items not yet graded) from warnings (missing or closed-blank items) ([#1549](https://github.com/pawtograder/platform/pull/1549))
+
+#### Deadlines and late tokens
+- **Group deadlines, group late tokens, and early finalization** — A group's deadline is now the latest of its active members' individual deadlines plus the group's own exceptions. Group late tokens require one active member with balance; every member is charged. Early finalization is now an explicit flag: only `finalize_submission_early` sets it, and a staff-entered negative exception only shortens a deadline without finalizing. A finalized student or group stays finalized when the due date moves; only a later positive exception from someone holding `grant_extensions` reopens them. See [Extensions](/staff/assignments/extensions) ([#1545](https://github.com/pawtograder/platform/pull/1545))
+
+#### Submissions
+- **Ingestion leases, deferred activation, and readiness gating** — File ingestion now runs under a short, renewable lease. A new submission becomes active only once its files land, and never displaces a graded submission while it is still syncing. Rejected submissions are deleted through a storage-deletion outbox. Reviews can't be assigned on a submission that is still syncing, has no files, was rejected, has an unfinalized exam scan, or has a newer version syncing. The PR panel shows sync status and offers "Retry file sync" on the newest pending version ([#1544](https://github.com/pawtograder/platform/pull/1544))
+
+#### Self-review
+- **Self-review due dates stay in sync with the coding deadline** — Self-review due dates now follow the coding deadline correctly: editing or deleting an extension moves the self-review, a due-date change shifts each student's self-review by the change in their lab-adjusted deadline, and a submission whose files landed after the deadline gets its self-review window from when the files landed. The every-minute cron now processes one class per statement (a failing class is retried next minute without stopping the others), creates review assignments in the same run, and skips submissions not yet ready for review. The daily repo analytics refresh is also restored ([#1546](https://github.com/pawtograder/platform/pull/1546))
+
+#### Calendar
+- **Staff events and unreleased assignments hidden from public ICS feed** — The public calendar subscription feed no longer includes staff-only events or assignments that have not been released to students ([#1563](https://github.com/pawtograder/platform/pull/1563))
+
+#### Bug fixes
+- **Office hours karma page no longer crashes after adding a note** — Adding a karma note no longer sends the page to the error boundary ([#1550](https://github.com/pawtograder/platform/pull/1550))
+- **LLM hint rate limiting** — The AI hint system now enforces the `assignment_total` limit and fails closed on rate-limit query errors ([#1194](https://github.com/pawtograder/platform/pull/1194))
+- **Recover push-direct submissions wrongly rejected as empty** — A script is available to recover push-direct submissions that were incorrectly rejected as empty ([#1049](https://github.com/pawtograder/platform/pull/1049))
+
 ## August 2026
 
 ### August 19, 2026

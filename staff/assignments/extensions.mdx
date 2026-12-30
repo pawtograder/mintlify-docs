@@ -104,8 +104,12 @@ by hand with a token cost count as used tokens.
 ### Late tokens on group assignments
 
 A group extension records **one** due-date exception, against the group,
-and it moves the deadline once for the whole group. But the token
-cost is not shared: **every member of the group is charged a token.**
+and it moves the deadline once for the whole group. The group's deadline
+is the **latest** of its active members' individual deadlines (each
+member's lab-based due date plus their own exceptions, floored at zero)
+plus the group's own exceptions.
+
+Token cost is not shared: **every member of the group is charged a token.**
 Every balance calculation attributes a group exception to all of that
 group's members, and the instructor roster view fans the charge out the
 same way. The in-product dialog says so too — "all group members will have
@@ -118,6 +122,10 @@ further into deficit against the class allowance. The student-facing
 page describes the same behavior; if you expected group extensions to cost
 one token total, budget your **Late Tokens Per Student** allotment
 accordingly.
+
+A group member cannot spend an individual late token on a group assignment
+— only a group-scoped token applies. If a student is in a group, their
+personal-repository pushes are also rejected before any token is spent.
 
 ## Granting a manual extension
 
@@ -240,9 +248,16 @@ extensions, so an extension granted before the review exists carries its
 deadline with it. No manual action is required.
 
 An extension granted *after* the self-review already exists also moves it:
-granting the exception shifts that student's review assignments for the
-assignment by the same interval. Note it shifts them whether or not the
+the self-review is resynced to the due date the cron would create it with
+(from the new coding deadline, or `release_at` + offset + extensions). The
+sync only ever moves a self-review **later** — removing or reducing an
+extension never shortens it. Note that the sync runs whether or not the
 review has already been completed.
+
+For a submission made on time whose files landed after the deadline (for
+example, a push-direct submission whose ingestion finished late), the
+self-review window starts when the files landed, not at the already-elapsed
+deadline.
 
 <Note>
 The two ways a self-review deadline moves do not behave the same way, and
