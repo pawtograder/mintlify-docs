@@ -6,6 +6,43 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 30, 2026
+
+#### Assignments
+- **Rebuilt assignment create and edit form** — The New and Edit Assignment forms now start by asking what students will turn in. Eight kinds (Code from a handout, Continue a prior assignment, Pull request, File upload, Online quiz or worksheet, Paper exam or worksheet, Survey, and Nothing to submit) set the repository mode and submission mode together, so an invalid combination can no longer be saved. Only the settings that apply to the chosen kind are shown. A side panel explains what Pawtograder will set up on save, at release, and at the due date. The edit form shows release and repository status, flags a missing handout, and offers to fix it or switch to "Nothing to submit" ([#1539](https://github.com/pawtograder/platform/pull/1539))
+
+#### Gradebook
+- **Grade ladders, categorical scales, and prescriptive student views** — Instructors can configure a grading policy (a letter-grade ladder with requirements, modifiers, retake budgets, and triage filters) on any gradebook. Students see a standing summary strip, a modifier bar with click-to-simulate bonuses and rescues, a prescriptive grade ladder showing exactly what is still needed for each tier, and a Topic x Milestone matrix for recurring assessments. Individual columns can carry categorical scales (e.g. Meets / Approaching / Not Approaching) shown as colored pills. Columns can be pinned, scheduled to close automatically, and marked optional for completeness. The instructor table gains triage filter chips, pinned standing columns, per-column scale distributions, a Student Progress Inspector, and a Grading Policy dialog with built-in templates. See [Gradebook](/staff/gradebook) ([#1495](https://github.com/pawtograder/platform/pull/1495))
+
+#### Grading
+- **Course grading profiles and automatic grading assignment** — Instructors can create reusable course grading profiles (assignee pool, grader subset, review due offset) and link assignments to them. A profile marked as the course default is automatically adopted by newly created assignments. The Auto-Assignment tab on each assignment's Grading Assignments page lets you enable automatic review distribution after each student's effective due date passes, with a five-minute cron and a Run Now button. See [Assigning Grading Tasks](/staff/assignments/grading-assignments#automatic-grading-assignment) ([#1530](https://github.com/pawtograder/platform/pull/1530))
+- **Course-wide grading reminders** — Before-due and overdue grading reminder emails can be configured under Course Settings → Grading Automation → Grading Reminders, with configurable lead windows, repeat intervals, CC modes, and Reply-To addresses ([#1530](https://github.com/pawtograder/platform/pull/1530))
+- **Self-review status column on Assignment Home** — The instructor submissions table shows each student's self-review status (Completed, In Progress, Late, Pending, or dash). The column has a show/hide checkbox and a multi-select filter. Releasing under a Self Review filter checks statuses in the database at the moment of release; a partner outside the filter blocks the release and is named in the message ([#1532](https://github.com/pawtograder/platform/pull/1532))
+- **Manual grading pending notice for students** — Students see "Manual grading pending" on the assignment list, assignment page, and Grade tab until their grading review is released, in every rubric mode including penalty-only. Staff see a "Provisional" badge on unreleased totals ([#1532](https://github.com/pawtograder/platform/pull/1532))
+
+#### Deadlines and extensions
+- **Group deadlines** — A group's effective deadline is the latest of its active members' individual deadlines plus any group-level exceptions. Disabled members do not count. The group deadline is computed by the server and shown to each member ([#1545](https://github.com/pawtograder/platform/pull/1545))
+- **Early finalization** — Finalizing a submission early now records an explicit `is_early_finalization` flag. Moving the due date later does not reopen a finalized student or group; only an instructor-granted positive extension does. A group is finalized only by a group-scoped exception; a member's individual finalization does not cap the group ([#1545](https://github.com/pawtograder/platform/pull/1545))
+- **Group late tokens** — One active member with balance is enough to spend a group token; the token counts against every member's course allowance. A group member cannot take an individual token on a group assignment ([#1545](https://github.com/pawtograder/platform/pull/1545))
+- **Self-review deadlines follow the coding deadline** — Self-review due dates now resync whenever an extension is granted, edited, or deleted, and when the assignment's due date or lab offset changes. The shift only ever moves the deadline later. For group assignments, the self-review follows the group's effective deadline ([#1546](https://github.com/pawtograder/platform/pull/1546))
+
+#### Submissions
+- **Submission ingestion leases and deferred activation** — File ingestion now runs under a short renewable lease. A new submission becomes active only once its files have landed, and never displaces a graded submission while it is still syncing. Rejected submissions are deleted cleanly. The PR panel shows sync status and offers "Retry file sync" on the newest pending version. Review assignment pages hide submissions that are still syncing, have no files, or have a newer version syncing ([#1544](https://github.com/pawtograder/platform/pull/1544))
+
+#### Assignment Home
+- **Compact header and setup/readiness drawer** — The Assignment Home header is now a single card with a lifecycle badge, schedule metadata, and inline repository links. A readiness pill (e.g. "Ready for students 7/7") opens a slide-over drawer with the full repository setup status, the readiness checklist, and Retry actions. The alert that previously appeared on every tab is now suppressed on Assignment Home itself and kept on sub-tabs with a link back ([#1534](https://github.com/pawtograder/platform/pull/1534))
+
+#### Office hours
+- **Queue schedule help in create/edit dialogs** — The create and edit queue dialogs now explain where a queue's schedule comes from and link to Course Settings → Integrations → Calendar ([#1528](https://github.com/pawtograder/platform/pull/1528))
+- **Per-queue help request notification overrides** — Staff can mute a busy queue while keeping notifications on for other queues. The Notification Settings dialog shows a per-queue override list under the class-wide setting. The regrade request notification default is now All regardless of Discord status, since Discord never posts regrade request comments ([#1528](https://github.com/pawtograder/platform/pull/1528))
+- **Course Settings renamed to Integrations** — The Discord and calendar settings page is now labeled "Integrations" in the navigation. The route (`/manage/discord`) is unchanged ([#1528](https://github.com/pawtograder/platform/pull/1528))
+
+#### Bug fixes
+- **Feedbot rate limits now enforced correctly** — The assignment-total count query was missing an embed that caused PostgREST to reject the submissions filters, so the limit was silently skipped. The cooldown is now scoped per student or group (not assignment-wide), and all three rate-limit queries fail closed on database errors ([#1194](https://github.com/pawtograder/platform/pull/1194))
+- **Push-direct submissions wrongly rejected as empty recovered** — Push-direct submissions that were incorrectly rejected as empty can now be recovered by re-running the grading workflow ([#1049](https://github.com/pawtograder/platform/pull/1049))
+
 ## August 2026
 
 ### August 19, 2026

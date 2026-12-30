@@ -10,6 +10,89 @@ icon: "table"
   <img src="/images/staff/gradebook-grid-1787282079132.png" alt="Gradebook grid with one row per student, Class Section and Lab Section columns, two assignment columns showing Max 100, a Skill #12 column marked with a lock icon, calculated skills columns, and a footer with Download Gradebook, Import Columns, and Add Column" />
 </Frame>
 
+## Grading Policies and Grade Ladders
+
+Pawtograder supports configuring a **grading policy** — a letter-grade
+ladder with requirements, modifiers, and retake budgets — that explains
+your calculated columns to students and powers prescriptive progress
+views. The policy is stored as JSON on the gradebook and is evaluated
+read-only: it never changes a stored grade.
+
+### Setting up a grading policy
+
+Click **Grading Policy** in the gradebook toolbar to open the three-tab
+dialog:
+
+- **Policy & Ladder JSON** — paste or edit the JSON ladder. Starter
+  templates for band grading (CS 4130), specifications grading (CS 2000),
+  and threshold grading (CS 2100) are available. The dialog validates the
+  JSON as you type and warns about column slugs that do not exist in the
+  gradebook.
+- **Display & Visibility** — choose which standing summary cards students
+  see (highest reachable, current standing, earned so far), the default
+  bonus projection mode, and how the instructor table renders scale labels
+  (colored pills, tinted cells, or plain text).
+- **Triage Filters** — configure the quick-filter chips that appear above
+  the instructor table.
+
+### What students see
+
+When a gradebook has a grading policy, the student gradebook page shows:
+
+- A **Standing Summary** strip at the top with the highest reachable
+  grade (or current standing once all tracked items close), optional
+  earned-so-far / band summary, and any pinned columns.
+- A **Bonuses / Rescues & Caps** bar listing each modifier's live state.
+  Students can click a bonus or rescue to simulate earning or missing it.
+- A **Grade Ladder** listing every tier from best to worst with its
+  status and exactly what is still needed.
+- A **Topic × Milestone matrix** or collapsible group summaries when the
+  gradebook uses topics and groups.
+
+### Categorical scales
+
+Individual columns can carry a **categorical scale** — a mapping from
+numeric scores to named labels with colors (for example, `2 = Meets
+Expectations`, `1 = Approaching`, `0 = Not Approaching`). To add a scale,
+open the column editor and expand **Display & grading policy**.
+
+With a scale set:
+
+- Students see the label as a colored pill instead of a raw number.
+- The instructor table shows the label in the configured cell style.
+- What-If mode lets students pick a label instead of typing a number.
+- The grade ladder can count how many items are at each level.
+
+### Pinned columns
+
+Set a **Pin order** on a column (a non-negative integer; lower appears
+first) to freeze it immediately to the right of **Student Name** in the
+instructor table and surface it as a card at the top of the student
+gradebook. Use it for key standing columns like a final letter grade or
+a skills count.
+
+### Scheduled close dates
+
+Set **Closes at** on a column to have it close automatically at a
+specific date and time. Once closed, blank scores count as missing in
+the grade ladder and in calculated columns, without locking the column
+by hand. The gradebook recalculates dependent columns automatically when
+the deadline passes.
+
+### Optional for completeness
+
+Check **Optional: a blank score here never makes a calculated column
+incomplete** on items that many students legitimately leave blank — such
+as an optional rescue oral exam or extra-credit column. Leaving it blank
+will not trigger an *Incomplete* warning on calculated columns that
+depend on it.
+
+### Configuration history
+
+Click **Config History** in the gradebook toolbar to see an audited log
+of every change to the grading policy, columns, groups, and topics, with
+actor attribution and field-level diffs.
+
 ## Column Semantics
 
 In the Pawtograder gradebook system, **columns** represent individual grade components that collectively form a student's overall course performance. Each column is defined by a unique slug identifier, a human-readable name, and a maximum score, but their power lies in their flexibility for grade calculation and data sources.
@@ -51,6 +134,18 @@ Staff-only columns are useful for internal grading calculations, curve adjustmen
 When you release or unrelease a gradebook column, Pawtograder automatically enqueues recalculation for all columns that depend on it. This ensures that calculated columns (those using expressions) always reflect the current visibility state and scores of their source columns. For example, if you have a "Final Grade" column that references "Homework Average," releasing the homework average will trigger the final grade to recalculate for all students, ensuring they see accurate totals based on what's now visible to them.
 
 ## Managing Columns
+
+### Groups and collapsed summaries
+
+Columns can be organized into **groups** and **topics** for display in
+both the instructor table and the student gradebook. Open a group's `⋮`
+menu and choose **Summary & collapsed display…** to configure:
+
+- **Summary column** — the column shown on the collapsed group header
+  (for example, a topic standing or a band count). Can be any column in
+  the gradebook, even one outside the group.
+- **When collapsed, show** — choose between *Automatic*, *Summary
+  column*, *Status counts* (e.g. `4/5 Met`), or *Latest graded column*.
 
 ### Reordering Columns
 

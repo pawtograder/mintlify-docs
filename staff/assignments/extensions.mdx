@@ -119,6 +119,38 @@ page describes the same behavior; if you expected group extensions to cost
 one token total, budget your **Late Tokens Per Student** allotment
 accordingly.
 
+### Group deadlines
+
+For group assignments, a group's effective deadline is the **latest** of
+its active members' individual deadlines, plus any group-level exceptions.
+Each member's individual deadline is their lab-section date (in the
+section's own time zone) plus their own extensions. Disabled (dropped)
+members do not count toward the group deadline.
+
+This means granting one member a longer extension can move the whole
+group's deadline. The group's deadline is computed by the server and
+shown to each member on their assignment page.
+
+### Early finalization
+
+A student can close their submission early and start their self-review
+before the assignment deadline using **Finalize Submission Early** on the
+assignment page. Once finalized:
+
+- The student's deadline is fixed at the moment of finalization. Moving
+  the assignment's due date later, or granting a late token, does not
+  reopen the submission unless an instructor grants a positive extension
+  explicitly.
+- For group assignments, finalizing records the finalization against the
+  group. A group member's own late token does not reopen a group
+  finalization; only an instructor-granted positive exception does.
+- An instructor can reopen a finalized student or group by granting a
+  positive extension. The student can then finalize again, which reuses
+  their existing self-review.
+
+See [Self-review deadlines and extensions](#self-review-deadlines-and-extensions)
+for how finalization interacts with self-review deadlines.
+
 ## Granting a manual extension
 
 From **Manage Due Date Exceptions**, click **Adjust Due Date** on the
@@ -240,21 +272,33 @@ extensions, so an extension granted before the review exists carries its
 deadline with it. No manual action is required.
 
 An extension granted *after* the self-review already exists also moves it:
-granting the exception shifts that student's review assignments for the
-assignment by the same interval. Note it shifts them whether or not the
-review has already been completed.
+granting the exception shifts that student's self-review deadline to the
+new coding deadline plus the offset. The shift only ever moves the deadline
+**later** — removing or shortening an extension does not shorten the
+self-review deadline.
+
+For group assignments, the self-review deadline follows the group's
+effective deadline (the latest of its active members' deadlines). A
+member's own extension can therefore move the whole group's self-review
+deadline if it becomes the new group maximum.
+
+For submissions made on time whose files landed after the deadline (for
+example, a pull-request submission whose file sync completed late), the
+self-review window starts when the files landed, not at the already-elapsed
+deadline.
 
 <Note>
 The two ways a self-review deadline moves do not behave the same way, and
 it is worth knowing which one you are using.
 
 - **Granting a due-date exception** (a late token, a manual extension)
-  shifts the student's review assignments **even if the review is already
-  complete**, and **regardless of review round** — so it moves that
-  student's *grading*-round review assignments for the assignment too, not
-  only the self-review.
+  resyncs the student's self-review deadline to the new coding deadline
+  plus the offset. It only ever moves the deadline later, and it does not
+  affect other review rounds (grading reviews, code walks, etc.).
 - **Editing the assignment's own due date** shifts only *self-review*
-  review assignments, and only ones that are **not yet completed**.
+  review assignments, and only ones that are **not yet completed**. The
+  shift is the change in the assignee's lab-adjusted deadline, computed
+  once per lab section.
 </Note>
 
 ### Assignments with an explicit self-review release time
