@@ -444,6 +444,126 @@ customLabel(100 * score / max_score, [
 `customLabel` returns the value from the first row whose threshold the input meets or exceeds, so list thresholds from highest to lowest. If no row matches, it returns the literal string `Error`.
 </Warning>
 
+## Grading Policy (Ladders, Modifiers, and Categorical Scales)
+
+Pawtograder supports specifications grading, mastery/skills grading,
+band-based grading, and multi-threshold letter-grade tables through a
+**grading policy** stored on the gradebook. The policy is strictly
+read-only: it explains your calculated columns and powers student
+prescriptions, but it never changes a stored score.
+
+### Categorical scales
+
+A **categorical scale** gives each numeric score a named label and a
+semantic tone. Use a scale whenever a column's stored number represents a
+mastery level rather than points — for example, `2 = Meets Expectations`,
+`1 = Approaching Expectations`, `0 = Not Approaching`.
+
+To add a scale, open a column's menu → **Edit column** → **Display &
+grading policy** → **Categorical scale**. You can pick a preset (Binary,
+3-level code walk, 4-level exam, 3-level skills), import from an existing
+`customLabel(...)` render expression, or edit rows manually. Each entry
+has a **Score**, **Label**, optional **Short label** (used in compact
+table cells), and **Tone** (`success`, `warning`, `danger`, `info`,
+`neutral`).
+
+When a column has a scale, students see the label as a colored pill
+instead of a raw number, and with What-If enabled they pick a label
+instead of typing a number.
+
+### Column lifecycle settings
+
+The **Display & grading policy** section of the column editor also
+includes:
+
+- **Show the maximum score** — uncheck to hide the `/max` suffix when the
+  label itself is the grade.
+- **Optional for completeness** — a blank score here never makes a
+  calculated column incomplete. Use this for optional items like an oral
+  check rescue or extra-credit column.
+- **Closed** (`is_locked`) — marks the column final. A blank in a closed
+  column counts as missing in the grade ladder.
+- **Closes at** — a scheduled close timestamp. The column closes
+  automatically when this date passes, without manual locking. Dependent
+  columns recalculate automatically.
+- **Pin order** — a positive integer that pins the column in the student
+  standing summary strip and freezes it next to Student Name in the
+  instructor table. Lower numbers appear first.
+
+### Grading policy (letter ladder)
+
+Click **Grading Policy** in the gradebook toolbar to open the policy
+editor. The editor has three tabs:
+
+- **Display & Visibility** — configure which standing summary cards
+  students see, the default projection mode, which frozen standing
+  columns appear in the instructor table, and instructor cell style
+  (colored pills, tinted cells, or plain text).
+- **Triage Filters** — toggle built-in triage chips on/off or add custom
+  JSON predicates.
+- **Policy & Ladder JSON** — edit the policy as JSON, with live
+  validation and starter templates for CS 4130 (band grading), CS 2000
+  (specifications grading), and CS 2100 (threshold grading).
+
+The policy defines **tiers** (letter grades from best to worst), each
+with **requirements** over column slugs (globs like `skill-*` work), plus
+optional **modifiers** (bonuses, rescues, caps) and **shared retake
+budgets**. The policy never changes stored scores; it reads them and
+explains what each student still needs.
+
+### Student gradebook with a policy
+
+When a gradebook has a grading policy or categorical scales, the student
+gradebook shows:
+
+- **Standing summary strip** — the highest reachable grade (or current
+  standing once all tracked items close), earned-so-far band, and any
+  pinned columns.
+- **Modifiers bar** — bonuses, rescues, and caps with their current
+  state. With What-If enabled, students can click a modifier to simulate
+  earning or missing it.
+- **Grade ladder** — every tier from best to worst, with its status and
+  exactly what the student still needs for each.
+- **Topic × Milestone matrix** — for courses with recurring topics across
+  milestone groups, a compact table where students can simulate grades
+  directly.
+
+### Instructor triage
+
+When a gradebook has a grading policy or categorical scales, a **Triage**
+bar appears above the instructor table with live counts. Built-in chips
+include: **Cannot reach top**, **Relies on bonus**, **Capped**, **Bonus
+missed**, **Eligible for rescue**, **Has unmet item**, **Needs
+follow-up**, and **Missing work**. A **Cannot reach tier…** selector lets
+you filter for students who cannot reach any specific tier.
+
+Click any student's name (or any standing summary cell) to open the
+**Student Progress Inspector**, which shows the student's ladder
+evaluation, items needing attention, and a preview of the student's own
+gradebook page.
+
+### Configuration history
+
+Click **Config History** in the gradebook toolbar to see an audited log
+of every change to the grading policy, columns (scales, locking,
+expressions, pinning), groups, and topics. Each entry shows who changed
+what and when, with scalar before/after diffs.
+
+### CLI support
+
+The `pawtograder gradebook` CLI supports all policy and scale settings:
+
+- `gradebook policy get|validate|set|clear` — manage the grading policy
+- `gradebook columns lock|unlock` — bulk close/reopen columns
+- `gradebook columns create|update` — set `--scale`, `--locked`,
+  `--closes-at`, `--pin-order`, `--optional-for-completeness`
+- `gradebook schema simulate` — simulate a draft schema against synthetic
+  or real student scenarios without saving
+- `gradebook policy test` — test a draft policy against scenarios
+- `gradebook export --include-policy` — append policy summary columns
+  (Policy Earned, Policy Highest Reachable, Policy Without Bonuses,
+  Policy Flags) to the CSV export
+
 ## Exporting Grades
 
 You can export gradebook data to CSV for external analysis or record-keeping. The export is built in the browser from data already loaded, so it downloads immediately.
@@ -451,15 +571,14 @@ You can export gradebook data to CSV for external analysis or record-keeping. Th
 ### How to Export
 
 1. Click the **Download Gradebook** button at the bottom of the gradebook page
-2. Optionally check **Use render expressions in CSV**
+2. Optionally check **Use render expressions in CSV** and/or **Include grading policy summary**
 3. Click **Download CSV**
 
 ### Export Options
 
-Both options export the same set of students and columns; they differ only in how each cell is formatted.
-
 1. **Default**: every cell is the stored numeric score, with any manual override applied. Score expressions are never exported; only their results.
-2. **Use render expressions in CSV**: for columns that have a render expression, the cell holds the *rendered string* that the gradebook displays, such as `A` or `✔️`, rather than a number. Columns without a render expression still export their numeric score.
+2. **Use render expressions in CSV**: for columns that have a render expression or a categorical scale, the cell holds the *rendered string* that the gradebook displays, such as `A` or `Meets Expectations`, rather than a number.
+3. **Include grading policy summary**: appends four columns — **Policy Earned**, **Policy Highest Reachable**, **Policy Without Bonuses**, and **Policy Flags** — for each student. Only available when the gradebook has a grading policy.
 
 <Note>
 The rendered export produces text, not numbers. Pick it when you want a human-readable transcript; leave it unchecked when the file feeds a spreadsheet formula or another grading system.
