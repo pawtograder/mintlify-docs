@@ -248,9 +248,16 @@ extensions, so an extension granted before the review exists carries its
 deadline with it. No manual action is required.
 
 An extension granted *after* the self-review already exists also moves it:
-granting the exception shifts that student's review assignments for the
-assignment by the same interval. Note it shifts them whether or not the
+the self-review is resynced to the due date the cron would create it with
+(from the new coding deadline, or `release_at` + offset + extensions). The
+sync only ever moves a self-review **later** — removing or reducing an
+extension never shortens it. Note that the sync runs whether or not the
 review has already been completed.
+
+For a submission made on time whose files landed after the deadline (for
+example, a push-direct submission whose ingestion finished late), the
+self-review window starts when the files landed, not at the already-elapsed
+deadline.
 
 <Note>
 The two ways a self-review deadline moves do not behave the same way, and
