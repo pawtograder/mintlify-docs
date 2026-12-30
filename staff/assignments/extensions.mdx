@@ -111,13 +111,19 @@ group's members, and the instructor roster view fans the charge out the
 same way. The in-product dialog says so too — "all group members will have
 a token deducted."
 
-The corollary is that **only the acting student's balance is checked.** A
-teammate with zero tokens left does not block the group, and will simply go
-further into deficit against the class allowance. The student-facing
+The corollary is that **only one active member needs a balance.** A
+teammate with zero tokens left does not block the group, as long as at
+least one active member has both assignment and course balance. The student
+who requests the token must have balance; a member with none cannot request
+on behalf of the group. The student-facing
 [Late Tokens and Extensions](/students/assignments/late-tokens-and-extensions)
 page describes the same behavior; if you expected group extensions to cost
 one token total, budget your **Late Tokens Per Student** allotment
 accordingly.
+
+A group member cannot spend an individual token on a group assignment.
+`apply_late_token_extension` refuses individual tokens for group members
+before any charge is made.
 
 ## Granting a manual extension
 
@@ -231,18 +237,24 @@ in the same exception tables as extensions.
 
 ## Self-review deadlines and extensions
 
-A self-review normally follows the student's *final* due date. When
-**Release self-evaluation at** is blank, Pawtograder creates the review once
-that final due date has passed and sets its deadline to the final due date
-plus the self-evaluation's **Hours due after this assignment** offset. The
-final due date already includes the student's late tokens and manual
-extensions, so an extension granted before the review exists carries its
-deadline with it. No manual action is required.
+A self-review deadline is always computed as a fixed offset from the
+student's own final coding deadline. When **Release self-evaluation at**
+is blank, Pawtograder creates the review once that final due date has
+passed and sets its deadline to the final due date plus the
+self-evaluation's **Hours due after this assignment** offset. The final
+due date already includes the student's late tokens and manual extensions,
+so an extension granted before the review exists carries its deadline with
+it. No manual action is required.
 
 An extension granted *after* the self-review already exists also moves it:
 granting the exception shifts that student's review assignments for the
 assignment by the same interval. Note it shifts them whether or not the
 review has already been completed.
+
+**Students who finalized early are not moved** when the assignment's due
+date changes. Only a later positive exception from someone holding
+`grant_extensions` reopens a finalized student or group. A student's own
+late token never reopens a finalization.
 
 <Note>
 The two ways a self-review deadline moves do not behave the same way, and

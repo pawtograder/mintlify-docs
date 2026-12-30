@@ -109,17 +109,58 @@ When gradebook columns use expressions that reference other columns, Pawtograder
 
 The result is that calculated grades stay current even during heavy activity, such as several graders entering scores at once, without one worker clobbering another's results.
 
+## Grading policy (ladders and categorical scales)
+
+Pawtograder supports specifications grading, mastery/skills grading, band-based grading, and multi-threshold letter-grade tables through two complementary features: **categorical scales** on individual columns and a **grading policy** (ladder) on the gradebook.
+
+### Categorical scales
+
+A categorical scale gives each numeric score a named label and a color tone. Once a column has a scale, students see a colored pill (for example "Meets Expectations" or "Not met") instead of a raw number, and What-If lets them pick a label rather than type a number.
+
+To add a scale, open the column menu → **Edit column** → **Display & grading policy**. Choose a preset (Binary, 3-level code walk, 4-level exam, 3-level skills) or build your own. Each entry has a numeric value, a full label, an optional short label for compact views, and a tone (`success`, `warning`, `danger`, `info`, or `neutral`).
+
+Additional column settings in the same section:
+
+- **Show the maximum score** — uncheck to show only the label, not the raw score.
+- **Optional for completeness** — a blank score here never makes a calculated column incomplete. Use this for optional oral checks or extra-credit items.
+- **Closed** — blank scores count as missing in the grade ladder and in calculated columns. Use this to lock a finished column.
+- **Closes at** — a scheduled close timestamp. The column closes automatically when this time passes, without any manual action.
+- **Pin order** — a positive integer that pins the column to the left of the instructor table and to the top of the student gradebook. Lower numbers appear first.
+
+### Grading policy
+
+A grading policy is a JSON document stored on the gradebook that declares your letter tiers, requirements, modifiers (bonuses, rescues, caps), and retake budgets. It is strictly read-only: it never changes stored scores. It powers the student's prescriptive grade ladder, the instructor triage bar, and the Student Progress Inspector.
+
+To configure the policy, click **Grading Policy** in the gradebook toolbar. The dialog has three tabs:
+
+- **Display & Visibility** — which standing summary cards students see, the default bonus projection mode, and which frozen standing columns appear in the instructor table.
+- **Triage Filters** — customize the quick-filter chips above the instructor table.
+- **Policy & Ladder JSON** — the policy itself, with live validation and starter templates for band grading, specifications grading, and threshold grading.
+
+When a gradebook has a policy, the student gradebook shows:
+
+- A **Standing Summary** strip at the top with the highest reachable grade (or current standing once items close), optional earned-so-far band, and any pinned columns.
+- A **Bonuses / Rescues & Caps** bar with each modifier's live state. Students can click open bonuses or rescues to simulate earning or missing them.
+- A **Grade Ladder** listing every tier from best to worst with its status and exactly what the student still needs.
+- A **Topic × Milestone / Attempt matrix** when recurring topics span multiple milestone groups.
+
+The instructor table gains a **Triage** bar with live counts, frozen standing summary columns, and a **Student Progress Inspector** (click any student's name) showing their ladder evaluation and a preview of their student view.
+
+### Gradebook configuration history
+
+Every change to the grading policy, column scales, locking, pinning, expressions, groups, and topics is logged automatically. Click **Config History** in the gradebook toolbar to browse changes by scope, search by field or actor, and inspect before/after JSON snapshots.
+
 ## "What If" Grade Calculations
 
 What-If is a **student-facing** mode that lets students explore hypothetical grade scenarios by temporarily adjusting their own scores. It answers questions like "What grade do I need on the final exam to get an A?" or "How will my grade change if I skip this assignment?"
 
 When a student uses What-If:
 
-- They can click any grade card that is not itself calculated from other gradebook columns and type a hypothetical score. Columns that depend on other columns are read-only, since those are the ones What-If recomputes.
+- They can click any grade card that is not itself calculated from other gradebook columns and type a hypothetical score. Columns with a categorical scale show label buttons instead of a number input. Columns that depend on other columns are read-only, since those are the ones What-If recomputes.
 - Calculated columns update immediately to reflect the hypothetical scenario.
 - All changes are temporary and client-side only. No actual grades are modified.
 - Simulated cards are highlighted with an info background so they stand out from real grades.
-- To undo a simulation, clear the input for that grade. There is no bulk reset control.
+- To undo a simulation, clear the input for that grade. A **Reset What-If** button clears all simulations at once.
 - A grade that has a staff override is never replaced by a simulation.
 
 You enable What-If for students under [**Course Settings → Feature flags**](/staff/feature-flags) ("Student gradebook What-If"). It is off by default. When disabled, the student gradebook is view-only and shows a banner saying so.
