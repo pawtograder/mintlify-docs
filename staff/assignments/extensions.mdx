@@ -119,18 +119,43 @@ page describes the same behavior; if you expected group extensions to cost
 one token total, budget your **Late Tokens Per Student** allotment
 accordingly.
 
+### Group deadline calculation
+
+For group assignments, a group's effective deadline is the **latest** of
+all its active members' individual deadlines. Each member's individual
+deadline is their lab-based due date plus their own exceptions plus the
+group's shared exceptions. The group deadline is then the maximum across
+all members.
+
+This means that if one group member has a student-wide extension that
+pushes their personal deadline later than their teammates', the whole
+group benefits from that later deadline. The **Manage Due Date
+Exceptions** page shows a **Final Due Date** column that reflects this,
+with a "(shared group deadline)" badge on rows where a member's deadline
+comes from a teammate's later individual deadline rather than their own.
+
 ## Granting a manual extension
 
 From **Manage Due Date Exceptions**, click **Adjust Due Date** on the
-student's (or group's) row. The dialog accepts either:
+student's (or group's) row. The dialog shows the student's current due
+date (including any early finalization) and accepts either:
 
 - A **Target Due Date** (date picker) — choose the new deadline directly.
+  The hours and minutes fields update automatically to match.
 - **Hours Extended** and **Minutes Extended** — extend by a duration
-  rather than choosing an end time.
+  rather than choosing an end time. The target date field updates
+  automatically to match.
 
 Use **Tokens to Consume** if you want the extension to be billed
 against the student's late-token balance, or leave it at 0 for a free
 extension. Confirm with **Add Due Date Exception**.
+
+<Note>
+If a student has finalized their submission early, the dialog shows the
+finalized deadline as the current due date, but notes the uncapped
+deadline in parentheses. Adding an extension reopens the deadline
+relative to the uncapped date, not the finalization moment.
+</Note>
 
 <Warning>
 The **Notes** field is not private. Its helper text reads "Visible to the
@@ -149,6 +174,22 @@ and the **Student** alongside **Hours**, **Minutes**, **Tokens Consumed**,
 and a **Note**. Same result, one screen for the whole course, which is
 convenient when you are entering several exceptions on different
 assignments at once.
+
+### Bulk extensions
+
+To extend multiple students or groups at once, use the checkboxes on
+**Manage Due Date Exceptions** to select rows, then click either:
+
+- **Add extension** — adds the same number of hours and minutes to each
+  selected student's or group's current deadline.
+- **Set due date to…** — sets every selected student's or group's
+  deadline to a specific date and time.
+
+Both dialogs accept a **Tokens to Consume** value and a **Note**. For
+group rows, the extension is applied to the group, and every member is
+charged the token cost. The selection collapses duplicate group members
+automatically, so selecting two members of the same group extends that
+group only once.
 
 ## Granting a student-wide extension
 
