@@ -26,6 +26,42 @@ Pawtograder will automatically ensure that graders do not grade assignments that
   <img src="/images/staff/assignments/grading-assignments-1756052760269.png" alt="Grading Conflicts Dashboard showing declared conflicts and reasons" />
 </Frame>
 
+## Grading automation (auto-assignment)
+
+Pawtograder can automatically assign grading tasks to staff as submissions come in, without any manual intervention. Grading automation is configured per assignment from the assignment's **Grading Automation** tab.
+
+### Grading profiles
+
+A **grading profile** is a reusable set of auto-assignment settings you define once at the course level and apply to multiple assignments. Profiles are managed under **Course Settings → Grading Automation**.
+
+Each profile specifies:
+
+- **Assignee pool** — who receives grading tasks: *Graders (TAs)*, *Instructors*, *Instructors and graders*, *Lab leaders*, or *Group mentors*.
+- **Grader subset** — optionally restrict the pool to specific staff members.
+- **Review due offset** — how many hours after the submission deadline the grader's review is due.
+
+One profile can be marked as the **default** and is pre-selected when you enable automation on a new assignment.
+
+### Enabling automation on an assignment
+
+On the assignment's **Grading Automation** tab, toggle **Enable grading automation** and choose a profile (or configure custom settings inline). Once enabled, Pawtograder checks for new submissions every few minutes and assigns them to the least-loaded eligible grader in the pool.
+
+The engine skips a submission until:
+- The student's (or group's) effective deadline has passed.
+- When automatic late tokens are enabled, the student's remaining auto-token window has also closed (so a late push does not move an in-progress review).
+- The submission is ready to grade (files ingested, exam scan finalized, no newer submission still syncing).
+
+### Grading reminders
+
+Grading reminders send automated emails to graders who have upcoming or overdue reviews. Configure them under **Course Settings → Grading Automation → Reminders**.
+
+Two reminder types are available:
+
+- **Before-due reminder** — sent N hours before the review due date. Configurable lead time (1–336 hours).
+- **Overdue reminder** — sent repeatedly at a configurable interval (1–672 hours) after the review due date, with an optional grace period.
+
+Both types support CC modes: send only to the assigned grader, CC all active instructors, or CC selected staff.
+
 ## Bulk Assign Grading
 
 Pawtograder's **Bulk Assign Grading** feature (from an Assignment's "Grading Assignments" page) allows instructors to assign grading tasks to staff in bulk. When reassigning a rubric part to a TA who already completed grading a different rubric part for the same submission, the system automatically clears the completion timestamp so the new work appears in their pending work list.
