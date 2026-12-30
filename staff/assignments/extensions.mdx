@@ -104,8 +104,12 @@ by hand with a token cost count as used tokens.
 ### Late tokens on group assignments
 
 A group extension records **one** due-date exception, against the group,
-and it moves the deadline once for the whole group. But the token
-cost is not shared: **every member of the group is charged a token.**
+and it moves the deadline once for the whole group. The group's deadline
+is the **latest** of its active members' individual deadlines (each
+member's lab-based due date plus their own exceptions, floored at zero)
+plus the group's own exceptions.
+
+Token cost is not shared: **every member of the group is charged a token.**
 Every balance calculation attributes a group exception to all of that
 group's members, and the instructor roster view fans the charge out the
 same way. The in-product dialog says so too — "all group members will have
@@ -118,6 +122,10 @@ further into deficit against the class allowance. The student-facing
 page describes the same behavior; if you expected group extensions to cost
 one token total, budget your **Late Tokens Per Student** allotment
 accordingly.
+
+A group member cannot spend an individual late token on a group assignment
+— only a group-scoped token applies. If a student is in a group, their
+personal-repository pushes are also rejected before any token is spent.
 
 ## Granting a manual extension
 
