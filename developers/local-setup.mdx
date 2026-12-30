@@ -65,12 +65,12 @@ npm run dev
 
 <Step title="Open the app">
 
-Open `http://localhost:3000`. `npm run dev` runs `next dev` over plain HTTP (`package.json:13`); there is no TLS on this path and no certificate to accept.
+Open `http://localhost:3000`. `npm run dev` runs `next dev` over plain HTTP; there is no TLS on this path and no certificate to accept. Localhost is a secure context, so camera and microphone still work.
 </Step>
 </Steps>
 
 <Note>
-Staging ships with the signup UI turned off: `.env.local.staging:27` sets `NEXT_PUBLIC_ENABLE_SIGNUPS=false`, so you cannot create your own account on this path and should ask a maintainer for one (`AGENTS.md:127`). Sign in with email and password rather than GitHub, Discord, or Entra, because staging's redirect allow-list only accepts `https://staging.pawtograder.net` and an OAuth round trip lands on the deployed site instead of your dev server (`.env.local.staging:16-18`). To create accounts yourself, use the full local stack below.
+Staging ships with the signup UI turned off: `.env.local.staging:27` sets `NEXT_PUBLIC_ENABLE_SIGNUPS=false`, so you cannot create your own account on this path and should ask a maintainer for one. Sign in with email and password rather than GitHub, Discord, or Microsoft Entra — staging's OAuth redirect allow-list only accepts `https://staging.pawtograder.net`, so an OAuth round trip lands on the deployed site instead of your dev server. To create accounts yourself, use the full local stack below with `ENABLE_SIGNUPS=true`.
 </Note>
 
 ## Full local Supabase stack
@@ -126,6 +126,8 @@ SUPABASE_SERVICE_ROLE_KEY=<SERVICE_ROLE_KEY>
 NEXT_PUBLIC_PAWTOGRADER_WEB_URL=http://localhost:3000
 ENABLE_SIGNUPS=true
 ```
+
+`NEXT_PUBLIC_PAWTOGRADER_WEB_URL` must be set so that `scripts/GenerateMagicLink.ts` and auth redirects point at your local server rather than the staging site. `ENABLE_SIGNUPS=true` lets you register accounts directly; include the word `instructor` in the email address to get the instructor role.
 
 <Warning>
 Never expose `SUPABASE_SERVICE_ROLE_KEY` to the browser or commit it to version control. Keep it in server-only code and CI secrets.
