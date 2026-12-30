@@ -6,6 +6,29 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 30, 2026
+
+#### Assignments
+- **Rebuilt New and Edit Assignment form** — The form now starts by asking what students will turn in. Eight kinds cover every assignment type (code from a handout, continue a prior assignment, pull request, file upload, online quiz, paper exam, survey, nothing to submit), and only the settings that apply to the chosen kind are shown. A side panel lists what Pawtograder sets up on save, on release, and on the due date, and what is left for you to do. The form cannot be saved until a kind is chosen, so a groups-only assignment can no longer be saved with repositories it can never fill. See [Assignment Configuration](/staff/assignments/configuration) ([#1539](https://github.com/pawtograder/platform/pull/1539))
+- **Self-review status and pending manual grading on the assignment dashboard** — The dashboard now shows a self-review count alongside the grading counts, and flags submissions with pending manual grading. See [Assignment Dashboard](/staff/assignments/assignment-dashboard) ([#1532](https://github.com/pawtograder/platform/pull/1532))
+
+#### Deadlines and extensions
+- **Group deadlines, group late tokens, and early finalization** — A group's deadline is now the latest of its active members' individual deadlines plus any group exceptions. Group late tokens charge every member's balance. Early finalization is now an explicit flag: moving the due date later does not reopen a finalized student; only a later positive exception from staff does. Students can finalize again after being reopened. See [Extensions](/staff/assignments/extensions) ([#1545](https://github.com/pawtograder/platform/pull/1545))
+- **Self-review due dates stay in sync with the coding deadline** — Editing or deleting an extension, changing the assignment's due date, or changing the lab offset now correctly moves each student's self-review deadline. Lab-section time zones are respected, so a due date change that does not cross a student's lab meeting does not move their self-review. See [Extensions → Self-review deadlines](/staff/assignments/extensions#self-review-deadlines-and-extensions) ([#1546](https://github.com/pawtograder/platform/pull/1546))
+
+#### Gradebook
+- **Grade ladders, modifiers, categorical scales, and prescriptive student/instructor views** — Gradebooks can now carry a grading policy (letter tiers, requirements, bonuses, rescues, caps, retake budgets) and per-column categorical scales. Students see a standing summary strip, a modifier bar, a prescriptive grade ladder, and a Topic × Milestone matrix. Instructors get a triage bar, pinned standing columns, a Student Progress Inspector, and a Config History dialog. Columns can be scheduled to close automatically with `closes_at`. See [Gradebook](/staff/gradebook) ([#1495](https://github.com/pawtograder/platform/pull/1495))
+
+#### Grading automation
+- **Course grading profiles, assignment auto-assignment, and grading reminders** — Instructors can create reusable course grading profiles and link assignments to them. Auto-assignment runs after each student's effective due date passes, respecting lab sections, extensions, grading conflicts, and late submissions. Course-level before-due and overdue grading reminder emails are configurable under **Course Settings → Grading Automation**. See [Assigning Grading Tasks](/staff/assignments/grading-assignments#auto-assignment) ([#1530](https://github.com/pawtograder/platform/pull/1530))
+
+#### Bug fixes
+- **Calendar feed hides staff events and unreleased assignments** — The public ICS subscription feed no longer includes staff-only calendar events or assignments that have not been released yet ([#1563](https://github.com/pawtograder/platform/pull/1563))
+- **What-If gradebook card editor toggle and stale Incomplete Values banner** — Fixed a bug where clicking a What-If card while the editor was open would immediately reopen it, and a simulation that found nothing missing was incorrectly keeping the Incomplete Values banner visible ([#1008](https://github.com/pawtograder/platform/issues/1008), [#988](https://github.com/pawtograder/platform/issues/988))
+- **Office hours karma page crash after adding a note** — Fixed a crash on the karma page when a note was added, caused by an invalid timestamp in the tentative row ([#1081](https://github.com/pawtograder/platform/issues/1081))
+
 ## August 2026
 
 ### August 19, 2026
