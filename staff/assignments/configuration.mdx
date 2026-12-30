@@ -1,6 +1,6 @@
 ---
 title: "Assignment Configuration"
-description: "Reference for the per-assignment settings: dates, points, late tokens, groups, student repositories, submission mode, branch protection, and more"
+description: "Reference for the per-assignment settings: assignment kind, dates, points, late tokens, groups, repositories, submission mode, branch protection, and more"
 icon: "gear"
 ---
 
@@ -58,7 +58,7 @@ handout. If you need to make that change, create a new assignment.
 
 ### Points possible and score capping
 
-- **Points Possible** is the assignment's maximum, displayed in the
+- **Points** is the assignment's maximum, displayed in the
   gradebook and used as the denominator for percentages.
 - **Score capping** is configured on the rubric (not the assignment).
   In the rubric editor, toggle **Cap score to assignment points** on
@@ -97,7 +97,7 @@ zone or what other users see.
 - **Regrade Request Deadline** — the deadline after which students
   cannot submit new regrade requests. Leave it empty for no deadline,
   which is the default. This one lives in
-  [Advanced settings](#advanced-settings).
+  [Other settings](#other-settings).
 
 For [lab-section-specific due dates](/staff/lab-sections#lab-meeting-times-as-assignment-deadlines),
 check **Custom due date based on lab meeting time** at the bottom of this
@@ -105,7 +105,7 @@ card. It reveals **Minutes due after lab meeting** (default 60) and a
 **Lab Section Due Date Preview** table, and Pawtograder then computes a
 per-student due date from that student's own lab meeting time.
 
-## Late submissions
+## Late work
 
 Two settings share this card, and neither one is about whether late work
 is *accepted* — that is decided by the due date plus whatever extensions
@@ -119,7 +119,7 @@ zero. A student can only spend a token when both are above zero, so
 granting late tokens is a deliberate two-part decision you make for your
 course, not something you get for free.
 
-- **Max late tokens** is the most tokens a student may spend on this
+- **Most late tokens per student** is the most tokens a student may spend on this
   assignment; `0` means late tokens are not allowed here. The class-wide
   allotment students draw from is **Late Tokens Per Student** under
   **Course Settings → Due Date Extensions**.
@@ -135,7 +135,7 @@ see [Extensions → Checking your setup](/staff/assignments/extensions#checking-
 
 <Warning>
 Unchecking **Require students to apply late tokens before the original due
-date** while **Max late tokens** is `0` is a validation error — the form
+date** while **Most late tokens per student** is `0` is a validation error — the form
 refuses to save and tells you the cap must be greater than zero. Set the
 cap first.
 </Warning>
@@ -146,9 +146,9 @@ cannot be used on this assignment)"* next to the due date. If you set the
 cap to `0` deliberately, say so in your own course materials.
 </Note>
 
-### NOT-GRADED submissions after the deadline
+### Ungraded submissions after the deadline
 
-**Allow NOT-GRADED submissions after deadline** lets a student keep
+**Allow ungraded submissions after the deadline** lets a student keep
 pushing after the deadline as long as the commit message contains
 `#NOT-GRADED` (matched case-insensitively). Those submissions still run
 the autograder, so the student gets feedback, but they can never become
@@ -172,46 +172,42 @@ and **Individually or in groups**. Choosing either group option adds a
 optional group lock date. All of that is documented in
 [Groups](/staff/assignments/groups).
 
-## Student repositories
+## Repositories
 
-This card decides more about a student's experience than any other on the
-form, and none of it is visible from the assignment title. It has three
-parts: the repository configuration, the autograder checkbox, and branch
-protection.
+This section is shown for the **Code from a handout**, **Continue a prior
+assignment**, and **Pull request** kinds. It has two parts: how students
+get the code, and branch protection.
 
-### Repository configuration
+### How students get the code
 
-The repository configuration has five options.
+For **Code from a handout**, you can choose between a **Fresh copy of the
+handout** (each student or group gets a private copy of your staff-only
+template) and a **Fork of the handout** (the handout is visible to
+students, and each student's repository is a fork of it). Forks are the
+only mode that supports pull-request submission.
 
-| Option | Default? | What the student gets |
-| --- | --- | --- |
-| **Template repo (staff-only) — students get fresh copies** | **default** | The handout is a staff-only template. Each student (or group) gets a fresh private copy. This is the setup the [student guide](/students/assignments/create-submission) describes. |
-| **Template repo (visible to students) — students fork it** | uncommon | The handout is visible to students, and each student's repository is a fork of it. Forks are the only modes that can use pull-request submission. |
-| **Fork from prior assignment — multi-checkpoint workflow** | uncommon | Each student's repository is a fork of *their own* repository on a source assignment you pick. Use it for multi-checkpoint projects where checkpoint 2 continues checkpoint 1's code. |
-| **No repository — students upload submission files directly** | uncommon | No GitHub repository at all. The assignment page shows an upload control instead of a repository box, and what the student uploads is the submission. |
-| **No submission — graded manually, no artifact** | uncommon | Nothing to hand in. The assignment page shows a *"No submission required"* notice telling the student their instructor will grade the work directly — a presentation or oral exam, for example. |
+For **Continue a prior assignment**, a **Prior assignment** picker appears.
+The picker only offers assignments in the same class that have a handout.
+Once the assignment shares the prior assignment's handout, the prior
+assignment cannot be changed.
 
 Notes that will save you a support ticket:
 
-- **Fork from prior assignment requires a source assignment**, and the
-  pairing is enforced in both directions: the source is required in fork
-  mode and rejected in every other mode. The picker only offers
-  assignments in the same class.
-- **The two no-repository modes hide the repository tools.**
+- **The file upload and nothing-to-submit kinds hide the repository tools.**
   *Repository Status*, *Rerun Autograder*, *Security Audit*, and *Test
   Insights* disappear from the assignment's left-hand nav, because there
   is nothing for them to act on.
-- **Changing the repository configuration after students have repositories
-  does not clean up after itself.** Switching an assignment to one of the
-  no-repository modes leaves the existing student repositories in place,
-  both in Pawtograder and on GitHub; Pawtograder recognizes them as
-  leftovers and ignores pushes to them, so students who push get silence
-  rather than an error. Set the mode before the release date.
+- **Changing the kind after students have repositories does not clean up
+  after itself.** Switching to a no-repository kind leaves the existing
+  student repositories in place; Pawtograder ignores pushes to them. Set
+  the kind before the release date.
+- **If an assignment has no handout yet**, the edit page shows a warning
+  and offers two ways out: create the handout, or switch to **Nothing to
+  submit**.
 
 ### Autograder
 
-**Enable autograder (GitHub Actions)** is checked by default, and
-assignments created outside the web form get it too.
+**Run the autograder** is checked by default for code assignments.
 
 With it on, the handout and every student repository include
 `.github/workflows/grade.yml`, and GitHub Actions grades pushes. What
@@ -239,44 +235,33 @@ are recorded in the commit history but are not submissions.
 Two ways the checkbox is decided for you:
 
 - Pawtograder **forces it off** for pull-request submission mode
-  and for the two no-repository modes. The autograder runs as a workflow
+  and for the no-repository kinds. The autograder runs as a workflow
   inside a student repository, so those modes cannot have one. The form
   disables the checkbox and says why.
-- A **fork-from-prior-assignment** assignment shares its source's handout
+- A **Continue a prior assignment** assignment shares its source's handout
   repository, so it must have the same autograder setting as its source.
   The form warns inline, and saving is rejected if they disagree.
 
-### Branch protection
+### Branch rules
 
 Applies to the default branch of every student or group repository for the
-assignment. Not available in the two no-repository modes; protection
-settings are rejected outright when there is no repository, and the create
-page zeroes the fields for you.
+assignment. Not available for no-repository kinds.
 
-- **Block force-push to default branch** — **on by default.** This is
+- **Block force pushes** — **on by default.** This is
   why a student who rebases and runs `git push --force` gets rejected by
   GitHub. It is a frequent cause of "I can't push" reports where the
   student assumes they have lost access to the repository.
-- **Require pull request to update default branch** — off by default.
+- **Require a pull request to change it** — off by default.
   *Uncommon.* Note that this is branch protection on the student's own
   repository, which is a different thing from pull-request
-  [submission mode](#submission-mode).
-- **Required reviewers** — only shown when require-pull-request is on.
+  [submission mode](#pull-requests).
+- **Reviews needed** — only shown when require-pull-request is on.
   An integer from 0 to 5, and values outside that range are rejected; `0`
   means no minimum. Default `0`.
 
-## Submission mode
+## Pull requests
 
-**Push** is the default submission mode: a push to the student's
-repository is the submission. The card is hidden entirely for the two
-no-repository modes.
-
-**Pull request** mode is *uncommon* and is only offered for the two
-fork-based repository configurations, because a student needs a fork to
-open a pull request from. Switching the repository configuration to a mode
-that cannot support pull requests forces the mode back to **push** and
-drops the pull-request configuration rather than leaving a stale value
-behind.
+This section is shown only for the **Pull request** kind.
 
 In pull-request mode the student's assignment page shows a *"Choose your
 submission pull request"* panel instead of a repository box, and these
@@ -287,12 +272,12 @@ sub-fields appear:
   repository, so the two cannot drift. Changing the handout repository
   after student repositories exist will orphan their forks; set it before
   students start.
-- **Upstream base branch** — default `main`. A pull request must target
+- **Base branch** — default `main`. A pull request must target
   this branch to count.
-- **PR identification** — how the submission pull request is picked out
+- **How to find a student's pull request** — how the submission pull request is picked out
   among a student's pull requests: *by base branch* (confirm if more than
   one), *by head branch name convention*, or *manually linked*.
-- **Head branch convention** — only shown for the branch-convention
+- **Branch name pattern** — only shown for the branch-convention
   option. A regular expression the head branch name must match, for
   example `^submission/.+$`.
 - **Require an open pull request** — when enabled, having an open
@@ -321,38 +306,33 @@ students at once, ignoring per-student due-date exceptions. See
 for how extensions interact with those deadlines, and
 [Rubrics](/staff/assignments/rubrics) for the rubric itself.
 
-## Advanced settings
+<Note>
+The self-evaluation due date is kept in sync with the coding deadline
+automatically. When the assignment's due date changes, the self-evaluation
+deadline shifts by the same amount. You do not need to update both
+separately.
+</Note>
 
-Four settings sit inside the **Advanced settings** accordion near the
-bottom of the form, and it is collapsed every time the form loads: the
-**Regrade Request Deadline** covered under [Schedule](#schedule), plus
-the three below. Open the accordion or you will not see them. (If a
-validation error is hiding in here, saving the form expands the accordion
-and scrolls to the offending field.)
+## Other settings
 
-<Frame>
-  <img src="/images/staff/assignments/advanced-settings-1787281073574.png" alt="Expanded Advanced settings accordion showing the Regrade Request Deadline field and checkboxes for anonymous grading, autograder leaderboard, and repository analytics" />
-</Frame>
+Several settings are shown as collapsed one-line rows that open in place.
+A row with a validation error opens automatically when you try to save.
 
-### Show autograder leaderboard to students
+### Grading options
 
-When checked, students see a leaderboard of the top ten autograder scores
-in a sidebar panel on their assignment page. Entries are always
-pseudonymous. See [Leaderboard](/staff/assignments/leaderboard) for what
-students see and how rankings are computed.
-
-### Anonymous grading (show grader pseudonyms to students)
-
-When checked, students see grader feedback under a stable pseudonym
-rather than the grader's real name. Useful when course policy requires
-anonymized grading.
-
-### Enable repository analytics
-
-Collects GitHub repository analytics (commits, PRs, issues, and comments)
-for the assignment's student repositories and shows them to graders and
-instructors on each submission. See
-[Repository Analytics](/staff/assignments/repository-analytics).
+- **Regrade requests close** — the deadline after which students
+  cannot submit new regrade requests. Leave it empty for no deadline.
+- **Hide grader names from students** — when checked, students see grader feedback under a stable pseudonym
+  rather than the grader's real name. Useful when course policy requires
+  anonymized grading.
+- **Show students an autograder leaderboard** — when checked, students see a leaderboard of the top ten autograder scores
+  in a sidebar panel on their assignment page. Entries are always
+  pseudonymous. See [Leaderboard](/staff/assignments/leaderboard) for what
+  students see and how rankings are computed.
+- **Collect repository analytics** — collects GitHub repository analytics (commits, PRs, issues, and comments)
+  for the assignment's student repositories and shows them to graders and
+  instructors on each submission. See
+  [Repository Analytics](/staff/assignments/repository-analytics).
 
 ## Settings that are not on this form
 
