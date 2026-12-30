@@ -6,6 +6,36 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 30, 2026
+
+#### Assignments
+- **Rebuilt New and Edit Assignment form** — The form now starts with one question: what will students turn in? Eight kinds (Code from a handout, Continue a prior assignment, Pull request, File upload, Online quiz or worksheet, Paper exam or worksheet, Survey, Nothing to submit) set the assignment type, repository mode, and submission mode together, so only valid combinations are possible. Only the settings that apply to the chosen kind are shown. A side panel lists what Pawtograder will do when you save, on release, and on the due date, plus any setup steps left to complete. The edit form shows release and repository status, and flags a missing handout with ways to fix it. See [Assignment configuration](/staff/assignments/configuration) ([#1539](https://github.com/pawtograder/platform/pull/1539))
+
+#### Gradebook
+- **Grade ladders, categorical scales, and prescriptive student views** — Gradebook columns can now carry a categorical scale (named labels with color tones, such as "Meets Expectations" or "Not met"). A grading policy stored on the gradebook declares letter tiers, requirements, modifiers (bonuses, rescues, caps), and retake budgets. Students see a standing summary strip, a modifier bar with click-to-simulate bonuses, a prescriptive grade ladder, and a Topic × Milestone matrix. The instructor table gains a triage bar, frozen standing columns, and a Student Progress Inspector. Columns can be scheduled to close automatically with `closes_at`. See [Gradebook](/staff/gradebook) ([#1495](https://github.com/pawtograder/platform/pull/1495))
+- **What-If card editor and incomplete values fixes** — The What-If card editor no longer reopens immediately after being closed by clicking the card. Columns with a categorical scale show label buttons in What-If instead of a number input. The incomplete-values banner now correctly distinguishes between items not yet graded (a projection) and items that are missing or closed with no score (a warning). A **Reset What-If** button clears all simulations at once ([#1549](https://github.com/pawtograder/platform/pull/1549))
+
+#### Deadlines and groups
+- **Group deadlines, group late tokens, and early finalization** — A group's deadline is now the latest of its active members' individual deadlines plus the group's own exceptions. Group late tokens require one active member with balance; every member is charged. Early finalization is now an explicit flag: only `finalize_submission_early` sets it, and a staff-entered negative exception only shortens a deadline without finalizing. While a finalization is in force, moving the due date does not reopen it; only a later positive exception from someone with `grant_extensions` does. Every submission path (GitHub Actions, push-direct, uploads, pull requests) refuses a finalized student or group. See [Groups](/staff/assignments/groups) and [Extensions](/staff/assignments/extensions) ([#1545](https://github.com/pawtograder/platform/pull/1545))
+- **Self-review due dates stay in sync with the coding deadline** — Self-review deadlines now shift by the exact same amount as the student's final coding deadline when the due date or lab schedule changes. Students who finalized early are not moved; only a staff extension reopens them ([#1546](https://github.com/pawtograder/platform/pull/1546))
+
+#### Rubrics
+- **Rubric editor preserves other rounds' drafts on save** — Saving a rubric for one grading round (for example, the Grading Review) no longer overwrites drafts for other rounds. The editor also warns when an assignment's empty-submission detection would trap students who have not changed the starter code ([#1555](https://github.com/pawtograder/platform/pull/1555))
+
+#### Flashcards
+- **Review mastered cards without returning them to the deck** — Students can now click a tile in the mastered pile to review that card's question and answer without putting it back into the practice pile ([#1548](https://github.com/pawtograder/platform/pull/1548))
+
+#### Accessibility
+- **Readable loading states and gradebook errors on student pages** — Student pages now announce what is loading with descriptive labels, and gradebook errors show readable messages instead of raw error objects ([#1567](https://github.com/pawtograder/platform/pull/1567))
+
+#### Bug fixes
+- **Calendar: staff events and unreleased assignments hidden from public ICS feed** — The public ICS calendar feed no longer includes staff-only events or assignments that have not been released to students ([#1563](https://github.com/pawtograder/platform/pull/1563))
+- **Office hours: karma page no longer crashes after a note is added** — Adding a karma note no longer sends the page to the error boundary when the new row's timestamps were not yet set ([#1550](https://github.com/pawtograder/platform/pull/1550))
+- **GitHub: read-only repository archives and atomic group leave** — Archived repositories are now made read-only, archive names are capped, and a group leaving GitHub is handled atomically to prevent partial state ([#1566](https://github.com/pawtograder/platform/pull/1566))
+- **LLM hint: enforce assignment total and fail closed on rate limit errors** — The AI hint system now enforces the per-assignment total limit and fails closed (refuses to show a hint) when a rate-limit query errors, rather than silently allowing over-limit hints ([#1194](https://github.com/pawtograder/platform/pull/1194))
+
 ## August 2026
 
 ### August 19, 2026
