@@ -6,6 +6,33 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 30, 2026
+
+#### Assignments
+- **Rebuilt New and Edit Assignment form** — The form now starts with one question: what will students turn in? Eight assignment kinds (Code from a handout, Continue a prior assignment, Pull request, File upload, Online quiz or worksheet, Paper exam or worksheet, Survey, Nothing to submit) set the repository mode and submission mode together, so a groups-only assignment can no longer be saved with repositories that can't be created. Only the settings that apply to the chosen kind are shown. A side panel shows what Pawtograder will set up on save, on release, and on the due date. See [Assignment Configuration](/staff/assignments/configuration) ([#1539](https://github.com/pawtograder/platform/pull/1539))
+- **Calendar ICS feed hides staff events and unreleased assignments** — The public ICS feed no longer leaks staff-only events or assignments that have not been released to students ([#1563](https://github.com/pawtograder/platform/pull/1563))
+
+#### Gradebook
+- **Grading policy ladders, modifiers, and categorical scales** — Gradebooks can now carry a letter-grade ladder as data. Students see exactly what they still need for each grade, with a standing summary strip, a modifiers bar (bonuses, rescues, caps), a prescriptive grade ladder, and a Topic × Milestone matrix for recurring assessments. Instructors get a triage bar, pinned standing columns, a Student Progress Inspector, and a configuration history log. Columns can carry categorical scales (named labels with semantic tones), scheduled close dates (`closes_at`), optional-for-completeness flags, and pin orders. The gradebook export can include policy summary columns. See [Gradebook](/staff/gradebook) ([#1495](https://github.com/pawtograder/platform/pull/1495))
+- **What-If: label-aware picker for categorical scales** — Columns with a categorical scale now show label buttons in What-If mode instead of a number input ([#1495](https://github.com/pawtograder/platform/pull/1495))
+- **What-If: stale incomplete-values banner fixed** — A simulation that found nothing missing was stored as `null`, which the card could not tell apart from "not simulated", so it kept the banner up. The banner now correctly clears when the simulation finds no missing values ([#1008](https://github.com/pawtograder/platform/pull/1549), [#988](https://github.com/pawtograder/platform/pull/1549))
+
+#### Deadlines and extensions
+- **Group deadlines, group late tokens, and early finalization** — A group's deadline is now the latest of its active members' individual deadlines plus the group's own exceptions. Group late tokens charge every member but require only one active member with balance. Early finalization is now an explicit, immutable flag: only `finalize_submission_early` sets it, and a staff-entered negative exception only shortens a deadline without finalizing anyone. Moving the due date later does not reopen a finalized student; only a positive staff extension does. See [Extensions](/staff/assignments/extensions) ([#1545](https://github.com/pawtograder/platform/pull/1545))
+- **Self-review due dates stay in sync with the coding deadline** — When the assignment's due date changes, self-review deadlines shift by the same amount for non-finalized students. For group assignments, the shift uses the group's deadline (the latest of its active members'). Finalized students' self-review deadlines do not move ([#1546](https://github.com/pawtograder/platform/pull/1546))
+
+#### Grading
+- **Course grading profiles, assignment auto-assignment, and grading reminders** — Instructors can create reusable grading profiles under **Course Settings → Grading Automation**, link assignments to a profile from their **Reviews → Auto-Assignment** tab, and configure course-wide before-due and overdue grading reminder emails. A course default profile is adopted automatically by newly created assignments. See [Assigning Grading Tasks](/staff/assignments/grading-assignments) ([#1530](https://github.com/pawtograder/platform/pull/1530))
+- **Self-review status and pending manual grading flagged on assignment dashboard** — The assignment dashboard now shows self-review completion status and flags submissions that are waiting for manual grading ([#1532](https://github.com/pawtograder/platform/pull/1532))
+
+#### Bug fixes
+- **Office hours karma page no longer crashes after adding a note** — Adding a karma note no longer sends the page to the error boundary ([#1081](https://github.com/pawtograder/platform/pull/1550))
+- **Groups-only assignments no longer create individual repositories** — Assignments configured for group submissions only no longer create individual student repositories ([#1537](https://github.com/pawtograder/platform/pull/1537))
+- **Manage Groups stays current after publishes and outside changes** — The Manage Groups page now reflects changes made by other instructors and by the system without requiring a reload ([#1531](https://github.com/pawtograder/platform/pull/1531))
+- **LLM hint rate limit enforced correctly** — The AI hint system now enforces `assignment_total` limits and fails closed on rate limit query errors ([#1194](https://github.com/pawtograder/platform/pull/1194))
+
 ## August 2026
 
 ### August 19, 2026

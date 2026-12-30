@@ -119,6 +119,66 @@ page describes the same behavior; if you expected group extensions to cost
 one token total, budget your **Late Tokens Per Student** allotment
 accordingly.
 
+A group member cannot spend an individual token on a group assignment.
+`apply_late_token_extension` refuses individual tokens for group members
+with the reason `in_group`.
+
+### Group deadlines
+
+A group's effective deadline is the **latest** of its active members'
+individual deadlines (each member's lab-based due date plus their own
+exceptions, floored at zero), plus the group's own exceptions. Disabled
+(dropped) members do not count toward the group deadline.
+
+This means a student-wide extension granted to one member can move the
+group's deadline for everyone. The **Manage Due Date Exceptions** page
+shows a **Final Due Date** column for each student; group members whose
+deadline comes from a teammate's extension are marked **(shared group
+deadline)** so you can tell the difference.
+
+When you set a target due date for a group in the **Adjust Due Date**
+dialog, the group's current deadline must be loaded first. If it cannot
+be verified (for example, because a teammate's lab section is not yet
+assigned), the target date input is disabled and a **Retry** button
+appears.
+
+## Early finalization
+
+When an assignment has a self-review with **Allow early submission**
+enabled, students can finalize their submission before the due date to
+start the self-review early. Finalization is an explicit, irreversible
+action: once a student finalizes, their deadline is the moment they
+finalized, and new pushes, uploads, or pull-request versions are refused.
+
+**Early finalization is not the same as a negative extension.** A
+staff-entered negative exception only shortens a student's deadline; it
+does not finalize them. Only `finalize_submission_early` (the student's
+own action) marks an exception as a finalization.
+
+### What finalization withstands
+
+Once a student finalizes:
+
+- Moving the assignment's due date later does **not** reopen them.
+- A student's own late token does **not** reopen them.
+- A group member's individual token does **not** reopen the group.
+
+### Reopening a finalized student
+
+To reopen a finalized student, grant them a **positive** extension from
+**Manage Due Date Exceptions**. Any positive exception written by someone
+who is not the student (or a group member) reopens the finalization. The
+student can then change their submission until the new deadline and
+finalize again.
+
+### Finalization and bulk extensions
+
+The **Bulk Add Extension** and **Set Due Date** dialogs skip finalized
+students and groups by default. The **Include finalized** option overrides
+this and reopens them. The server also skips any target that finalized
+between when the dialog loaded and when you clicked **Add**, so the count
+of applied exceptions may be lower than the number of eligible targets.
+
 ## Granting a manual extension
 
 From **Manage Due Date Exceptions**, click **Adjust Due Date** on the
@@ -234,7 +294,7 @@ in the same exception tables as extensions.
 A self-review normally follows the student's *final* due date. When
 **Release self-evaluation at** is blank, Pawtograder creates the review once
 that final due date has passed and sets its deadline to the final due date
-plus the self-evaluation's **Hours due after this assignment** offset. The
+plus the self-evaluation's **Hours to finish the self-evaluation** offset. The
 final due date already includes the student's late tokens and manual
 extensions, so an extension granted before the review exists carries its
 deadline with it. No manual action is required.
@@ -243,6 +303,15 @@ An extension granted *after* the self-review already exists also moves it:
 granting the exception shifts that student's review assignments for the
 assignment by the same interval. Note it shifts them whether or not the
 review has already been completed.
+
+For group assignments, the self-review shift uses the **group's** final
+deadline (the latest of its active members' deadlines), not the individual
+student's. This means a teammate's extension can move the self-review
+deadline for the whole group.
+
+A finalized student's self-review deadline does **not** move when the
+assignment's due date changes. Only a positive extension from staff
+reopens a finalized student and can then shift their self-review.
 
 <Note>
 The two ways a self-review deadline moves do not behave the same way, and

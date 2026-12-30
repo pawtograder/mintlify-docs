@@ -49,11 +49,7 @@ The warnings from `amazon-chime-sdk-component-library-react` about Node versions
 cp .env.local.staging .env.local
 ```
 
-`.env.local.staging` is the only env template tracked in git, and it holds five browser-facing values: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_PAWTOGRADER_WEB_URL`, `NEXT_PUBLIC_ENABLE_SIGNUPS`, and `NEXT_PUBLIC_GITHUB_OAUTH_CLIENT_ID`. Change the web URL so auth redirects come back to your machine instead of the deployed site (`AGENTS.md:30`):
-
-```bash
-NEXT_PUBLIC_PAWTOGRADER_WEB_URL=http://localhost:3000
-```
+`.env.local.staging` is the only env template tracked in git, and it holds five browser-facing values: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_PAWTOGRADER_WEB_URL`, `NEXT_PUBLIC_ENABLE_SIGNUPS`, and `NEXT_PUBLIC_GITHUB_OAUTH_CLIENT_ID`. The template already sets `NEXT_PUBLIC_PAWTOGRADER_WEB_URL=http://localhost:3000` so auth redirects come back to your machine instead of the deployed site. Confirm it is set correctly before starting the server.
 </Step>
 
 <Step title="Start the dev server">
@@ -65,12 +61,12 @@ npm run dev
 
 <Step title="Open the app">
 
-Open `http://localhost:3000`. `npm run dev` runs `next dev` over plain HTTP (`package.json:13`); there is no TLS on this path and no certificate to accept.
+Open `http://localhost:3000`. `npm run dev` runs `next dev` over plain HTTP (`package.json:13`); there is no TLS on this path and no certificate to accept. Localhost is a secure context, so camera and microphone still work.
 </Step>
 </Steps>
 
 <Note>
-Staging ships with the signup UI turned off: `.env.local.staging:27` sets `NEXT_PUBLIC_ENABLE_SIGNUPS=false`, so you cannot create your own account on this path and should ask a maintainer for one (`AGENTS.md:127`). Sign in with email and password rather than GitHub, Discord, or Entra, because staging's redirect allow-list only accepts `https://staging.pawtograder.net` and an OAuth round trip lands on the deployed site instead of your dev server (`.env.local.staging:16-18`). To create accounts yourself, use the full local stack below.
+Staging ships with the signup UI turned off: `.env.local.staging` sets `NEXT_PUBLIC_ENABLE_SIGNUPS=false`, so you cannot create your own account on this path and should ask a maintainer for one. Sign in with email and password rather than GitHub, Discord, or Microsoft Entra, because staging's OAuth redirect allow-list only accepts `https://staging.pawtograder.net` — an OAuth round trip lands on the deployed site instead of your dev server. To create accounts yourself, use the full local stack below.
 </Note>
 
 ## Full local Supabase stack
@@ -126,6 +122,8 @@ SUPABASE_SERVICE_ROLE_KEY=<SERVICE_ROLE_KEY>
 NEXT_PUBLIC_PAWTOGRADER_WEB_URL=http://localhost:3000
 ENABLE_SIGNUPS=true
 ```
+
+`NEXT_PUBLIC_PAWTOGRADER_WEB_URL` must be set so that scripts like `scripts/GenerateMagicLink.ts` link to your local server rather than staging. With `ENABLE_SIGNUPS=true`, registering any address adds you to the seeded "Demo Class" as a student; include the word `instructor` in the address to get the instructor role instead.
 
 <Warning>
 Never expose `SUPABASE_SERVICE_ROLE_KEY` to the browser or commit it to version control. Keep it in server-only code and CI secrets.
