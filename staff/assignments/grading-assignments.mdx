@@ -78,6 +78,48 @@ When using the **Assign to group mentors** mode in bulk grading, each group's su
 Export the groups table to CSV to see mentor assignments alongside group membership.
 </Tip>
 
+## Auto-Assignment
+
+Pawtograder can automatically distribute grading reviews after each student's effective due date passes. Configure this from the **Auto-Assignment** tab on the assignment's **Reviews** page (visible to holders of `manage_review_assignments`).
+
+### Course grading profiles
+
+A **course grading profile** is a reusable set of auto-assignment settings — assignee pool, optional grader subset, and review due date offset — that you can link to multiple assignments. Manage profiles under **Course Settings → Grading Automation → Grading Profiles**.
+
+- **Assignee pool** — who receives the reviews: *Graders (TAs)*, *Instructors*, *Instructors and graders*, *Lab leaders*, or *Group mentors*.
+- **Grader subset** — optionally limit the pool to specific staff members.
+- **Review due date offset** — how many hours after the student's effective deadline the grader's review is due. The actual due date is the latest of: when the review is assigned, the student's effective deadline, and when the submission arrived.
+- **Course Default** — mark one profile as the course default and newly created assignments adopt it automatically.
+
+Editing a profile updates future auto-assignment runs on all linked assignments without touching existing review assignments. Deleting a linked profile disables auto-assignment on those assignments with an explicit status message.
+
+### Per-assignment auto-assignment policy
+
+From the **Auto-Assignment** tab on an assignment's Reviews page, you can:
+
+- **Link to a course grading profile** — future runs pick up profile edits automatically.
+- **Set a custom policy** — configure the pool, grader subset, and due offset for this assignment only.
+- **Exclude from course reminders** — opt this assignment out of before-due and overdue grading reminder emails.
+- **Run Auto-Assign Now** — manually trigger a run. The button is enabled only when the policy is saved and the assignment has a grading rubric with at least one check.
+
+The engine respects lab-section due dates, student extensions, grading conflicts, active-student filtering, and late submissions. It skips submissions that are still being ingested.
+
+### Tombstones
+
+When you manually delete a review assignment that automation created, Pawtograder records a **tombstone** so the engine does not recreate it on the next run. The tombstone also covers later resubmissions by the same student or group.
+
+The **Automation Status** card on the Auto-Assignment tab shows how many submissions are tombstoned. Click **Resume auto-assignment** to clear the tombstones and let the engine assign those submissions again.
+
+### Course-level grading reminders
+
+Configure before-due and overdue grading reminder emails under **Course Settings → Grading Automation → Grading Reminders**:
+
+- **Before-due reminders** — sends each grader a digest of incomplete reviews due within a configurable lead window (1–336 hours). Throttled per grader to avoid repeat emails.
+- **Overdue reminders** — sends a recurring digest of overdue reviews at a configurable interval (1–672 hours), with an optional grace period.
+- **CC and Reply-To** — optionally CC all active course instructors, or selected course staff. Reply-To can be set to any active course staff member.
+
+Assignments marked **Exclude from course reminders** are not included in either digest.
+
 ## Review Due Dates
 
 Each review assignment has its own due date — separate from the

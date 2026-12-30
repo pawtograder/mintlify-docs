@@ -399,6 +399,62 @@ final = max(letter + mod, 0)
 final
 ```
 
+## Categorical Scales
+
+A **categorical scale** gives each numeric score a named label and a color tone. Use it when a column's stored number represents a mastery level or status rather than raw points — for example, `2 = Meets Expectations`, `1 = Approaching`, `0 = Not yet`.
+
+Set a scale in the column editor under **Display & grading policy → Categorical scale**. Pick a preset (Binary, 3-level code walk, 4-level exam, 3-level skills) or build your own. Each entry has:
+
+- **Score** — the numeric value stored in the gradebook.
+- **Label** — the full label shown in tooltips and the student gradebook.
+- **Short label** — a compact label for tight table cells (falls back to the full label).
+- **Tone** — one of `success`, `warning`, `danger`, `info`, `neutral`. Drives pill styling and automatic triage flags.
+
+When a column has a scale, students see the label as a colored pill instead of a raw number. In What-If mode, they pick a label button rather than typing a number. In the instructor table, the cell style (pill, tinted cell, or plain text) is controlled by the grading policy's `instructor_display.cell_style` setting.
+
+Uncheck **Show the maximum score** when the label itself is the grade, so students see `Meets` instead of `Meets (2/2)`.
+
+## Column lifecycle settings
+
+The **Display & grading policy** section of the column editor also controls:
+
+- **Optional for completeness** — a blank score here never makes a calculated column incomplete. Use this for optional rescue exams or extra-credit columns.
+- **Closed / Locked** — blank scores count as missing (0) in the grade ladder and in calculated columns. Toggle manually, or set a **Closes at** timestamp to close automatically.
+- **Closes at** — a scheduled close timestamp. Once the time passes, blank scores count as missing in both the grade ladder and calculated columns, and dependent columns recalculate automatically. Use this instead of locking by hand at the end of each assessment window.
+- **Pin order** — a positive integer that pins the column in the student's standing summary strip and freezes it to the left of the instructor table. Lower numbers appear first.
+
+## Grading policy (grade ladders)
+
+A **grading policy** is a JSON document stored on the gradebook that declares your letter tiers, requirements, modifiers (bonuses, rescues, caps), and retake budgets. It is strictly read-only: it explains your calculated columns and powers student prescriptions, instructor triage, and the Student Progress Inspector. It never changes a stored score.
+
+Click **Grading Policy** in the gradebook toolbar to open the three-tab editor:
+
+- **Display & Visibility** — choose which standing summary cards students see, the default projection mode, which frozen standing columns appear in the instructor table, and the instructor cell style.
+- **Triage Filters** — toggle built-in triage chips on/off, add custom predicates, or edit the `triage_filters` JSON directly.
+- **Policy & Ladder JSON** — paste or edit the full policy JSON, with live zod validation and starter templates for CS 4130 (band grading), CS 2000 (specifications grading), and CS 2100 (threshold grading).
+
+### What students see
+
+When a gradebook has a grading policy, the student gradebook shows:
+
+- **Standing summary strip** — the highest reachable letter (or current standing once all tracked items close), optional earned-so-far / band card, and any pinned columns.
+- **Bonuses / Rescues & Caps bar** — each modifier's live state, with an **Include open** / **Earned only** toggle and click-to-simulate controls.
+- **Grade ladder** — every tier from best to worst, with its status and exactly what the student still needs (for example, *"Pairing: need 99% on the 1 remaining item (for 70%)"*).
+- **Topic × Milestone matrix** — when recurring topics span multiple milestone groups, a compact table with scale-aware What-If cells.
+
+### What instructors see
+
+- **Triage bar** — live-count filter chips: *Cannot reach top*, *Relies on bonus*, *Capped*, *Bonus missed*, *Rescue eligible*, *Has unmet item*, *Needs follow-up*, *Missing work*, and a **Cannot reach tier…** selector for any tier on the ladder.
+- **Pinned standing columns** — frozen to the right of Student Name: *Highest reachable*, *Without bonuses*, *Earned so far*, *Next step*.
+- **Student Progress Inspector** — click any student's name to open a drawer with a **Progress** tab (headline grade, modifiers, target tier prescriptions, items needing attention) and a **Preview Student View** tab.
+- **Config History** — click **Config History** in the toolbar to see every change to the policy, columns, groups, and topics, with actor attribution and field-level diffs.
+
+### Grading policy expressions
+
+A calculated column may call `grading_policy(mode?)` to return the student's canonical grade rank under the policy, and `grading_policy_label(score)` to render it as a letter. The mode defaults to `"earned"` and also accepts `"highest_reachable"`, `"without_bonuses"`, `"base_highest_reachable"`, and `"earned_pre_cap"`. Use these to make the grade ladder and the grade of record a single source of truth.
+
+The **Include grading policy summary** checkbox in the CSV export (and `--include-policy` in the CLI) appends `Policy Earned`, `Policy Highest Reachable`, `Policy Without Bonuses`, and `Policy Flags` columns without requiring a separate letter column.
+
 ## Render Expressions
 
 A **render expression** controls how a column's score is *displayed*. It does not change the stored score. Set it in the **Render Expression** field of the column editor, next to the score expression.
@@ -420,6 +476,7 @@ Two states bypass the expression entirely: a grade flagged **Missing** renders a
 | `check(score, max_score)` | `✔️+` at 90%, `✔️` at 80%, `✔️-` at 70%, otherwise `❌` |
 | `checkOrX(score, max_score)` | `✔️` for any percentage above zero, otherwise `❌` |
 | `customLabel(value, breakpoints)` | Your own label table |
+| `grading_policy_label(score)` | Letter grade from the gradebook's grading policy rank (auto-filled when `grading_policy(` is typed in the score expression) |
 
 `letter` uses fixed breakpoints: 93 A, 90 A-, 87 B+, 83 B, 80 B-, 77 C+, 73 C, 70 C-, 67 D+, 63 D, 60 D-, and F below 60. You cannot change them; use `customLabel` for a different scale.
 

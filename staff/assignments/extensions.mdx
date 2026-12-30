@@ -119,6 +119,24 @@ page describes the same behavior; if you expected group extensions to cost
 one token total, budget your **Late Tokens Per Student** allotment
 accordingly.
 
+### Group deadlines
+
+A group's effective deadline is the **latest** of its active members'
+individual deadlines (each member's lab-based due date plus their own
+exceptions, floored at zero), plus any exceptions on the group itself.
+This means a teammate with a personal extension moves the whole group's
+deadline forward.
+
+Disabled (dropped) students do not count toward the group deadline. For
+lab-scheduled assignments, a teammate whose lab section Pawtograder cannot
+read (because student RLS hides it) is also excluded from the calculation;
+the server's `calculate_final_due_date` RPC is authoritative for groups.
+
+The **Manage Due Date Exceptions** page shows a **Final Due Date** column
+for each student. When a group member's deadline comes from a teammate's
+extension rather than their own, the cell is marked **(shared group
+deadline)** so you can see at a glance which students are affected.
+
 ## Granting a manual extension
 
 From **Manage Due Date Exceptions**, click **Adjust Due Date** on the
@@ -234,8 +252,8 @@ in the same exception tables as extensions.
 A self-review normally follows the student's *final* due date. When
 **Release self-evaluation at** is blank, Pawtograder creates the review once
 that final due date has passed and sets its deadline to the final due date
-plus the self-evaluation's **Hours due after this assignment** offset. The
-final due date already includes the student's late tokens and manual
+plus the self-evaluation's **Hours to finish the self-evaluation** offset.
+The final due date already includes the student's late tokens and manual
 extensions, so an extension granted before the review exists carries its
 deadline with it. No manual action is required.
 
@@ -243,6 +261,22 @@ An extension granted *after* the self-review already exists also moves it:
 granting the exception shifts that student's review assignments for the
 assignment by the same interval. Note it shifts them whether or not the
 review has already been completed.
+
+### Early finalization and reopening
+
+When a student finalizes early, their deadline is set to the moment of
+finalization. Moving the assignment's due date later does **not** reopen
+them — only a later positive exception from someone holding
+`grant_extensions` (a grader or instructor) reopens the submission.
+
+A student's own late token never reopens a finalization. A staff-entered
+negative exception (shortening a deadline) is not a finalization and does
+not block the student from submitting.
+
+When a finalized student is reopened with a positive extension, the
+assignment page shows a **Finalize again** button so the student can
+re-close their submission. The self-review deadline shifts by the same
+amount as the extension, keeping the review window the same length.
 
 <Note>
 The two ways a self-review deadline moves do not behave the same way, and
