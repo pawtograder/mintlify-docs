@@ -235,27 +235,22 @@ The form's helper text for this checkbox says that with the autograder
 enabled, "a push with `#submit` in the commit message runs it." The
 `grade.yml` that the handout template ships has a `push:` trigger on
 `main`, so **every push is a submission and no marker is needed**. Your
-assignment's own `grade.yml` is the authority: read its `on:` block — the
-template's, or your own if you or a previous instructor edited it — and
+assignment's own `grade.yml` is the authority: read its `on:` block and
 tell students which rule applies to them.
 </Warning>
 
 With it off you get a "repo only" assignment: no `grade.yml` is installed,
 no Actions run, students never see a failing check, and **every push to
-the default branch becomes a submission for you to grade by hand** — no
-`#submit`, and no autograder score. A solution repository is still created
-for your reference solution and grading notes. Pushes to other branches
-are recorded in the commit history but are not submissions.
+the default branch becomes a submission for you to grade by hand**. A
+solution repository is still created for your reference solution and
+grading notes. Pushes to other branches are recorded in the commit history
+but are not submissions.
 
-Two ways the checkbox is decided for you:
-
-- Pawtograder **forces it off** for pull-request submission mode
-  and for the two no-repository modes. The autograder runs as a workflow
-  inside a student repository, so those modes cannot have one. The form
-  disables the checkbox and says why.
-- A **fork-from-prior-assignment** assignment shares its source's handout
-  repository, so it must have the same autograder setting as its source.
-  The form warns inline, and saving is rejected if they disagree.
+The checkbox is forced off for pull-request submission mode and for
+no-repository kinds. A **Continue a prior assignment** assignment shares
+its source's handout repository, so it must have the same autograder
+setting as its source. The form warns inline, and saving is rejected if
+they disagree.
 
 ### Branch protection
 
