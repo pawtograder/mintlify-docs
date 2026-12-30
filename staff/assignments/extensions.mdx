@@ -119,6 +119,33 @@ page describes the same behavior; if you expected group extensions to cost
 one token total, budget your **Late Tokens Per Student** allotment
 accordingly.
 
+### Group deadlines
+
+A group's effective deadline is the **latest** of its active members'
+individual deadlines (each member's lab-based due date plus their own
+exceptions, floored at zero), plus any exceptions on the group itself.
+This means a member with a personal extension moves the deadline for the
+whole group.
+
+Disabled (dropped) students do not count toward the group deadline. The
+authoritative deadline is computed server-side by `calculate_final_due_date`
+and is shown in the submission header and on the **Manage Due Date
+Exceptions** page.
+
+### Early finalization and group deadlines
+
+When a student finalizes early (see [Finalize early](#finalize-early)),
+the finalization is recorded on the group, not on the individual. This
+caps the group's deadline at the moment of finalization for all members.
+
+A staff-entered negative exception only shortens the deadline; it does not
+finalize the group. Only `finalize_submission_early` marks an exception as
+a finalization.
+
+To reopen a finalized group, grant a positive extension from **Manage Due
+Date Exceptions**. Any staff member with `grant_extensions` permission can
+do this. A student's own late token never reopens a finalization.
+
 ## Granting a manual extension
 
 From **Manage Due Date Exceptions**, click **Adjust Due Date** on the
