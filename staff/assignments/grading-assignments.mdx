@@ -227,6 +227,70 @@ Use the **Bulk edit grading due dates** or **Bulk edit self-review due dates** b
 
 The system updates all review assignments for the selected rubric that match your criteria, showing you how many rows were affected. Grading reviews and self-reviews are edited separately for clarity.
 
+## Grading automation
+
+The **Auto-Assignment** tab on an assignment's **Reviews** page lets you
+configure automatic grading distribution. It is gated by the
+`manage_review_assignments` capability (instructors by default).
+
+### Course grading profiles
+
+Before configuring per-assignment automation, create reusable **Grading
+Profiles** under **Course Settings → Grading Automation → Grading
+Profiles**. Each profile stores:
+
+- **Assignee pool** — who receives work: graders, instructors, both,
+  lab leaders, or group mentors.
+- **Grader subset** — optionally limit to specific staff members.
+- **Review due date offset** — how many hours after the student's
+  effective deadline graders have to finish.
+
+Mark one profile as **Course Default** and newly created assignments
+adopt it automatically.
+
+### Per-assignment auto-assignment
+
+On the **Auto-Assignment** tab:
+
+1. Enable auto-assignment with the toggle.
+2. Choose **Use a course grading profile** or **Custom policy for this
+   assignment**.
+3. Optionally check **Exclude this assignment from course grading
+   reminders**.
+4. Click **Save Policy**.
+
+Once saved and enabled, the engine runs every five minutes and assigns
+grading reviews to eligible staff after each student's effective due
+date passes. It respects lab-section due dates, student extensions,
+early finalizations, grading conflicts, and active-student filtering.
+
+**Run Auto-Assign Now** triggers an immediate run without waiting for
+the next scheduled sweep.
+
+### Tombstones
+
+When you manually delete a review assignment that automation created,
+Pawtograder records a **tombstone** so the engine does not recreate it.
+The **Automation Status** card shows how many submissions are tombstoned.
+Click **Resume auto-assignment** to clear the tombstones and let the
+engine assign those submissions again.
+
+### Grading reminders
+
+Configure course-wide reminders under **Course Settings → Grading
+Automation → Grading Reminders**:
+
+- **Before-due reminders** — sends each grader a digest of incomplete
+  reviews due within a configurable lead window (1–336 hours).
+- **Overdue reminders** — sends a recurring digest of overdue reviews
+  at a configurable interval (1–672 hours), with an optional grace
+  period.
+
+Both reminder types support a **CC** option (none, all active
+instructors, or selected staff) and an optional **Reply-To** address.
+Assignments can be excluded from reminders individually on their
+**Auto-Assignment** tab.
+
 ## Tracking Progress
 
 Use the [Grading Status](/staff/assignments/grading-status) view to
