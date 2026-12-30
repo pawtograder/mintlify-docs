@@ -253,23 +253,21 @@ Two ways the checkbox is decided for you:
   repository, so it must have the same autograder setting as its source.
   The form warns inline, and saving is rejected if they disagree.
 
-### Branch protection
+### Branch rules
 
 Applies to the default branch of every student or group repository for the
-assignment. Not available in the two no-repository modes; protection
-settings are rejected outright when there is no repository, and the create
-page zeroes the fields for you.
+assignment. Not available for no-repository kinds; protection settings are
+rejected outright when there is no repository.
 
-- **Block force-push to default branch** — **on by default.** This is
-  why a student who rebases and runs `git push --force` gets rejected by
-  GitHub. It is a frequent cause of "I can't push" reports where the
-  student assumes they have lost access to the repository.
-- **Require pull request to update default branch** — off by default.
-  *Uncommon.* Note that this is branch protection on the student's own
-  repository, which is a different thing from pull-request
-  [submission mode](#submission-mode).
-- **Required reviewers** — only shown when require-pull-request is on.
-  An integer from 0 to 5, and values outside that range are rejected; `0`
+- **Block force pushes** — **on by default.** This is why a student who
+  rebases and runs `git push --force` gets rejected by GitHub. It is a
+  frequent cause of "I can't push" reports where the student assumes they
+  have lost access to the repository.
+- **Require a pull request to change it** — off by default. *Uncommon.*
+  Note that this is branch protection on the student's own repository,
+  which is a different thing from pull-request [submission mode](#submission-mode).
+- **Reviews needed** — only shown when require-pull-request is on. An
+  integer from 0 to 5, and values outside that range are rejected; `0`
   means no minimum. Default `0`.
 
 ## Submission mode
