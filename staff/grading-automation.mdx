@@ -1,0 +1,82 @@
+---
+title: "Grading Automation"
+description: "Reusable grading profiles for auto-assigning reviews, and course-wide before-due and overdue grading reminders"
+icon: "robot"
+---
+
+# Grading Automation
+
+**Grading Automation** is under **Course Settings → Grading Automation** (`manage/course/grading-automation`). It has two tabs: **Grading Profiles** and **Grading Reminders**.
+
+## Grading profiles
+
+A grading profile is a named, reusable set of grading assignment settings: who gets assigned reviews, and how long they have to complete them. Once you create a profile, you can link it to any assignment from that assignment's **Reviews** tab, and Pawtograder will use the profile's settings whenever it auto-assigns grading for that assignment.
+
+If one profile is marked as the **course default**, newly created assignments adopt it automatically.
+
+### Creating a profile
+
+Click **New Profile** and fill in:
+
+- **Profile name** — a short label like "Homework", "Lab Checkoff", or "Term Project".
+- **Description** — optional note about when to use this profile.
+- **Mark as course default** — check this to have new assignments adopt this profile automatically.
+- **Assignee pool** — who is eligible to be assigned reviews:
+  - **Graders** — only staff with the grader role.
+  - **Instructors** — only instructors.
+  - **Instructors and graders** — all active course staff.
+- **Limit to specific graders** — optionally restrict the pool to a named subset of staff. Leave empty to rotate across everyone eligible in the chosen pool. Grading conflicts are always respected.
+- **Review due date offset (hours)** — how many hours after the latest of (when the review is assigned, the student's effective deadline, and when the submission arrived) the grader has to complete the review.
+
+### Linking a profile to an assignment
+
+Open the assignment's **Reviews** tab and select the profile from the **Grading Profile** dropdown. Once linked, the profile's pool and due-date offset are used whenever you run **Bulk Assign Grading** on that assignment.
+
+<Note>
+Changes to a profile apply automatically to future auto-assignments on linked assignments. Existing review assignments are never modified when you edit a profile.
+</Note>
+
+### Deleting a profile
+
+Click **Delete** on the profile's row. If the profile is linked to assignments, Pawtograder warns you how many assignments will lose their auto-assignment configuration. Deleting the profile turns off auto-assignment on those assignments until you link another profile or set a custom policy.
+
+## Grading reminders
+
+Grading reminders send automated email digests to graders who have incomplete reviews. There are two kinds:
+
+- **Before-due reminders** — sent once per grader with a summary of incomplete reviews due within a configurable lead window.
+- **Overdue reminders** — sent on a recurring schedule to graders with reviews past their due date.
+
+Both kinds are off by default. Turn them on with the toggle on each section.
+
+### Before-due reminders
+
+When enabled, Pawtograder emails each grader once with a list of their incomplete reviews due within the next N hours (configurable, 1–336 hours / up to 14 days). The email is sent at most once per grader per lead window.
+
+Settings:
+- **Remind before due date (hours)** — how far in advance to send the reminder.
+- **CC on before-due reminders** — who to copy: none, all active course instructors, or a selected list of course staff.
+
+### Overdue reminders
+
+When enabled, Pawtograder sends a consolidated digest per grader listing all their incomplete reviews past their due date, across non-excluded, unarchived assignments within the last 30 days. The digest repeats on a configurable interval.
+
+Settings:
+- **Repeat reminder every (hours)** — how often to re-send the overdue digest (1–672 hours / up to 28 days). Throttled per grader.
+- **Grace period after review due date (hours)** — how long after the due date before a review is considered overdue for reminder purposes.
+- **CC on overdue reminders** — who to copy: none, all active course instructors, or a selected list of course staff.
+
+### Shared settings
+
+Both reminder types share:
+- **Selected course staff to CC** — shown when either reminder type uses "selected staff" CC mode. Only active instructors and graders enrolled in the course can be selected.
+- **Reply-To** — optionally set a course staff member as the reply-to address on reminder emails. Leave blank to use the default Pawtograder sender.
+
+### Current course status
+
+The right panel on the Reminders tab shows a live summary:
+- How many graders and reviews are due soon (within the before-due window).
+- How many graders and reviews are currently overdue.
+- When the last before-due and overdue batches were sent.
+
+If any incomplete reviews are assigned to disabled staff members, a warning appears — those graders will not receive reminders. Reassign their work from each assignment's **Reviews** tab.
