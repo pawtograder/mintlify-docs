@@ -103,21 +103,22 @@ by hand with a token cost count as used tokens.
 
 ### Late tokens on group assignments
 
-A group extension records **one** due-date exception, against the group,
-and it moves the deadline once for the whole group. But the token
-cost is not shared: **every member of the group is charged a token.**
-Every balance calculation attributes a group exception to all of that
-group's members, and the instructor roster view fans the charge out the
-same way. The in-product dialog says so too — "all group members will have
-a token deducted."
+A group's deadline is the **latest** of its active members' individual
+deadlines, plus any group-level exceptions. Each member's individual
+deadline is their lab-section date plus their own extensions. This means
+one member with a longer extension can push the whole group's deadline
+later.
 
-The corollary is that **only the acting student's balance is checked.** A
-teammate with zero tokens left does not block the group, and will simply go
-further into deficit against the class allowance. The student-facing
-[Late Tokens and Extensions](/students/assignments/late-tokens-and-extensions)
-page describes the same behavior; if you expected group extensions to cost
-one token total, budget your **Late Tokens Per Student** allotment
-accordingly.
+When a student spends a late token on a group assignment, the token is
+recorded against the group and **every active member is charged a token.**
+Only the acting student's balance is checked — a teammate with zero tokens
+left does not block the group, but will go further into deficit. The
+student-facing [Late Tokens and Extensions](/students/assignments/late-tokens-and-extensions)
+page describes the same behavior; budget your **Late Tokens Per Student**
+allotment accordingly.
+
+A group member's individual token cannot be spent on a group assignment —
+only a group token can extend the group's deadline.
 
 ## Granting a manual extension
 
@@ -229,6 +230,23 @@ student's allotment without moving any deadline. That is why gifts show up
 in the same exception tables as extensions.
 </Note>
 
+## Early finalization
+
+A student can finalize their submission early — before the deadline — to
+start their self-review immediately. Once finalized, new pushes to their
+repository are rejected, and the submission they finalized on stays their
+active submission.
+
+An instructor can reopen a finalized submission by granting a positive
+extension. The student can then push again until the new deadline, and
+finalize again when they are done.
+
+<Note>
+A student's own late token never reopens a finalized submission. Only a
+positive extension from someone holding **grant_extensions** (instructors
+and graders by default) reopens it.
+</Note>
+
 ## Self-review deadlines and extensions
 
 A self-review normally follows the student's *final* due date. When
@@ -240,9 +258,14 @@ extensions, so an extension granted before the review exists carries its
 deadline with it. No manual action is required.
 
 An extension granted *after* the self-review already exists also moves it:
-granting the exception shifts that student's review assignments for the
-assignment by the same interval. Note it shifts them whether or not the
-review has already been completed.
+granting the exception recomputes the self-review deadline from the new
+final due date. The self-review only ever moves later — reducing or
+removing an extension does not shorten an existing self-review deadline.
+
+For group assignments, the self-review deadline follows the group's
+deadline (the latest of its members' deadlines). A member's own extension
+can move the group's deadline and therefore the whole group's self-review
+deadlines.
 
 <Note>
 The two ways a self-review deadline moves do not behave the same way, and

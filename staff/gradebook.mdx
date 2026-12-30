@@ -1,6 +1,6 @@
 ---
 title: "Gradebook"
-description: "Track student grades with expression-based calculations, CSV imports, and flexible column types"
+description: "Track student grades with expression-based calculations, grading ladders, categorical scales, CSV imports, and flexible column types"
 icon: "table"
 ---
 
@@ -444,6 +444,89 @@ customLabel(100 * score / max_score, [
 `customLabel` returns the value from the first row whose threshold the input meets or exceeds, so list thresholds from highest to lowest. If no row matches, it returns the literal string `Error`.
 </Warning>
 
+## Grading Ladders and Categorical Scales
+
+Pawtograder supports specifications grading, mastery/skills grading, band-based grading, and multi-threshold letter-grade tables through two complementary features: **categorical scales** on individual columns and a **grading policy** (ladder) on the gradebook.
+
+### Categorical Scales
+
+A categorical scale gives each numeric score a named label and a color. Instead of seeing `2/2`, a student sees `Meets Expectations` in a green pill. Scales are configured per column in **Edit column → Display & grading policy**.
+
+Common presets include:
+- **Binary** (Met / Not met)
+- **3-level code walk** (Verified / Needs follow-up / Unmet)
+- **4-level exam** (Distinction / Credit / Pass / Below Pass)
+- **3-level skills** (Meets Expectations / Approaching Expectations / Not Approaching)
+
+You can also import a scale from an existing `customLabel(...)` render expression, or build one from scratch. Each entry has a **score** (the numeric breakpoint), a **label**, an optional **short label** for compact views, and a **tone** (success, warning, danger, info, neutral) that drives the pill color.
+
+When a column has a scale, students see the label in their gradebook and can simulate different outcomes by clicking the label buttons in What-If mode.
+
+### Column Lifecycle Settings
+
+In **Edit column → Display & grading policy** you can also set:
+
+- **Show the maximum score** — uncheck to show only the label (e.g. `Meets` instead of `Meets (2/2)`)
+- **Optional for completeness** — a blank score here never makes a calculated column incomplete
+- **Closed** (`is_locked`) — scores are final; a blank counts as missing in the grade ladder
+- **Closes at** — auto-closes on a date; blank scores count as missing once the date passes, without locking by hand
+- **Pin order** — pins the column to the top of the student gradebook summary strip and to the left of the instructor table
+
+### Grading Policy (Ladder)
+
+A grading policy is a JSON document stored on the gradebook that declares your letter tiers, requirements, modifiers (bonuses, rescues, caps), and retake budgets. It explains your calculated columns to students and powers:
+
+- A **standing summary strip** at the top of the student gradebook (highest reachable grade, earned so far, pinned columns)
+- A **prescriptive grade ladder** showing exactly what each student still needs for each grade
+- A **Topic × Milestone matrix** for recurring assessments
+- An **instructor triage bar** with live counts (Cannot reach top, Relies on bonus, Capped, Missing work, etc.)
+- A **Student Progress Inspector** with per-student ladder breakdown and a preview of the student view
+
+To configure the policy, click **Grading Policy** in the gradebook toolbar. The dialog has three tabs:
+
+- **Display & Visibility** — which summary cards students see, default projection mode, and instructor table styling
+- **Triage Filters** — customize or add triage chips
+- **Policy & Ladder JSON** — the ladder definition, with starter templates for band grading (CS 4130), specifications grading (CS 2000), and threshold grading (CS 2100)
+
+The policy is strictly read-only: it never changes a stored score. It reads your calculated columns and explains them.
+
+#### Requirement kinds
+
+| Kind | Use for |
+| --- | --- |
+| `count_at_least` | At least N items meet a threshold (skills at Meets) |
+| `count_at_most` | At most N items fail (Pass slots in band grading) |
+| `weighted_avg_at_least` | Weighted percentage average ≥ target (homework, labs) |
+| `weighted_sum_at_least` | Sum of conditional points ≥ target (Credit/Distinction units) |
+
+#### Modifiers
+
+Modifiers change the letter the requirements give:
+
+- **`bonus_step`** — lifts a passing grade up N tiers (lecture activity bump)
+- **`bonus_dimension`** — adds points to a named dimension (lab partner bonus)
+- **`rescue`** — lets a passing source lift a failed target (oral check rescue)
+- **`cap`** — limits the final letter when a column crosses a threshold (attendance cap)
+
+#### Retake budgets
+
+A `shared_retake_budgets` entry limits how many scored items can still improve. For attempt columns (e.g. `final-skill-*`), the budget counts both taken and planned attempts directly, without a `binding_from` date.
+
+### Configuration History
+
+Every change to the grading policy, columns (scales, locking, pinning, expressions), groups, and topics is logged. Click **Config History** in the gradebook toolbar to see who changed what and when, with field-level diffs and full JSON snapshots.
+
+### CLI Support
+
+The `pawtograder gradebook` CLI commands cover all ladder and scale settings:
+
+- `policy get|validate|set|clear` — manage the grading policy
+- `columns create|update` with `--scale`, `--optional-for-completeness`, `--pin-order`, `--locked`, `--closes-at`
+- `columns lock|unlock` — bulk close or reopen columns
+- `groups update` with `--summary-column` and `--collapsed-mode`
+- `schema simulate` — test a draft schema against synthetic or real students without saving
+- `export --include-policy` — append policy summary columns to the CSV export
+
 ## Exporting Grades
 
 You can export gradebook data to CSV for external analysis or record-keeping. The export is built in the browser from data already loaded, so it downloads immediately.
@@ -459,7 +542,8 @@ You can export gradebook data to CSV for external analysis or record-keeping. Th
 Both options export the same set of students and columns; they differ only in how each cell is formatted.
 
 1. **Default**: every cell is the stored numeric score, with any manual override applied. Score expressions are never exported; only their results.
-2. **Use render expressions in CSV**: for columns that have a render expression, the cell holds the *rendered string* that the gradebook displays, such as `A` or `✔️`, rather than a number. Columns without a render expression still export their numeric score.
+2. **Use render expressions in CSV**: for columns that have a render expression or a categorical scale, the cell holds the *rendered string* that the gradebook displays, such as `A` or `Meets`, rather than a number. Columns without a render expression still export their numeric score.
+3. **Include grading policy summary**: appends four columns — **Policy Earned**, **Policy Highest Reachable**, **Policy Without Bonuses**, and **Policy Flags** — when the gradebook has a grading policy configured.
 
 <Note>
 The rendered export produces text, not numbers. Pick it when you want a human-readable transcript; leave it unchecked when the file feeds a spreadsheet formula or another grading system.

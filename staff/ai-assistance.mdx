@@ -232,6 +232,16 @@ populates it directly. Point your assistant at the handout yourself if it needs
 the written specification. This is a known issue with an open report against Pawtograder, and a fix is on the way.
 </Note>
 
+## Feedbot rate limits
+
+When a course configures Feedbot (the autograder hint AI), rate limits are enforced per student or group:
+
+- **Assignment total** — the maximum number of hints a student (or group) may receive on a single assignment. Each student's or group's own usage is counted separately, so one student's hints do not count against another's.
+- **Cooldown** — the minimum number of minutes between hints on the same assignment, scoped to the student or group. One student using a hint does not start the cooldown for other students on the same assignment.
+- **Class total** — the maximum number of hints across the whole class.
+
+When a rate-limit check fails (for example, due to a database error), the hint is blocked rather than allowed through. The student sees "Could not check Feedbot rate limits. Please try again."
+
 ## Privacy and access control
 
 - **Staff only.** Token creation and every tool call require an instructor or

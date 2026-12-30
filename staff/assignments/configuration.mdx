@@ -1,6 +1,6 @@
 ---
 title: "Assignment Configuration"
-description: "Reference for the per-assignment settings: dates, points, late tokens, groups, student repositories, submission mode, branch protection, and more"
+description: "Reference for the per-assignment settings: assignment kind, dates, points, late tokens, groups, student repositories, submission mode, branch protection, and more"
 icon: "gear"
 ---
 
@@ -8,14 +8,11 @@ import CommonVsUncommon from "/snippets/common-vs-uncommon.mdx";
 
 # Assignment Configuration
 
-Per-assignment settings are configured from **Edit Assignment** in the
-assignment's left-hand nav. This page documents what each field does, in
-the order the form presents them: **Basics**, **Schedule**, **Late
-submissions**, **Groups**, **Student Repositories**, **Submission mode**,
-**Self-evaluation**, and the collapsed **Advanced settings** accordion. A
-few settings that shape the student experience live somewhere else
-entirely; those are collected at the end under
-[Settings that are not on this form](#settings-that-are-not-on-this-form).
+Per-assignment settings are configured from **New Assignment** or **Edit
+Assignment** in the assignment's left-hand nav. The form is organized
+around a single first question — **what will students turn in?** — and
+shows only the settings that apply to your answer. This page documents
+what each section does.
 
 Group-specific settings are covered in
 [Groups](/staff/assignments/groups); the extension and late-token
@@ -23,13 +20,44 @@ workflow is in [Extensions](/staff/assignments/extensions).
 
 <CommonVsUncommon />
 
+## Assignment kind
+
+The first thing the form asks is what students will turn in. Choosing a
+kind sets the repository mode, submission mode, and assignment type
+together, so only valid combinations are possible. The eight kinds are:
+
+| Kind | What students do |
+| --- | --- |
+| **Code from a handout** | Each student or group gets a repository made from your handout. |
+| **Continue a prior assignment** | Each repository starts from the student's own earlier work. |
+| **Pull request** | Students fork the handout and open a pull request. |
+| **File upload** | Students upload files. No repository. |
+| **Online quiz or worksheet** | Students answer questions in Pawtograder. |
+| **Paper exam or worksheet** | Students work on paper; you scan and grade it here. |
+| **Survey** | A required survey. Completing it earns the credit. |
+| **Nothing to submit** | Groups or grades only. Staff enter grades with the rubric. |
+
+Nothing is chosen when you first open the form, and the form cannot be
+saved until you pick a kind. The kind is locked once a student has
+submitted; the form says so and explains why.
+
+A **side panel** next to the form shows what Pawtograder will set up when
+you save, what happens at release, and what is left for you to do before
+students can submit.
+
+<Note>
+**Continue a prior assignment** requires the source assignment to already
+have a handout. The picker only offers assignments in the same class that
+have one. Once the handout is shared, the source assignment cannot change.
+</Note>
+
 ## Basics
 
-**Title**, **Slug** (the short URL identifier), and **Points possible**.
+**Title**, **Short name** (the URL identifier), and **Points**.
 
-### Points possible and score capping
+### Points and score capping
 
-- **Points Possible** is the assignment's maximum, displayed in the
+- **Points** is the assignment's maximum, displayed in the
   gradebook and used as the denominator for percentages.
 - **Score capping** is configured on the rubric (not the assignment).
   In the rubric editor, toggle **Cap score to assignment points** on
@@ -147,43 +175,38 @@ formation deadline. All of that is documented in
 
 ## Student repositories
 
-This card decides more about a student's experience than any other on the
-form, and none of it is visible from the assignment title. It has three
-parts: the repository configuration, the autograder checkbox, and branch
-protection.
+This section appears for the **Code from a handout**, **Continue a prior
+assignment**, and **Pull request** kinds. It has two parts: the repository
+sub-configuration and branch protection.
 
-### Repository configuration
+### Repository sub-configuration
 
-The repository configuration has five options.
+Within the code kinds, you can choose how students get the code:
 
-| Option | Default? | What the student gets |
-| --- | --- | --- |
-| **Template repo (staff-only) — students get fresh copies** | **default** | The handout is a staff-only template. Each student (or group) gets a fresh private copy. This is the setup the [student guide](/students/assignments/create-submission) describes. |
-| **Template repo (visible to students) — students fork it** | uncommon | The handout is visible to students, and each student's repository is a fork of it. Forks are the only modes that can use pull-request submission. |
-| **Fork from prior assignment — multi-checkpoint workflow** | uncommon | Each student's repository is a fork of *their own* repository on a source assignment you pick. Use it for multi-checkpoint projects where checkpoint 2 continues checkpoint 1's code. |
-| **No repository — students upload submission files directly** | uncommon | No GitHub repository at all. The assignment page shows an upload control instead of a repository box, and what the student uploads is the submission. |
-| **No submission — graded manually, no artifact** | uncommon | Nothing to hand in. The assignment page shows a *"No submission required"* notice telling the student their instructor will grade the work directly — a presentation or oral exam, for example. |
+| Option | What the student gets |
+| --- | --- |
+| **Fresh copy of the handout** | The handout is a staff-only template. Each student (or group) gets a fresh private copy. This is the setup the [student guide](/students/assignments/create-submission) describes. |
+| **Fork of the handout** | The handout is visible to students, and each student's repository is a fork of it. Required for pull-request submission. |
+
+For **Continue a prior assignment**, the repository is a fork of the
+student's own repository from the source assignment. For **Pull request**,
+the repository is a fork of the handout.
 
 Notes that will save you a support ticket:
 
-- **Fork from prior assignment requires a source assignment**, and the
-  pairing is enforced in both directions: the source is required in fork
-  mode and rejected in every other mode. The picker only offers
-  assignments in the same class.
-- **The two no-repository modes hide the repository tools.**
-  *Repository Status*, *Rerun Autograder*, *Security Audit*, and *Test
-  Insights* disappear from the assignment's left-hand nav, because there
-  is nothing for them to act on.
-- **Changing the repository configuration after students have repositories
-  does not clean up after itself.** Switching an assignment to one of the
-  no-repository modes leaves the existing student repositories in place,
-  both in Pawtograder and on GitHub; Pawtograder recognizes them as
-  leftovers and ignores pushes to them, so students who push get silence
-  rather than an error. Set the mode before the release date.
+- **File upload, quiz, exam, survey, and nothing-to-submit kinds hide the
+  repository tools.** *Repository Status*, *Rerun Autograder*, *Security
+  Audit*, and *Test Insights* disappear from the assignment's left-hand
+  nav, because there is nothing for them to act on.
+- **Changing the kind after students have repositories does not clean up
+  after itself.** Switching to a kind with no repository leaves the
+  existing student repositories in place; Pawtograder recognizes them as
+  leftovers and ignores pushes to them. Set the kind before the release
+  date.
 
 ### Autograder
 
-**Enable autograder (GitHub Actions)** is checked by default, and
+**Run the autograder** is checked by default for code kinds, and
 assignments created outside the web form get it too.
 
 With it on, the handout and every student repository include
@@ -211,11 +234,11 @@ are recorded in the commit history but are not submissions.
 
 Two ways the checkbox is decided for you:
 
-- Pawtograder **forces it off** for pull-request submission mode
-  and for the two no-repository modes. The autograder runs as a workflow
-  inside a student repository, so those modes cannot have one. The form
-  disables the checkbox and says why.
-- A **fork-from-prior-assignment** assignment shares its source's handout
+- Pawtograder **forces it off** for pull-request submission mode and for
+  kinds with no repository. The autograder runs as a workflow inside a
+  student repository, so those kinds cannot have one. The form disables
+  the checkbox and says why.
+- A **Continue a prior assignment** assignment shares its source's handout
   repository, so it must have the same autograder setting as its source.
   The form warns inline, and saving is rejected if they disagree.
 
@@ -240,16 +263,12 @@ page zeroes the fields for you.
 
 ## Submission mode
 
-**Push** is the default submission mode: a push to the student's
-repository is the submission. The card is hidden entirely for the two
-no-repository modes.
+**Push** is the default submission mode for code kinds: a push to the
+student's repository is the submission. This section is hidden for kinds
+with no repository.
 
-**Pull request** mode is *uncommon* and is only offered for the two
-fork-based repository configurations, because a student needs a fork to
-open a pull request from. Switching the repository configuration to a mode
-that cannot support pull requests forces the mode back to **push** and
-drops the pull-request configuration rather than leaving a stale value
-behind.
+**Pull request** mode is only available for the **Pull request** kind,
+because a student needs a fork to open a pull request from.
 
 In pull-request mode the student's assignment page shows a *"Choose your
 submission pull request"* panel instead of a repository box, and these
@@ -294,18 +313,16 @@ students at once, ignoring per-student due-date exceptions. See
 for how extensions interact with those deadlines, and
 [Rubrics](/staff/assignments/rubrics) for the rubric itself.
 
-## Advanced settings
+## Other settings
 
-Four settings sit inside the **Advanced settings** accordion near the
-bottom of the form, and it is collapsed every time the form loads: the
-**Regrade Request Deadline** covered under [Schedule](#schedule), plus
-the three below. Open the accordion or you will not see them. (If a
-validation error is hiding in here, saving the form expands the accordion
-and scrolls to the offending field.)
+Settings that are not part of the main sections appear as collapsed rows
+near the bottom of the form. Each row shows a one-line summary; click
+**Change** to expand it. If a validation error is hiding in a closed row,
+saving the form opens that row and moves focus to the offending field.
 
-<Frame>
-  <img src="/images/staff/assignments/advanced-settings-1787281073574.png" alt="Expanded Advanced settings accordion showing the Regrade Request Deadline field and checkboxes for anonymous grading, autograder leaderboard, and repository analytics" />
-</Frame>
+The rows that appear depend on the assignment kind. Common ones include
+**Late work**, **Branch rules**, **Pull requests**, **Self-evaluation**,
+and **Grading**.
 
 ### Show autograder leaderboard to students
 
