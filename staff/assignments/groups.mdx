@@ -118,6 +118,22 @@ is escaped to prevent CSV-injection in spreadsheet apps.
 The student export (from the **Students** page) uses the same
 `Name <email>` format for the student column.
 
+## Group deadlines
+
+A group's deadline is the **latest** of its active members' individual
+deadlines, plus the group's own exceptions. Each member's individual
+deadline is their lab-section date plus their own extensions (floored at
+zero so a negative individual exception does not pull the group earlier).
+
+This means a member with a longer extension raises the deadline for the
+whole group. Disabled (dropped) members do not count toward the group
+deadline.
+
+When a group finalizes early, the deadline is the moment of finalization
+for every member. Moving the assignment's due date later does not reopen
+a finalized group; only a later positive exception from someone holding
+`grant_extensions` does.
+
 ## Group permissions and grades
 
 When a group is published:
