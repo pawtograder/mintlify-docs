@@ -97,6 +97,19 @@ selection that contains incomplete reviews prompts for confirmation first. There
 is no bulk mark-complete action; **Finalize grading** is the only way to complete
 reviews in bulk, and it covers the whole assignment.
 
+When the assignment has a self-review enabled, a **Self Review** column appears
+in the submissions table. It shows each student's self-review status: **Completed**,
+**In Progress**, **Late**, **Pending**, or a dash for students with no self-review
+assigned. The column has a show/hide checkbox and a multi-select filter. You can
+filter the table to a specific status and then release only those rows — the
+release call checks the statuses in the database at the moment you confirm, so a
+student who completed their self-review between the last poll and your click is
+caught and the release is refused with a message naming them.
+
+For group assignments, a partner outside the filter also blocks the release and
+is named in the message (for example, "Sam's partner Alex is Pending"). Add the
+partner's status to the filter, or deselect the row, to proceed.
+
 ## Exporting data
 
 The assignment header carries two instructor-only controls:
