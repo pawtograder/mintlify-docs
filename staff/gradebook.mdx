@@ -109,6 +109,57 @@ When gradebook columns use expressions that reference other columns, Pawtograder
 
 The result is that calculated grades stay current even during heavy activity, such as several graders entering scores at once, without one worker clobbering another's results.
 
+## Grading policies: ladders, modifiers, and categorical scales
+
+Pawtograder supports a structured grading policy system that lets you define letter-grade ladders, modifiers, and categorical column scales. These are configured at the gradebook level and evaluated per student.
+
+### Categorical column scales
+
+A **column scale** attaches a label and tone to each possible score value on a column. For example, a skill-assessment column might use `2 = "Verified"`, `1 = "Needs follow-up"`, `0 = "Unmet"`. Scales are set in the column editor under **Scale**.
+
+Each scale entry has:
+- **Value** — the numeric score this label applies to.
+- **Label** — the text shown in the gradebook cell.
+- **Short label** — an optional abbreviated form for compact views.
+- **Tone** — one of `success`, `warning`, `danger`, `info`, or `neutral`, which controls the cell's color.
+
+If you already have a `customLabel(score, [...])` render expression on a column, the column editor can infer a scale from it automatically.
+
+### Grading policy (letter ladder)
+
+A **grading policy** is a JSON document stored on the gradebook that defines:
+
+- **Tiers** — each tier is a letter grade (e.g. `A`, `B+`) with a list of requirements a student must meet to earn it.
+- **Modifiers** — bonus steps, bonus dimensions, rescues, and caps that can raise or lower the earned grade.
+- **Retake budgets** — limits on how many scored items can still improve after a binding date.
+- **Fallback grade** — the grade shown when no tier is reachable (default `F`).
+
+The policy is evaluated per student by a pure solver that never writes a grade. The course's own computed columns remain the grade of record. The solver tells you whether each tier is locked in, reachable, reachable only through a modifier, or unreachable, and what the student still needs to do.
+
+**Requirement kinds:**
+
+| Kind | What it checks |
+|---|---|
+| `count_at_least` | At least N items at or above a threshold |
+| `count_at_most` | At most N items at or below a threshold |
+| `weighted_avg_at_least` | Weighted average of items at or above a percentage |
+| `weighted_sum_at_least` | Weighted sum of items at or above a total |
+
+**Modifier kinds:**
+
+| Kind | What it does |
+|---|---|
+| `bonus_step` | Lifts the grade by N steps when a source column meets a condition |
+| `bonus_dimension` | Adds points to a specific requirement dimension |
+| `rescue` | Lifts one failing item to a passing value when earned |
+| `cap` | Caps the grade at a maximum when a source column exceeds a threshold |
+
+### Student and instructor views
+
+When a grading policy is configured, students see a **standing summary** on their gradebook page showing their highest reachable grade, current standing, and what they still need to do. Instructors see a **triage bar** with filter chips for students who cannot reach a given grade, have a modifier available, or meet other conditions.
+
+The policy's `student_display` and `instructor_display` settings control which cards and columns are shown. These are set in the grading policy JSON.
+
 ## "What If" Grade Calculations
 
 What-If is a **student-facing** mode that lets students explore hypothetical grade scenarios by temporarily adjusting their own scores. It answers questions like "What grade do I need on the final exam to get an A?" or "How will my grade change if I skip this assignment?"
@@ -121,6 +172,8 @@ When a student uses What-If:
 - Simulated cards are highlighted with an info background so they stand out from real grades.
 - To undo a simulation, clear the input for that grade. There is no bulk reset control.
 - A grade that has a staff override is never replaced by a simulation.
+
+**Incomplete values banner:** When a What-If simulation finds that some columns are still missing values that would affect the result, a banner lists those columns. The banner clears when the simulation finds nothing missing. If a simulation fails (for example, because a hypothetical value breaks an expression), the banner falls back to the stored incomplete-values advice rather than hiding it.
 
 You enable What-If for students under [**Course Settings → Feature flags**](/staff/feature-flags) ("Student gradebook What-If"). It is off by default. When disabled, the student gradebook is view-only and shows a banner saying so.
 

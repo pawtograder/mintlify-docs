@@ -111,13 +111,64 @@ group's members, and the instructor roster view fans the charge out the
 same way. The in-product dialog says so too — "all group members will have
 a token deducted."
 
-The corollary is that **only the acting student's balance is checked.** A
+The corollary is that **only one active member needs remaining balance for the group to spend a token.** A
 teammate with zero tokens left does not block the group, and will simply go
 further into deficit against the class allowance. The student-facing
 [Late Tokens and Extensions](/students/assignments/late-tokens-and-extensions)
 page describes the same behavior; if you expected group extensions to cost
 one token total, budget your **Late Tokens Per Student** allotment
 accordingly.
+
+### Group deadlines
+
+A group's effective deadline is the **latest** of its active members'
+individual deadlines, plus any group-level exceptions. Each member's
+individual deadline is their lab-adjusted due date plus their own
+exceptions (negative totals are counted as zero). This means:
+
+- A member with a longer individual extension raises the whole group's
+  deadline.
+- A member who has been dropped from the course does not count toward the
+  group's deadline.
+- Group-level exceptions (late tokens spent by the group, or a manual
+  extension on the group) are added on top of the latest member deadline.
+
+Before this change, the group's deadline depended on which member's
+profile the system happened to use, so the answer could vary. Now there is
+one consistent formula for every caller.
+
+## Early finalization
+
+When a self-review assignment has **Allow early submission** enabled,
+students can click **Finalize Submission Early** on their assignment page
+to close their submission before the deadline and start the self-review
+immediately. Pawtograder records the finalization as a negative due-date
+exception marked `is_early_finalization`.
+
+**What finalization does:**
+
+- The student's (or group's) deadline is set to the moment of
+  finalization. Moving the assignment's due date or lab schedule later
+  does not reopen a finalized submission.
+- Every submission path — GitHub Actions runs, push-direct, pull-request
+  versions, and uploads — is refused for the finalized submitter. A run
+  that was already in flight when the student finalized completes but does
+  not become the active submission.
+- Late tokens cannot be spent after finalization.
+
+**Reopening a finalized submission:**
+
+Grant a positive manual extension from **Manage Due Date Exceptions**. A
+positive exception dated after the finalization reopens the submission and
+moves the deadline to the finalization time plus the extension. The student
+can then push again.
+
+<Note>
+A staff-entered negative exception (shortening a deadline) does not
+finalize the student. Only the exception written by **Finalize Submission
+Early** carries the finalization flag. This means you can shorten a
+student's deadline without accidentally locking their submission.
+</Note>
 
 ## Granting a manual extension
 
@@ -243,6 +294,13 @@ An extension granted *after* the self-review already exists also moves it:
 granting the exception shifts that student's review assignments for the
 assignment by the same interval. Note it shifts them whether or not the
 review has already been completed.
+
+**When the assignment's own due date changes**, Pawtograder shifts each
+incomplete self-review by the exact change in that student's (or group's)
+final deadline. For a group, all members move together because the group's
+deadline is the latest of its members' lab-adjusted deadlines. A student
+who finalized early does not move — their deadline is the moment of
+finalization under both the old and new schedule, so the delta is zero.
 
 <Note>
 The two ways a self-review deadline moves do not behave the same way, and
