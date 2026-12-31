@@ -18,7 +18,15 @@ artifacts back to Pawtograder. This page is the reference for the
 <Note>
 The `pawtograder.yml` schema is published at
 `https://raw.githubusercontent.com/pawtograder/assignment-action/refs/tags/v4/pawtograder.schema.json`.
-Reference it from the top of your YAML to get IDE autocomplete:
+Reference it from the top of your YAML to get IDE autocomplete.
+
+<Note>
+Pawtograder validates `pawtograder.yml` before accepting a submission. A
+config that fails schema validation (for example, a missing `gradedParts`
+field or a duplicate regression test name) is rejected at ingestion time
+rather than silently producing incorrect results. The error is surfaced on
+the submission page so both the student and instructor can see it.
+</Note>
 
 ```yaml
 # yaml-language-server: $schema=https://raw.githubusercontent.com/pawtograder/assignment-action/refs/tags/v4/pawtograder.schema.json
