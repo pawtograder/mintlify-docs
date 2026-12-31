@@ -153,6 +153,10 @@ Delete the `push:` block if you would rather students submit deliberately. Pawto
 
 Assignments configured without an autograder have no `grade.yml` at all. There, every push to the default branch is collected as a submission for hand grading, and neither trigger applies. Pushes to other branches are recorded in the commit history but are not submissions. See [Configuration → Autograder](/staff/assignments/configuration#autograder).
 
+### Config validation before recording a submission
+
+Before inserting a submission record, Pawtograder validates the assignment's `pawtograder.yml`. If the config is malformed or missing required fields, the submission is rejected with a clear error message rather than being partially recorded. This means a configuration error surfaces immediately on the first push rather than producing a confusing half-recorded submission.
+
 ### Students Must Not Edit `grade.yml`
 
 Pawtograder records a hash of the handout's `grade.yml`. When a submission arrives, it hashes the copy in the student's repository and compares the two. On a mismatch the submission is **rejected**, and the student is told:
