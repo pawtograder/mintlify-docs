@@ -242,6 +242,10 @@ three top-level sections, and Pawtograder itself requires a fourth:
 - `submissionFiles` — which files from the student repo are collected and overlaid onto the grader.
 - `gradedParts` — what tests are worth what points, organized into parts. The schema does not list this as required, but the platform does: the **Configure Autograder** page refuses to load a config without it and reports "Invalid pawtograder.yml structure: Missing required field: gradedParts", and the in-app config editor blocks saving one. Treat it as required.
 
+<Note>
+Pawtograder validates the `pawtograder.yml` configuration before recording a submission. A config that fails validation causes the submission to be rejected rather than inserted with a broken config. The error is surfaced on the submission page and in [Workflow Runs → Grading Errors](/staff/workflow-runs#the-grading-errors-tab).
+</Note>
+
 Optional top-level fields:
 
 - `feedbot`, `llm`, `mutantAdvice` — LLM-based features (see [Feedbot](#feedbot) and [Mutation Test Units](#mutation-test-units)).
