@@ -109,6 +109,73 @@ When gradebook columns use expressions that reference other columns, Pawtograder
 
 The result is that calculated grades stay current even during heavy activity, such as several graders entering scores at once, without one worker clobbering another's results.
 
+## Grading Ladders and Categorical Scales
+
+Pawtograder supports specifications grading, mastery/skills grading, band-based grading, and multi-threshold letter-grade tables through two complementary features: **categorical scales** on individual columns and a **grading policy** (ladder) on the gradebook.
+
+### Categorical scales
+
+A categorical scale maps a column's stored number to a named label and a color tone. For example, a code-walk column might use `2 = Verified (success)`, `1 = Needs follow-up (warning)`, `0 = Unmet (danger)`. Students see the label as a colored pill instead of a raw fraction.
+
+To add a scale, open a column's **Edit column** dialog and expand **Display & grading policy**. You can pick a preset (Binary, 3-level code walk, 4-level exam, 3-level skills), import from an existing `customLabel(...)` render expression, or build rows manually. Each entry has a numeric value, a full label, an optional short label for compact views, and a tone.
+
+Additional column settings in the same section:
+
+- **Show the maximum score** — uncheck to hide `/max` when the label is the grade.
+- **Optional for completeness** — a blank here never makes a calculated column incomplete. Use this for optional rescue exams or bonus columns.
+- **Closed** — marks the column final; blank scores count as missing in the grade ladder.
+- **Closes at** — a scheduled close timestamp. Once the time passes, blank scores count as missing automatically, without manual locking.
+- **Pin order** — a positive integer that freezes the column to the left of the instructor table and surfaces it as a card at the top of the student gradebook. Lower numbers appear first.
+
+### Grading policy (ladder)
+
+A grading policy declares your letter tiers, requirements, and modifiers (bonuses, rescues, caps). It is stored as JSON on the gradebook and is strictly read-only: it explains your calculated columns and powers student prescriptions, but it never changes a stored score.
+
+Click **Grading Policy** in the gradebook toolbar to open the three-tab dialog:
+
+- **Display & Visibility** — choose which standing summary cards students see, configure the default projection mode, and set which frozen standing columns appear in the instructor table.
+- **Triage Filters** — toggle built-in triage chips or add custom JSON predicates.
+- **Policy & Ladder JSON** — paste or edit the policy JSON, with live validation and starter templates for CS 4130 (band grading), CS 2000 (specifications grading), and CS 2100 (threshold grading).
+
+The policy supports four requirement kinds:
+
+| Kind | Use for |
+|---|---|
+| `count_at_least` | At least N items meet a threshold (e.g., 12 skills at Meets) |
+| `count_at_most` | At most N items fail (e.g., 0 unmet Pass requirements) |
+| `weighted_avg_at_least` | Weighted percentage average ≥ target (e.g., homework ≥ 80%) |
+| `weighted_sum_at_least` | Weighted sum of points ≥ target (e.g., Distinction units) |
+
+Modifiers change the letter the requirements give: `bonus_step` lifts a passing grade up N tiers, `bonus_dimension` adds to a weighted average, `rescue` lifts a failed item, and `cap` limits the letter when a column crosses a threshold.
+
+Shared retake budgets limit how many items can still improve. For attempt-column budgets (e.g., finals re-attempts), the budget counts both already-taken attempts and blank available attempts needed by best-case projections.
+
+#### Student view
+
+When a gradebook has a policy, the student gradebook shows:
+
+- A **Standing Summary** strip with the highest reachable grade (or current standing once items close), earned-so-far, and pinned columns.
+- A **Bonuses / Rescues & Caps** bar with live state for each modifier. Students can click to simulate earning or missing a bonus.
+- A **Grade Ladder** listing every tier with its status and exactly what is still needed.
+- A **Topic × Milestone matrix** for recurring assessments, with label-aware What-If pickers.
+
+#### Instructor view
+
+The instructor table gains:
+
+- **Triage bar** — quick filters with live counts: *Cannot reach top*, *Relies on bonus*, *Capped*, *Has unmet item*, *Missing work*, and more.
+- **Pinned standing columns** — frozen next to Student Name.
+- **Student Progress Inspector** — click any student's name to open a drawer with their ladder evaluation, items needing attention, and a preview of their student gradebook.
+- **Config History** — click **Config History** in the toolbar to see audited changes to the policy, columns, groups, and topics.
+
+#### Grading policy expressions
+
+A calculated column can call `grading_policy(mode?)` to return the student's canonical grade rank under the policy, and `grading_policy_label(score)` to render it as a letter. This keeps the grade of record in sync with the ladder students see. The export dialog has an **Include grading policy summary** option that appends `Policy Earned`, `Policy Highest Reachable`, `Policy Without Bonuses`, and `Policy Flags` columns to the CSV.
+
+### Group collapsed summaries
+
+Each column group can be configured with a **summary column** (shown on the collapsed header) and a **collapsed mode** (`auto`, `summary_column`, `counts`, or `latest`). Open a group's menu → **Summary & collapsed display…** to configure these.
+
 ## "What If" Grade Calculations
 
 What-If is a **student-facing** mode that lets students explore hypothetical grade scenarios by temporarily adjusting their own scores. It answers questions like "What grade do I need on the final exam to get an A?" or "How will my grade change if I skip this assignment?"
