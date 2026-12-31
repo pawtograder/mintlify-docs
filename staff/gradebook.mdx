@@ -404,7 +404,52 @@ final = max(letter + mod, 0)
 final
 ```
 
-## Render Expressions
+## Ladders, Modifiers, and Categorical Scales
+
+The gradebook supports three additional column patterns that work alongside the standard numeric score expression.
+
+### Ladders
+
+A **ladder** column maps a numeric score to a discrete tier. Define the tiers in the render expression using `customLabel` or `case_when`, and the column displays the tier label rather than a raw number. Ladders are useful for competency-based grading where the meaningful output is a level (e.g., "Meets Expectations") rather than a point total.
+
+```javascript
+# Score expression: compute a percentage
+mean(gradebook_columns("skill-*"))
+
+# Render expression: map to a tier
+customLabel(score, [
+  90, "Exceeds Expectations";
+  75, "Meets Expectations";
+  60, "Approaching Expectations";
+  0,  "Does Not Meet Expectations"
+])
+```
+
+### Modifiers
+
+A **modifier** column adds or subtracts a fixed amount from another column's score. Set the score expression to a positive or negative number (or a formula that produces one), and reference the modifier in the column it adjusts. Modifiers are useful for participation bonuses, late penalties, or curve adjustments that should be tracked separately from the base score.
+
+```javascript
+# Modifier column: +3 for strong lab attendance
+gradebook_columns("total-labs") >= 8 ? 3 : 0
+```
+
+```javascript
+# Final grade column that applies the modifier
+max(gradebook_columns("letter-grade") + gradebook_columns("attendance-modifier"), 0)
+```
+
+### Categorical scales
+
+A **categorical scale** column stores a label rather than a number. Use a render expression that returns a string (such as `letter(score, max_score)` or a `customLabel` call) and set the column's maximum score to match the highest numeric value the expression can receive. The gradebook displays the label in the cell and in the student view.
+
+## Prescriptive student and instructor views
+
+When a column has a render expression, the student gradebook shows the rendered value (such as a letter grade or tier label) rather than the raw score. The instructor gradebook shows both the raw score and the rendered value side by side, so you can verify the underlying number while students see the intended display.
+
+To give students a prescriptive view — one that tells them exactly what they need to do to reach the next tier — write a render expression that returns a string describing the gap, and enable the column for students. The student card then shows that string instead of a number.
+
+
 
 A **render expression** controls how a column's score is *displayed*. It does not change the stored score. Set it in the **Render Expression** field of the column editor, next to the score expression.
 
