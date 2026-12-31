@@ -450,6 +450,26 @@ customLabel(100 * score / max_score, [
 `customLabel` returns the value from the first row whose threshold the input meets or exceeds, so list thresholds from highest to lowest. If no row matches, it returns the literal string `Error`.
 </Warning>
 
+## Ladders, Modifiers, and Categorical Scales
+
+The gradebook supports three additional column types for courses that use non-numeric or threshold-based grading.
+
+### Ladder columns
+
+A **ladder** column maps a numeric score to a grade tier. Define the tiers as a list of thresholds in the column editor; the column displays the label of the highest tier the student's score meets or exceeds. Ladder columns are useful for competency-based grading where the final grade is a tier (Exceeds, Meets, Approaching, Does Not Meet) rather than a number.
+
+### Modifier columns
+
+A **modifier** column adds or subtracts a fixed amount from another column's score. Use modifiers for participation bonuses, late penalties, or other adjustments that should be tracked separately from the base score. The modifier's value is added to the referenced column's score when computing the student's total.
+
+### Categorical columns
+
+A **categorical** column holds a label rather than a number. It does not contribute to numeric totals. Use categorical columns for qualitative assessments, pass/fail items, or any grade component that cannot be meaningfully averaged.
+
+### Prescriptive student and instructor views
+
+When a course uses ladder or categorical columns, the gradebook can be configured to show a **prescriptive view** alongside the raw scores. The prescriptive view explains what a student needs to do to reach the next tier, based on the column's ladder definition. Instructors see the same view and can use it to give targeted feedback. Contact a Pawtograder administrator to enable prescriptive views for your course.
+
 ## Exporting Grades
 
 You can export gradebook data to CSV for external analysis or record-keeping. The export is built in the browser from data already loaded, so it downloads immediately.
