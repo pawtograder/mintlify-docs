@@ -6,6 +6,69 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## December 2026
+
+### December 31, 2026
+
+#### Accessibility
+- **Submitted code and file list usable with a screen reader** — The submission file viewer and file list are now navigable with a screen reader: files are announced correctly, focus is managed when switching files, and interactive controls have proper labels ([#1569](https://github.com/pawtograder/platform/pull/1569))
+
+#### Assignments and groups
+- **PR-mode student repositories visible** — Student repositories for pull-request assignments now appear on the assignment roster ([#969](https://github.com/pawtograder/platform/pull/969))
+- **Group dialog footer buttons fixed** — The confirm and cancel buttons in the group management dialog are no longer obscured or unreachable ([#1011](https://github.com/pawtograder/platform/pull/1011))
+- **Maximum group size enforced atomically** — Joining a group now checks and enforces `max_group_size` in a single database transaction, preventing race conditions that could allow a group to exceed its limit ([#1009](https://github.com/pawtograder/platform/pull/1009))
+
+#### Rubrics
+- **One rubric per review round** — Saving a rubric now enforces that each review round (self-review, grading-review, meta-grading-review) has at most one rubric, preventing duplicate rubrics from being created ([#1402](https://github.com/pawtograder/platform/pull/1402))
+- **Single-pass ID resolution** — Rubric check and criteria IDs are resolved in a single pass, fixing cases where forward references caused checks to be dropped or mislinked ([#1403](https://github.com/pawtograder/platform/pull/1403))
+- **Option and custom points preserved on fallback** — When a rubric falls back to a cached version, the selected option's points and any custom point values are now preserved correctly ([#1402](https://github.com/pawtograder/platform/pull/1402))
+
+### December 30, 2026
+
+#### Office hours
+- **Private-flip eviction fixed** — Flipping a help request to private no longer incorrectly evicts the assigned staff member ([#1310](https://github.com/pawtograder/platform/pull/1310))
+- **Wait-time clock accurate** — The elapsed wait time shown on queue cards now updates correctly and does not drift ([#1000](https://github.com/pawtograder/platform/pull/1000))
+- **Staffing load state corrected** — The staffing load indicator no longer shows stale data after staff go on or off duty ([#1383](https://github.com/pawtograder/platform/pull/1383))
+- **Resolved chat focus restored** — After resolving a help request, keyboard focus returns to a sensible element rather than being lost ([#1231](https://github.com/pawtograder/platform/pull/1231))
+- **Safari popover click fixed** — Clicking a popover trigger in Safari no longer requires a double-tap to open ([#1310](https://github.com/pawtograder/platform/pull/1310))
+- **Karma page no longer crashes after adding a note** — Adding a karma note no longer throws a date-formatting error that sent the page to the error boundary, even though the note had saved ([#1081](https://github.com/pawtograder/platform/pull/1081))
+
+#### Regrade requests
+- **Student/Group column vertically aligned** — The Student/Group column in the regrade requests table is now vertically centered ([#998](https://github.com/pawtograder/platform/pull/998))
+- **View links scroll to the request** — Clicking a **View** link in the regrade requests table now scrolls the page to the specific request rather than landing at the top ([#985](https://github.com/pawtograder/platform/pull/985))
+
+#### Gradebook
+- **New columns rolled back on failed CSV import** — If a CSV import fails partway through, any new columns it created are removed, leaving the gradebook in its original state ([#1393](https://github.com/pawtograder/platform/pull/1393))
+- **Duplicate-row preview aligned** — The duplicate-row warning in the import preview table is now correctly aligned with its row ([#979](https://github.com/pawtograder/platform/pull/979))
+- **What-If card editor toggle and layout fixed** — Clicking a What-If card while the editor is open no longer immediately reopens it; the hint text under the input no longer wraps into a narrow column ([#1008](https://github.com/pawtograder/platform/pull/1008))
+- **Stale Incomplete Values banner cleared** — A What-If simulation that found no missing values now correctly clears the Incomplete Values banner instead of leaving it up ([#988](https://github.com/pawtograder/platform/pull/988))
+
+#### Autograder
+- **Config validated before inserting submissions** — The autograder configuration is now validated before a submission is inserted, so a malformed config produces a clear error rather than a partially-created submission ([#1288](https://github.com/pawtograder/platform/pull/1288))
+- **Unique regression tests enforced** — Duplicate regression test entries are now rejected at creation time ([#1276](https://github.com/pawtograder/platform/pull/1276))
+
+#### Accessibility
+- **Loading state announced on student pages** — Screen readers now hear what is loading on student-facing pages rather than receiving no announcement ([#1567](https://github.com/pawtograder/platform/pull/1567))
+- **Gradebook errors readable** — Error messages in the student gradebook are now rendered as text rather than raw objects ([#1567](https://github.com/pawtograder/platform/pull/1567))
+
+#### Rubric editor
+- **Other rounds' drafts preserved on save** — Saving a rubric for one review round no longer discards unsaved drafts for other rounds ([#1424](https://github.com/pawtograder/platform/pull/1424))
+- **Warning on empty-submission rubric traps** — The rubric editor now warns when a configuration would make it impossible to grade a submission with no files ([#1289](https://github.com/pawtograder/platform/pull/1289), [#1290](https://github.com/pawtograder/platform/pull/1290))
+
+#### Flashcards
+- **Review mastered cards without returning them to the deck** — Students can now view cards in their mastered pile without those cards being moved back into the practice pile ([#989](https://github.com/pawtograder/platform/pull/989))
+
+#### GitHub
+- **Repository archives are read-only** — Archiving a student repository now sets it to read-only and caps the archive name length to avoid GitHub API errors ([#1566](https://github.com/pawtograder/platform/pull/1566))
+- **Emptied-group leave enforced atomically** — When the last member leaves a group, the group lifecycle (repository archival, permission cleanup) is now handled in a single atomic operation ([#1566](https://github.com/pawtograder/platform/pull/1566))
+
+#### Calendar
+- **Staff events and unreleased assignments hidden from public ICS feed** — The public calendar feed no longer includes staff-only events or assignments that have not been released to students ([#1563](https://github.com/pawtograder/platform/pull/1563))
+
+#### LLM hints
+- **`assignment_total` rate limit enforced** — The `assignment_total` cap in the Feedbot `rate_limit` config is now correctly enforced ([#1194](https://github.com/pawtograder/platform/pull/1194))
+- **Rate limit query errors fail closed** — If the rate limit check itself errors, Feedbot now declines to generate a hint rather than proceeding as if no limit applies ([#1194](https://github.com/pawtograder/platform/pull/1194))
+
 ## August 2026
 
 ### August 19, 2026
