@@ -121,6 +121,8 @@ When a student uses What-If:
 - Simulated cards are highlighted with an info background so they stand out from real grades.
 - To undo a simulation, clear the input for that grade. There is no bulk reset control.
 - A grade that has a staff override is never replaced by a simulation.
+- Clicking a card while its editor is already open closes the editor rather than reopening it immediately. Click again to reopen.
+- The **Incomplete Values** banner on a calculated card clears as soon as a simulation finds no missing values, so it no longer stays up after a successful simulation.
 
 You enable What-If for students under [**Course Settings → Feature flags**](/staff/feature-flags) ("Student gradebook What-If"). It is off by default. When disabled, the student gradebook is view-only and shows a banner saying so.
 
@@ -139,6 +141,10 @@ To import grades, instructors use a 3-step wizard:
 3. **Preview & Confirm**: Review a comprehensive preview table that shows exactly what changes will occur, highlighting grade updates with strikethrough old values and bold new values, warning about students in the CSV who aren't enrolled in the course, and providing alerts when attempting to override calculated column scores. Only after reviewing this detailed preview can you click **Confirm Import** to execute the changes.
 
 The system automatically creates new columns with full audit metadata including filename, date, and creator information, updates only enrolled students' grades while preserving override behavior for calculated columns, and maintains complete import history for traceability and compliance purposes.
+
+<Note>
+If the import fails after new columns have been created — for example, because the CSV contains a student identifier that cannot be matched — those columns are rolled back automatically. The gradebook is left in the same state it was in before you started the import.
+</Note>
 
 ## Expression Builder
 
@@ -338,6 +344,53 @@ letter_grade = case_when([
 ```
 
 Rows are tested top to bottom and the first matching row's value is returned. If no row matches, `case_when` returns `undefined`, which stores as a `null` score. Include a `true` row as a default.
+
+### Grade Scale Functions
+
+#### `ladder(score, breakpoints)`
+
+Maps a numeric score to a grade level using a threshold table. Returns the label of the first row whose threshold the score meets or exceeds, listed from highest to lowest.
+
+```javascript
+# Map a percentage to a letter grade with custom breakpoints
+ladder(mean(gradebook_columns("hw-*")), [
+  93, "A";
+  90, "A-";
+  87, "B+";
+  83, "B";
+  80, "B-";
+  0,  "F"
+])
+```
+
+#### `modifier(base_grade, modifier_value)`
+
+Applies a `+` or `-` modifier to a letter grade string. Useful when a separate column (such as lab attendance) adjusts the base grade up or down.
+
+```javascript
+base = ladder(mean(gradebook_columns("hw-*")), [...])
+mod  = case_when([
+  gradebook_columns("labs").score >= 8, "+";
+  gradebook_columns("labs").score < 6,  "-";
+  true, ""
+])
+modifier(base, mod)
+```
+
+#### `categorical(value, labels)`
+
+Converts a numeric score to a non-numeric category label. Unlike `ladder`, `categorical` maps exact values rather than thresholds.
+
+```javascript
+# Map a 0–4 skill score to a label
+categorical(gradebook_columns("skill-01").score, [
+  4, "Exceeds expectations";
+  3, "Meets expectations";
+  2, "Approaching expectations";
+  1, "Does not meet expectations";
+  0, "Not assessed"
+])
+```
 
 ### Comparison Functions
 
