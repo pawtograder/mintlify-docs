@@ -116,11 +116,13 @@ What-If is a **student-facing** mode that lets students explore hypothetical gra
 When a student uses What-If:
 
 - They can click any grade card that is not itself calculated from other gradebook columns and type a hypothetical score. Columns that depend on other columns are read-only, since those are the ones What-If recomputes.
+- Clicking a card while its editor is already open leaves the editor closed on that click, so a single click reliably toggles the editor rather than reopening it immediately.
 - Calculated columns update immediately to reflect the hypothetical scenario.
 - All changes are temporary and client-side only. No actual grades are modified.
 - Simulated cards are highlighted with an info background so they stand out from real grades.
 - To undo a simulation, clear the input for that grade. There is no bulk reset control.
 - A grade that has a staff override is never replaced by a simulation.
+- The **Incomplete Values** banner clears correctly once a simulation finds nothing missing. A simulation that fails (for example, because a dependent column's expression errors) falls back to the stored incomplete-values advice rather than hiding the banner.
 
 You enable What-If for students under [**Course Settings → Feature flags**](/staff/feature-flags) ("Student gradebook What-If"). It is off by default. When disabled, the student gradebook is view-only and shows a banner saying so.
 
