@@ -231,6 +231,12 @@ Two things to know before you rely on the banner:
 A throttled push also writes a public error row visible under
 [Workflow Runs → Grading Errors](/staff/workflow-runs#the-grading-errors-tab). It has no submission attached, so it does not appear on any student submission page.
 
+## Config Validation
+
+Pawtograder validates `pawtograder.yml` before inserting a submission record. If the config is invalid — for example, if `gradedParts` is missing or a field has the wrong type — the submission is rejected immediately with an error describing the problem, rather than failing partway through a grading run. The error is surfaced on the submission page and under [Workflow Runs → Grading Errors](/staff/workflow-runs#the-grading-errors-tab).
+
+Regression test names must be unique within an assignment. Duplicate names are rejected at the time the regression test is created.
+
 ## The `pawtograder.yml` Configuration
 
 `pawtograder.yml` lives at the root of the grader/solution repo. There is
@@ -571,7 +577,7 @@ feedbot:
 - `provider`, `model`, `account`, and `spec_url` are all required when `enabled: true`. If any are missing, Feedbot is disabled for the run and a warning is written to the visible output.
 - `spec_url` should point to a markdown file with the assignment spec. The action fetches it at grading time with a 10-second timeout; if the fetch fails, Feedbot is disabled for that run and the failure is logged.
 - `prompt` selects the response strategy. The two built-ins are `chain_of_thought` (default) and `checklist`. Any other string is used as a free-form custom strategy instruction; the embedded assignment spec and the underlying role/rules are not changed.
-- `rate_limit` is optional, and so is each field inside it, but the fields do not all default the same way. `assignment_total` and `class_total` are lifetime counts of Feedbot responses for the assignment and for the class, with no time window, and each is enforced only if you give it a number: omit one, or set it to `0`, and that cap does not apply. `cooldown` is the exception — omit it and you still get a five-minute cooldown, and `cooldown: 0` is the only way to run with none.
+- `rate_limit` is optional, and so is each field inside it, but the fields do not all default the same way. `assignment_total` and `class_total` are lifetime counts of Feedbot responses for the assignment and for the class, with no time window, and each is enforced only if you give it a number: omit one, or set it to `0`, and that cap does not apply. `assignment_total` is enforced strictly — once the lifetime count for the assignment is reached, no further Feedbot responses are generated for that assignment. If the rate limit query itself errors, Feedbot fails closed: the request is denied rather than allowed through. `cooldown` is the exception — omit it and you still get a five-minute cooldown, and `cooldown: 0` is the only way to run with none.
 - `account` selects which set of provider credentials the server uses — for example, `account: cs2100` will look up `OPENROUTER_API_KEY_cs2100` (falling back to `OPENROUTER_API_KEY`) when Feedbot dispatches the call.
 
 <Warning>
