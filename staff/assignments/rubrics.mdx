@@ -455,6 +455,12 @@ The example sets each check's `points` to its highest option. [Note on Options v
 
 When editing rubrics, Pawtograder protects against accidental data loss. If you attempt to leave the rubric editor with unsaved changes, a confirmation dialog appears warning you that your changes will be lost. You can choose to stay and save, or discard the changes and leave.
 
+Each review round (self-review, grading-review, meta-grading-review) can have at most one rubric. The editor prevents saving a second rubric for a round that already has one. Saving a rubric for one round does not affect unsaved draft changes in the other rounds' editors — each round's draft is preserved independently.
+
+<Warning>
+If a rubric save fails and the editor falls back to a cached version, the selected option's points and any custom point values are preserved. Earlier versions of the editor could reset these to zero on fallback; this is fixed.
+</Warning>
+
 This protection applies when:
 
 - Navigating away via links within the application
@@ -514,6 +520,7 @@ Editing completed reviews does not automatically notify students. If grades have
 
 ## Notes and Tips
 
+- The rubric editor warns when a configuration would give every student zero points because no submission files are collected for the assignment. If you see this warning, check that the assignment's autograder is configured with `submissionFiles` patterns that match the student's repository layout.
 - Keep criteria focused and keep check names short; longer explanation should go in `description`.
 - Use `max_annotations` to prevent over-counting nitpicks.
 - Prefer options when the same check has graded tiers (e.g., Complete/Partial/Incomplete).

@@ -121,6 +121,8 @@ When a student uses What-If:
 - Simulated cards are highlighted with an info background so they stand out from real grades.
 - To undo a simulation, clear the input for that grade. There is no bulk reset control.
 - A grade that has a staff override is never replaced by a simulation.
+- When a simulation finds no missing values, the incomplete-values banner is cleared. Earlier versions could leave the banner up from a previous simulation state even after the issue was resolved.
+- Clicking a grade card while the What-If editor is already open no longer immediately reopens it after closing.
 
 You enable What-If for students under [**Course Settings → Feature flags**](/staff/feature-flags) ("Student gradebook What-If"). It is off by default. When disabled, the student gradebook is view-only and shows a banner saying so.
 
@@ -139,6 +141,10 @@ To import grades, instructors use a 3-step wizard:
 3. **Preview & Confirm**: Review a comprehensive preview table that shows exactly what changes will occur, highlighting grade updates with strikethrough old values and bold new values, warning about students in the CSV who aren't enrolled in the course, and providing alerts when attempting to override calculated column scores. Only after reviewing this detailed preview can you click **Confirm Import** to execute the changes.
 
 The system automatically creates new columns with full audit metadata including filename, date, and creator information, updates only enrolled students' grades while preserving override behavior for calculated columns, and maintains complete import history for traceability and compliance purposes.
+
+<Note>
+If an import fails partway through, any new gradebook columns that were created as part of that import are automatically removed, leaving the gradebook in the same state it was in before the import started. Existing columns and grades are never left in a partially-updated state.
+</Note>
 
 ## Expression Builder
 

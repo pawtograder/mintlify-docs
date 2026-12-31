@@ -237,6 +237,10 @@ A throttled push also writes a public error row visible under
 currently exactly one grader type (`grader: overlay`). The schema requires
 three top-level sections, and Pawtograder itself requires a fourth:
 
+<Note>
+`pawtograder.yml` is validated for structural correctness before a new submission is recorded. A broken config produces a clear error on the submission rather than a submission that silently fails to grade.
+</Note>
+
 - `grader` — the grader type. `overlay` is the only accepted value.
 - `build` — how to build, lint, and test the project.
 - `submissionFiles` — which files from the student repo are collected and overlaid onto the grader.
@@ -915,7 +919,7 @@ dispatches.
 
 The **Test Insights** view groups identical test failures across the whole
 class so you can quickly find systemic problems (a flaky test, an
-ambiguous spec, an off-by-one in your reference solution). From any error
+ambiguous spec, an off-by-one in your reference solution). Duplicate regression test entries are rejected at creation time, so each test appears in the insights view exactly once. From any error
 group you can:
 
 - See the number of affected submissions and their average score.
