@@ -343,6 +343,53 @@ letter_grade = case_when([
 
 Rows are tested top to bottom and the first matching row's value is returned. If no row matches, `case_when` returns `undefined`, which stores as a `null` score. Include a `true` row as a default.
 
+### Grade Scale Functions
+
+#### `ladder(score, breakpoints)`
+
+Maps a numeric score to a grade level using a threshold table. Returns the label of the first row whose threshold the score meets or exceeds, listed from highest to lowest.
+
+```javascript
+# Map a percentage to a letter grade with custom breakpoints
+ladder(mean(gradebook_columns("hw-*")), [
+  93, "A";
+  90, "A-";
+  87, "B+";
+  83, "B";
+  80, "B-";
+  0,  "F"
+])
+```
+
+#### `modifier(base_grade, modifier_value)`
+
+Applies a `+` or `-` modifier to a letter grade string. Useful when a separate column (such as lab attendance) adjusts the base grade up or down.
+
+```javascript
+base = ladder(mean(gradebook_columns("hw-*")), [...])
+mod  = case_when([
+  gradebook_columns("labs").score >= 8, "+";
+  gradebook_columns("labs").score < 6,  "-";
+  true, ""
+])
+modifier(base, mod)
+```
+
+#### `categorical(value, labels)`
+
+Converts a numeric score to a non-numeric category label. Unlike `ladder`, `categorical` maps exact values rather than thresholds.
+
+```javascript
+# Map a 0–4 skill score to a label
+categorical(gradebook_columns("skill-01").score, [
+  4, "Exceeds expectations";
+  3, "Meets expectations";
+  2, "Approaching expectations";
+  1, "Does not meet expectations";
+  0, "Not assessed"
+])
+```
+
 ### Comparison Functions
 
 `==`, `!=`, `>`, `>=`, `<`, and `<=` are available and are replaced with gradebook-aware versions.
