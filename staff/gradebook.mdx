@@ -140,6 +140,10 @@ To import grades, instructors use a 3-step wizard:
 
 The system automatically creates new columns with full audit metadata including filename, date, and creator information, updates only enrolled students' grades while preserving override behavior for calculated columns, and maintains complete import history for traceability and compliance purposes.
 
+<Warning>
+If the import fails after new columns have been created — for example, due to a validation error partway through — Pawtograder rolls back all new columns created during that import. The gradebook is left unchanged. Existing columns that were being updated are not rolled back; only newly created columns are removed.
+</Warning>
+
 ## Expression Builder
 
 When creating or editing a column with a score expression, Pawtograder provides an **Expression Builder** interface with live validation and debugging tools:
