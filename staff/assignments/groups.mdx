@@ -118,6 +118,14 @@ is escaped to prevent CSV-injection in spreadsheet apps.
 The student export (from the **Students** page) uses the same
 `Name <email>` format for the student column.
 
+## PR-mode assignments and group repositories
+
+For assignments configured in pull-request mode, each student's repository is visible on the **Manage Groups** page alongside group repositories. PR-mode student repos appear in the repository list so you can verify that each student's fork or branch is correctly linked before grading begins.
+
+## Maximum group size enforcement
+
+When a student attempts to join a group that is already at its **Maximum group size**, the join is refused atomically. The check and the membership insert happen in a single database transaction, so two students racing to fill the last spot cannot both succeed — one will see a "Group is full" error and must join or form a different group.
+
 ## Group permissions and grades
 
 When a group is published:
