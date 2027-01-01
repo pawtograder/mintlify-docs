@@ -118,6 +118,14 @@ is escaped to prevent CSV-injection in spreadsheet apps.
 The student export (from the **Students** page) uses the same
 `Name <email>` format for the student column.
 
+## Group size enforcement
+
+The maximum group size set on the assignment is enforced atomically when a student joins a group. If two students attempt to join the same group at the same moment and the group is already at capacity for one of them, only one join succeeds and the other receives an error. This prevents groups from exceeding `max_group_size` under concurrent load.
+
+## Pull-request mode and student repositories
+
+On assignments configured to use pull requests, each student's repository is visible on the **Manage Groups** page even before a group is formed. The repository column shows the student's individual repo so you can verify that repositories were created correctly and check their status without navigating to GitHub directly.
+
 ## Group permissions and grades
 
 When a group is published:
@@ -129,3 +137,5 @@ When a group is published:
 - Late tokens and extensions apply at the group level — using a token
   or being granted an extension covers every member. See
   [Extensions](/staff/assignments/extensions).
+
+When a student leaves a group and the group becomes empty, the group's GitHub repository is archived and locked read-only. The archive name is capped to avoid GitHub's repository name length limit. If the repository was already archived, the leave operation still completes successfully.
