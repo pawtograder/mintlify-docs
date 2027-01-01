@@ -140,6 +140,14 @@ To import grades, instructors use a 3-step wizard:
 
 The system automatically creates new columns with full audit metadata including filename, date, and creator information, updates only enrolled students' grades while preserving override behavior for calculated columns, and maintains complete import history for traceability and compliance purposes.
 
+<Note>
+If the import fails partway through — for example, because a row contains an invalid value — any new columns that were created as part of that import are rolled back automatically. Existing columns and grades are not affected. The preview step shows which columns would be created so you can verify them before confirming.
+</Note>
+
+### Duplicate rows in the preview
+
+When the same student appears more than once in the CSV (for example, because the file was concatenated from two exports), the preview highlights the duplicate rows. Only the last value for each student is applied; earlier rows for the same student are shown with a strikethrough in the preview so you can confirm the final value before importing.
+
 ## Expression Builder
 
 When creating or editing a column with a score expression, Pawtograder provides an **Expression Builder** interface with live validation and debugging tools:
