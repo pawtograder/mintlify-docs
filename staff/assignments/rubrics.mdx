@@ -72,6 +72,7 @@ Each criteria uses one of three scoring modes. The rubric editor names them "Awa
 - If a check has `data.options`, the selected option's `points` replaces the check's base `points` when applied.
 - The base `points` still matters for the points summary. On an "Award per check" criteria, the summary counts each check's base `points`, not its options, so set it to the highest option.
 - Options must be 2+ (single options are disallowed by the editor and schema).
+- When a rubric is saved and the system resolves check IDs, any option points and custom points already recorded on applied checks are preserved. A save does not reset points that graders have already entered.
 
 ### References Across Rubrics
 
@@ -451,6 +452,12 @@ The example sets each check's `points` to its highest option. [Note on Options v
 - **The points summary shows 0 for the rubric.** The checks have `points: 0`. See
   [Note on Options vs Base Points](#note-on-options-vs-base-points).
 
+## One Rubric per Review Round
+
+Each review round (self-review, grading-review, meta-grading-review) can have at most one active rubric. If you try to save a second rubric for a round that already has one, the editor rejects the save and tells you which round is already covered. To replace a rubric, delete or archive the existing one first.
+
+This constraint is enforced when saving from both the visual editor and the YAML source editor.
+
 ## Editing Rubrics
 
 When editing rubrics, Pawtograder protects against accidental data loss. If you attempt to leave the rubric editor with unsaved changes, a confirmation dialog appears warning you that your changes will be lost. You can choose to stay and save, or discard the changes and leave.
@@ -464,6 +471,10 @@ This protection applies when:
 - Using the mobile navigation dropdown
 
 The warning only appears when you have actual unsaved changes in the rubric editor. After successfully saving, the warning clears automatically.
+
+<Note>
+Saving a rubric for one review round does not affect drafts you have open for other rounds. Each round's draft is stored independently, so you can switch between the self-review and grading-review tabs without losing unsaved work on either.
+</Note>
 
 <Tip>
 If you're working on rubrics across multiple tabs, only the currently visible tab will manage the unsaved changes warning to avoid false alerts.

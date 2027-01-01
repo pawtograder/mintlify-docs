@@ -88,6 +88,37 @@ gradebook history. Don't unrelease without a plan to re-release — the
 student may have already seen the previous grade.
 </Warning>
 
+## Bulk Assign Graders from a CSV
+
+You can assign graders to specific students in bulk by uploading a CSV
+file that maps student emails to grader emails. This is useful when you
+have a pre-determined pairing list — for example, from a spreadsheet
+your department maintains — and want to apply it without going through
+the drag-and-drop assignment UI.
+
+From the **Grading Assignments** page, click **Bulk Assign from CSV**,
+then:
+
+1. Prepare a CSV with two columns: `student_email` and `grader_email`.
+   Each row pairs one student with one grader. The header row is
+   required and must use those exact column names.
+2. Upload the file. Pawtograder validates each row: unknown emails,
+   students not enrolled in the course, and staff not eligible to grade
+   are all flagged before any assignments are created.
+3. Review the preview, which shows the proposed assignments and any
+   rows that will be skipped with a reason.
+4. Click **Assign** to create the grading tasks.
+
+The same CSV format is accepted by the Pawtograder CLI
+(`pawtograder grading assign --csv <file>`), so you can automate the
+upload from a script.
+
+<Note>
+Grading conflicts are still respected. If a row in the CSV would assign
+a grader to a student they have a declared conflict with, that row is
+skipped and reported in the preview.
+</Note>
+
 ## Reassign Grading by Grader
 
 Reassignment is grader-centric rather than submission-centric: you pick

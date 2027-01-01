@@ -231,6 +231,12 @@ Two things to know before you rely on the banner:
 A throttled push also writes a public error row visible under
 [Workflow Runs → Grading Errors](/staff/workflow-runs#the-grading-errors-tab). It has no submission attached, so it does not appear on any student submission page.
 
+## Configuration Validation Before Submission
+
+Pawtograder validates `pawtograder.yml` before inserting a new submission record. If the configuration is invalid — for example, `gradedParts` is missing or a field has the wrong type — the submission is rejected immediately with a descriptive error rather than being queued and failing silently later. The error appears on the submission page and in [Workflow Runs → Grading Errors](/staff/workflow-runs#the-grading-errors-tab).
+
+This means a configuration error surfaces on the first push after you change `pawtograder.yml`, not after a student waits for a grading run to complete.
+
 ## The `pawtograder.yml` Configuration
 
 `pawtograder.yml` lives at the root of the grader/solution repo. There is
@@ -925,6 +931,8 @@ group you can:
 
 The regrade flow accepts the same grader-version options as the
 single-submission rerun, including Auto-promote.
+
+Regression test names must be unique within an assignment. If a regrade run produces a test result whose name duplicates an existing regression test for the same submission, the duplicate is rejected rather than creating a second record with the same name. This prevents inflated test counts in the Test Insights view after repeated regrading.
 
 ## Running the Grader Locally
 
