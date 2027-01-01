@@ -451,6 +451,18 @@ The example sets each check's `points` to its highest option. [Note on Options v
 - **The points summary shows 0 for the rubric.** The checks have `points: 0`. See
   [Note on Options vs Base Points](#note-on-options-vs-base-points).
 
+## One rubric per review round
+
+Each assignment can have at most one rubric per review round (grading review, self-review, meta-grading review, code walk). Attempting to create a second rubric for the same round is refused with a `rubric_round_conflict` error. This applies both through the editor and through the CLI.
+
+## How rubric edits affect existing grades
+
+When you change a check's fallback `points` value, Pawtograder updates only the grading comments that originally took that fallback. Comments scored from a specific option, or whose points were set by hand (including regrade decisions), are left at their original values. This means:
+
+- A grader who picked the "Partial (3 pts)" option keeps 3 pts even if you later change the check's fallback from 5 to 7.
+- A regrade decision that set a score equal to the fallback is treated as a hand-set score and is not overwritten.
+- Only comments that took the check's default fallback points follow the new value.
+
 ## Editing Rubrics
 
 When editing rubrics, Pawtograder protects against accidental data loss. If you attempt to leave the rubric editor with unsaved changes, a confirmation dialog appears warning you that your changes will be lost. You can choose to stay and save, or discard the changes and leave.
