@@ -34,6 +34,25 @@ Pawtograder's **Bulk Assign Grading** feature (from an Assignment's "Grading Ass
   <img src="/images/staff/assignments/grading-assignments-1756052527424.png" alt="Bulk Assign Grading form with distribution options" />
 </Frame>
 
+### Assigning graders from a CSV
+
+You can assign graders to specific students by uploading a CSV file with two columns: `student_email` and `grader_email`. This is useful when you have a pre-determined mapping of students to graders (for example, from a spreadsheet or an external tool).
+
+**From the CLI:**
+
+```bash
+pawtograder grading assign-from-csv --assignment <assignment-slug> --file graders.csv
+```
+
+**From the Bulk Assign UI:**
+
+1. On the **Grading Assignments** page, open **Bulk Assign Grading**.
+2. Select **From CSV** as the assignment mode.
+3. Upload a CSV file with `student_email` and `grader_email` columns.
+4. Preview the assignments in the drag-and-drop interface and click **Assign**.
+
+The CSV approach bypasses the load-balancing algorithm entirely — each row maps one student's submission directly to the named grader. Grading conflicts are still respected; rows that would create a conflict are skipped with a warning.
+
 ### Assignment modes
 
 The algorithm offers several distribution modes:

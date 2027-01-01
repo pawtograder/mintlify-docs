@@ -451,6 +451,12 @@ The example sets each check's `points` to its highest option. [Note on Options v
 - **The points summary shows 0 for the rubric.** The checks have `points: 0`. See
   [Note on Options vs Base Points](#note-on-options-vs-base-points).
 
+## One rubric per review round
+
+Each review round (self-review, grading-review, meta-grading-review) can have at most one active rubric. If you try to save a second rubric for a round that already has one, the editor rejects the save and reports a conflict. To replace a rubric, delete or archive the existing one first.
+
+When the editor resolves check and criteria IDs during a save, it performs a single-pass resolution: each ID is looked up once and the result is used throughout. This means that if two checks share the same `id` in your YAML, the second one wins for all references to that ID. Keep IDs unique within a rubric to avoid unexpected cross-references.
+
 ## Editing Rubrics
 
 When editing rubrics, Pawtograder protects against accidental data loss. If you attempt to leave the rubric editor with unsaved changes, a confirmation dialog appears warning you that your changes will be lost. You can choose to stay and save, or discard the changes and leave.
@@ -511,6 +517,16 @@ TAs and instructors can edit or delete rubric scores even after completing a rev
 <Note>
 Editing completed reviews does not automatically notify students. If grades have been released, you may need to communicate changes to affected students.
 </Note>
+
+## Rubric editor behavior
+
+### Saving preserves other rounds' drafts
+
+When you save a rubric for one review round (for example, the grading review), the editor only writes that round's rubric. Unsaved drafts open in other round tabs are not affected. If you have changes in the self-review tab and the grading-review tab at the same time, saving one does not discard the other.
+
+### Warning on empty-submission rubric traps
+
+If you configure a rubric such that a student with no submission would automatically receive a non-zero score (for example, a "Deduct from total" criteria with no checks applied), the editor shows a warning before saving. Review the criteria scoring modes and check counts to ensure that an empty submission receives the score you intend.
 
 ## Notes and Tips
 

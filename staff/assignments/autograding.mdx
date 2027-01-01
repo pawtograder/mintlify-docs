@@ -242,6 +242,10 @@ three top-level sections, and Pawtograder itself requires a fourth:
 - `submissionFiles` — which files from the student repo are collected and overlaid onto the grader.
 - `gradedParts` — what tests are worth what points, organized into parts. The schema does not list this as required, but the platform does: the **Configure Autograder** page refuses to load a config without it and reports "Invalid pawtograder.yml structure: Missing required field: gradedParts", and the in-app config editor blocks saving one. Treat it as required.
 
+The platform validates the full `pawtograder.yml` structure before inserting a new submission. If the config is invalid at the time a student pushes, the submission is rejected with a descriptive error rather than being inserted with a broken config. Fix the config and ask the student to push again.
+
+Regression test names must be unique within an assignment. If two regression test entries share the same name, the second one is rejected when the assignment is saved. Use distinct names for each regression test to avoid this error.
+
 Optional top-level fields:
 
 - `feedbot`, `llm`, `mutantAdvice` — LLM-based features (see [Feedbot](#feedbot) and [Mutation Test Units](#mutation-test-units)).

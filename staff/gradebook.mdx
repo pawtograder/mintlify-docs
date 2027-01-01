@@ -122,6 +122,10 @@ When a student uses What-If:
 - To undo a simulation, clear the input for that grade. There is no bulk reset control.
 - A grade that has a staff override is never replaced by a simulation.
 
+**Card editor toggle behavior:** Clicking a card while its What-If editor is already open closes the editor. Clicking the card again reopens it. Previously, clicking the card while the editor was open would blur the input closed and then immediately reopen it on the same click; this has been fixed so the card correctly toggles the editor closed on that click.
+
+**Incomplete values banner:** The "Incomplete Values" banner on a What-If card clears correctly when a simulation finds no missing values. Previously, a simulation that found nothing missing was stored as `null`, which the card could not distinguish from "not yet simulated", causing the banner to remain visible after a successful simulation.
+
 You enable What-If for students under [**Course Settings → Feature flags**](/staff/feature-flags) ("Student gradebook What-If"). It is off by default. When disabled, the student gradebook is view-only and shows a banner saying so.
 
 <Note>
@@ -139,6 +143,14 @@ To import grades, instructors use a 3-step wizard:
 3. **Preview & Confirm**: Review a comprehensive preview table that shows exactly what changes will occur, highlighting grade updates with strikethrough old values and bold new values, warning about students in the CSV who aren't enrolled in the course, and providing alerts when attempting to override calculated column scores. Only after reviewing this detailed preview can you click **Confirm Import** to execute the changes.
 
 The system automatically creates new columns with full audit metadata including filename, date, and creator information, updates only enrolled students' grades while preserving override behavior for calculated columns, and maintains complete import history for traceability and compliance purposes.
+
+<Note>
+If the import fails partway through — for example, because a row contains an invalid value — any new columns that were created as part of that import are rolled back automatically. Existing columns and grades are not affected. The preview step shows which columns would be created so you can verify them before confirming.
+</Note>
+
+### Duplicate rows in the preview
+
+When the same student appears more than once in the CSV (for example, because the file was concatenated from two exports), the preview highlights the duplicate rows. Only the last value for each student is applied; earlier rows for the same student are shown with a strikethrough in the preview so you can confirm the final value before importing.
 
 ## Expression Builder
 

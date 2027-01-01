@@ -6,6 +6,54 @@ icon: "clock-rotate-left"
 
 This page covers changes since the end of the Spring 2026 term. Entries are grouped by month, newest first.
 
+## January 2027
+
+### January 1, 2027
+
+#### Grading
+- **Assign graders from a CSV** — Instructors can now upload a `student_email,grader_email` CSV to assign graders to specific students directly, both from the CLI (`pawtograder grading assign-from-csv`) and from the **Bulk Assign Grading** UI. The CSV bypasses load-balancing and maps each student's submission to the named grader; grading conflicts are still respected ([#1205](https://github.com/pawtograder/platform/pull/1205), [#1561](https://github.com/pawtograder/platform/pull/1561))
+
+#### Accessibility
+- **Code viewer and failed-run explanations usable with NVDA** — The submission code viewer and the failed-run explanation panel are now navigable with NVDA and other screen readers. File list items are properly labelled and keyboard-focusable ([#1568](https://github.com/pawtograder/platform/pull/1568), [#1569](https://github.com/pawtograder/platform/pull/1569))
+- **Loading states and gradebook errors readable** — Student pages now announce what is loading to screen readers, and gradebook error messages are surfaced in a readable format ([#1567](https://github.com/pawtograder/platform/pull/1567))
+
+#### Rubrics
+- **One rubric per review round enforced** — Saving a second rubric for a round that already has one is now rejected with a conflict error. The editor also performs single-pass ID resolution, so duplicate `id` values in YAML no longer produce unexpected cross-references ([#1402](https://github.com/pawtograder/platform/pull/1402), [#1403](https://github.com/pawtograder/platform/pull/1403), [#1560](https://github.com/pawtograder/platform/pull/1560))
+- **Rubric editor preserves other rounds' drafts on save** — Saving a rubric for one review round no longer discards unsaved drafts open in other round tabs ([#1424](https://github.com/pawtograder/platform/pull/1424), [#1555](https://github.com/pawtograder/platform/pull/1555))
+- **Warning on empty-submission rubric traps** — The editor warns before saving a rubric configuration that would automatically award a non-zero score to a student with no submission ([#1289](https://github.com/pawtograder/platform/pull/1289), [#1290](https://github.com/pawtograder/platform/pull/1290), [#1555](https://github.com/pawtograder/platform/pull/1555))
+
+#### Assignments and groups
+- **PR-mode student repos visible in group management** — For pull-request mode assignments, each student's repository now appears on the **Manage Groups** page alongside group repositories ([#969](https://github.com/pawtograder/platform/pull/969), [#1558](https://github.com/pawtograder/platform/pull/1558))
+- **Maximum group size enforced atomically** — Two students racing to fill the last spot in a group can no longer both succeed; the join is now checked and inserted in a single transaction ([#1009](https://github.com/pawtograder/platform/pull/1009), [#1558](https://github.com/pawtograder/platform/pull/1558))
+- **Group dialog footer buttons fixed** — The confirm and cancel buttons in the group management dialog are now correctly positioned and accessible ([#1011](https://github.com/pawtograder/platform/pull/1011), [#1558](https://github.com/pawtograder/platform/pull/1558))
+
+#### Office hours
+- **Private-request eviction** — When a request flips to private, staff viewing it are evicted from the request view and returned to the queue ([#1310](https://github.com/pawtograder/platform/pull/1310), [#1562](https://github.com/pawtograder/platform/pull/1562))
+- **Wait-time clock fixed** — The wait-time clock on request cards now counts correctly from when the request was filed ([#1000](https://github.com/pawtograder/platform/pull/1000), [#1562](https://github.com/pawtograder/platform/pull/1562))
+- **Staffing load state** — The **Start Working** button is disabled while the queue's staffing configuration is loading, preventing premature clicks ([#1383](https://github.com/pawtograder/platform/pull/1383), [#1562](https://github.com/pawtograder/platform/pull/1562))
+- **Resolved chat focus and Safari popover click** — Focus is correctly restored after resolving a chat, and queue control popovers now open correctly on Safari ([#1231](https://github.com/pawtograder/platform/pull/1231), [#1562](https://github.com/pawtograder/platform/pull/1562))
+- **Karma page no longer crashes after adding a note** — Adding a karma note no longer sends the page to the error boundary when the note's timestamp is not yet set by the server ([#1081](https://github.com/pawtograder/platform/pull/1081), [#1550](https://github.com/pawtograder/platform/pull/1550))
+
+#### Gradebook
+- **CSV import rolls back new columns on failure** — If a CSV import fails partway through, any new columns created during that import are rolled back automatically ([#1393](https://github.com/pawtograder/platform/pull/1393), [#1552](https://github.com/pawtograder/platform/pull/1552))
+- **Duplicate-row preview aligned** — The import preview now correctly highlights duplicate student rows with aligned strikethrough formatting ([#979](https://github.com/pawtograder/platform/pull/979), [#1552](https://github.com/pawtograder/platform/pull/1552))
+- **What-If card editor toggle fixed** — Clicking a card while its What-If editor is open now correctly closes the editor rather than immediately reopening it ([#1008](https://github.com/pawtograder/platform/pull/1008), [#1549](https://github.com/pawtograder/platform/pull/1549))
+- **Stale Incomplete Values banner fixed** — The "Incomplete Values" banner clears correctly after a simulation finds no missing values ([#988](https://github.com/pawtograder/platform/pull/988), [#1549](https://github.com/pawtograder/platform/pull/1549))
+
+#### Autograder
+- **Config validated before inserting submissions** — If `pawtograder.yml` is invalid at the time a student pushes, the submission is rejected with a descriptive error rather than being inserted with a broken config ([#1288](https://github.com/pawtograder/platform/pull/1288), [#1559](https://github.com/pawtograder/platform/pull/1559))
+- **Unique regression test names enforced** — Duplicate regression test names within an assignment are now rejected when the assignment is saved ([#1276](https://github.com/pawtograder/platform/pull/1276), [#1559](https://github.com/pawtograder/platform/pull/1559))
+
+#### Regrade requests
+- **Student/Group column alignment and View links** — The Student/Group column in the staff regrade requests table is now vertically aligned, and **View** links scroll directly to the relevant request on the page ([#998](https://github.com/pawtograder/platform/pull/998), [#985](https://github.com/pawtograder/platform/pull/985), [#1553](https://github.com/pawtograder/platform/pull/1553))
+
+#### Flashcards
+- **Review mastered cards without returning them to the deck** — The **Cards You've Mastered** panel stays visible after all cards are mastered, so you can review answers without pressing **Start Over** ([#989](https://github.com/pawtograder/platform/pull/989), [#1548](https://github.com/pawtograder/platform/pull/1548))
+
+#### GitHub
+- **Read-only repository archives** — Archived repositories are now set to read-only on GitHub, and archive names are capped to avoid GitHub API limits ([#1566](https://github.com/pawtograder/platform/pull/1566))
+- **Atomic emptied-group leave** — When the last member leaves a group on a GitHub-backed assignment, the group lifecycle (archiving the repo, removing collaborators) now runs atomically ([#1566](https://github.com/pawtograder/platform/pull/1566))
+
 ## August 2026
 
 ### August 19, 2026
