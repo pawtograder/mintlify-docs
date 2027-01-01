@@ -121,6 +121,7 @@ When a student uses What-If:
 - Simulated cards are highlighted with an info background so they stand out from real grades.
 - To undo a simulation, clear the input for that grade. There is no bulk reset control.
 - A grade that has a staff override is never replaced by a simulation.
+- The **Incomplete Values** banner on a card clears correctly once a simulation finds no missing dependencies. A simulation that fails (for example, because a dependency expression has an error) no longer hides the stored incomplete-values advice.
 
 You enable What-If for students under [**Course Settings → Feature flags**](/staff/feature-flags) ("Student gradebook What-If"). It is off by default. When disabled, the student gradebook is view-only and shows a banner saying so.
 
@@ -129,6 +130,8 @@ What-If does not apply to the staff gradebook. The instructor view renders the s
 </Note>
 
 ## Importing Grades
+
+If a CSV import fails partway through, Pawtograder rolls back any new columns that were created as part of that import, so a failed import never leaves the gradebook in a partially-updated state. The preview table also correctly aligns duplicate-row warnings with the rows they describe.
 
 To import grades, instructors use a 3-step wizard:
 

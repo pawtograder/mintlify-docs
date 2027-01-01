@@ -88,6 +88,66 @@ gradebook history. Don't unrelease without a plan to re-release — the
 student may have already seen the previous grade.
 </Warning>
 
+## Import Grader Assignments from a CSV
+
+The **Import from CSV** panel on the **Bulk Assign Grading** page lets you
+assign specific graders to specific students by uploading a spreadsheet
+instead of using the round-robin algorithm. This is useful when the
+pairing comes from an external source, such as a TA assignment sheet.
+
+### CSV format
+
+The file must have a header row with at least `student_email` and
+`grader_email` columns. An optional `rubric_part` column assigns a
+specific part of the rubric; leave it empty or omit the column to assign
+the whole rubric.
+
+```csv
+student_email,grader_email,rubric_part
+alice@example.edu,ta.one@example.edu,
+bob@example.edu,ta.two@example.edu,Design
+bob@example.edu,ta.one@example.edu,Testing
+```
+
+Column names are case-insensitive and accept spaces or hyphens in place
+of underscores. Extra columns are ignored and listed in the output.
+
+### How it works
+
+1. Upload the CSV file. The panel resolves every row against the current
+   enrollment and shows a per-row preview with one of these outcomes:
+   - **Will assign** — the row will create a new review assignment.
+   - **Already assigned** — the grader already holds this work; re-running
+     the same file creates nothing new.
+   - **Duplicate** — the same work as an earlier row in the file (for
+     example, two members of the same group mapped to the same grader).
+   - **On superseded submission** — the grader's existing review still
+     points at an older submission. Delete or reassign it on the
+     **Manage Review Assignments** page, then import again.
+   - **Error** — the row has a problem (unknown email, grading conflict,
+     unready submission, etc.). All errors are listed in the **Details**
+     column.
+2. Set the **Review due date**.
+3. Click **Assign N review(s)** to write the assignments. The panel
+   re-checks the current state before writing, so a concurrent assignment
+   by another staff member is caught and the preview updates rather than
+   creating a duplicate.
+
+### Rules and edge cases
+
+- A student in a group resolves to the group's active submission. Several
+  members of one group mapped to the same grader produce one assignment.
+  Members mapped to different graders for the same work are all reported
+  as errors and none is assigned.
+- Manual placeholder stubs created via **Grade anyway** are excluded by
+  default. Toggle **Include manual placeholder stubs** to opt in.
+- Rows with errors are skipped; valid rows are still assigned. Fix the
+  reported rows and import the file again — rows already assigned are left
+  alone, so re-running never duplicates work.
+- The command-line equivalent is `pawtograder reviews assign --csv`. Both
+  paths use the same resolver, so a file gives the same result in either
+  place. See [CLI](/staff/cli) for details.
+
 ## Reassign Grading by Grader
 
 Reassignment is grader-centric rather than submission-centric: you pick
